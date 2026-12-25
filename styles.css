@@ -1789,3 +1789,134 @@ body.bible-mode .app{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 body.bible-mode .toast{bottom:calc(160px + env(safe-area-inset-bottom))}
 .reader.standard-reader{padding-bottom:14px}
 .bible-page.standard .jump-row.standard-jump{margin:8px auto 0}
+
+/* --- v33: density pass — less negative space everywhere ---
+   Tighter padding/margins/gaps, fuller components, balanced breathing
+   room. Black colourful theme, fixed nav and no-overlap rules kept.
+   Bible reserved strip shrunk to exactly chapter bar + nav. */
+:root{--pad:clamp(12px,2.6vw,20px)}
+body{line-height:1.5}
+p{margin:.35em 0}
+.topbar{padding-top:8px;padding-bottom:8px}
+.app{padding-top:10px;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.page-head{margin:2px 0 10px}
+.page-title,.page-head h1{margin:2px 0 4px}
+.section-head{margin:18px 0 8px}
+.eyebrow{margin:0 0 2px}
+.lede{margin:4px 0 10px}
+.back{margin:2px 0 8px;display:inline-block}
+.group-label{margin:16px 0 4px}
+
+/* Cards/panels: fuller, less internal void */
+.card{padding:clamp(14px,2.4vw,20px);margin:10px 0}
+.notice,.empty-card{padding:14px 16px;margin:10px 0}
+.empty-card{padding:20px 16px}
+.list-card{margin:10px 0;padding:2px 14px}
+.list-card.tinted-list{gap:10px}
+.list-card.tinted-list .list-row{padding:12px 14px;gap:12px}
+.list-row{gap:12px;padding:12px 0}
+img.row-thumb{width:64px;height:64px}
+.verse{padding:11px 14px;margin:9px 0}
+.progress{margin:7px 0}
+.chip{padding:5px 10px}
+.btn{min-height:48px;padding:10px 18px}
+.btn.big{min-height:52px}
+.btn.small{min-height:42px;padding:7px 14px}
+.btn-row{gap:10px;margin:10px 0}
+input,select,textarea{min-height:50px;padding:10px 14px}
+label{margin:10px 0 5px}
+textarea{min-height:76px}
+
+/* Grids/cards fill the width, tighter gaps */
+.grid{gap:12px}
+.grid.topics,.grid.items{gap:12px}
+.continue-row{gap:12px;padding:0 0 6px}
+.continue-card{padding:14px}
+img.continue-art{width:72px;height:72px;margin-bottom:10px}
+.continue-title{margin-bottom:5px}
+.topic-card .pad,.item-card .pad{padding:13px 14px}
+img.feature-img,img.thumb-img{margin-bottom:8px}
+.dots{margin:10px 0 2px}
+
+/* Hero / editorial: less dead height, tighter copy */
+.hero-card{min-height:clamp(300px,44vw,420px)}
+.hero-overlay{padding:clamp(16px,3vw,26px);padding-top:clamp(110px,24vw,200px)}
+.hero-title{margin:0 0 6px}
+.hero-overlay .verse{padding:10px 12px;margin:10px 0}
+.ed-head{padding:clamp(18px,3vw,30px);gap:clamp(14px,2.4vw,24px);margin:6px 0}
+.ed-folio{margin:0 0 8px;padding-bottom:8px}
+.ed-title{margin:0 0 7px}
+.ed-standfirst{margin:0 0 10px}
+.ed-pullquote{margin:11px 0;padding:2px 0 2px 13px}
+.ed-pullquote p{margin:0 0 4px}
+.ed-caption{margin-top:6px;padding-top:6px}
+.ed-story{padding:clamp(16px,2.8vw,26px);gap:clamp(14px,2.4vw,24px);margin:10px 0}
+.story-figure{margin:10px 0 2px}
+.story-figure figcaption{margin-top:6px}
+.ed-step{margin:10px 0}
+
+/* Questions / games */
+.q-block{padding:11px 0}
+.option{min-height:50px;padding:11px 14px;margin:7px 0}
+.feedback{margin:8px 0}
+.puzzle-card{padding:clamp(15px,2.8vw,22px);margin:10px 0}
+.puzzle-masthead{padding-bottom:9px;margin-bottom:10px}
+.clue-block{padding:10px 0}
+.puzzle-verse{padding:11px 13px}
+.ws-grid{margin:9px 0}
+.match-grid{gap:8px}
+img.finish-img{margin:0 auto 9px}
+.confetti{margin:2px 0}
+
+/* Me / teacher / tables */
+.profile-head{gap:13px;margin:10px 0 8px}
+.avatar{width:56px;height:56px;font-size:24px}
+th,td{padding:8px 7px}
+
+/* Sheet picker */
+.sheet-head{padding:8px 16px 4px}
+.sheet-search{padding:6px 16px 2px}
+.sheet-search input{min-height:48px;padding:10px 14px}
+.sheet-body{padding:4px 16px 18px}
+.sheet-body .group-label{margin:14px 0 4px}
+.sheet-book{min-height:50px;padding:10px 6px}
+.sheet-empty{padding:16px 4px}
+.sheet-chapters{margin-top:10px}
+.chapter-grid{gap:7px;margin-bottom:14px}
+.book-row{padding:11px 2px}
+
+/* Bible: tighter reader, minimal reserved gap, still no overlap.
+   Nav ~64px, chapter bar 60px at bottom:68px -> strip 132px,
+   page padding 140px clears both with 8px to spare. */
+.reader{padding:clamp(16px,3vw,28px)}
+.reader-title{margin:0 0 14px}
+.reader-bar{margin:2px 0 10px}
+.reader-top{margin:2px 0 10px}
+.reader-settings{padding:14px 16px;margin:9px 0}
+.settings-label{margin:6px 0}
+.font-row{gap:12px}
+.verse-line{margin:.4em 0}
+body.bible-mode::after{height:calc(132px + env(safe-area-inset-bottom))}
+body.bible-mode .app{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+body.bible-mode .toast{bottom:calc(140px + env(safe-area-inset-bottom))}
+.chapter-pill.standard-pill{bottom:calc(68px + env(safe-area-inset-bottom));
+  padding:6px;gap:6px}
+.chapter-pill.standard-pill a.pill-arrow,.chapter-pill.standard-pill .pill-arrow,
+.chapter-pill.standard-pill .bookmark-btn{height:48px;min-height:48px}
+.chapter-pill-label{min-height:48px;padding:8px 12px}
+.reader.standard-reader{padding-bottom:8px}
+.bible-page.standard .jump-row.standard-jump{margin:6px auto 0;gap:10px}
+.toast{bottom:calc(76px + env(safe-area-inset-bottom));padding:11px 16px}
+.tabbar a{min-height:56px;padding:5px 2px 6px}
+
+@media(max-width:640px){
+  .app{padding-top:8px}
+  .section-head{margin:15px 0 7px}
+  .card{padding:15px;margin:9px 0}
+  .ed-head{padding:18px;gap:14px}
+  .ed-story{padding:16px;gap:14px}
+  .hero-card{min-height:320px}
+  .hero-overlay{padding-top:110px}
+  .list-card.tinted-list .list-row{padding:11px 12px}
+  img.row-thumb{width:58px;height:58px}
+}
