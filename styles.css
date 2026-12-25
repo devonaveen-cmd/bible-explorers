@@ -1332,3 +1332,75 @@ body.bible-mode .app{padding-bottom:calc(188px + env(safe-area-inset-bottom))}
 }
 
 .sheet-backdrop{z-index:110}.sheet{z-index:111}.toast{z-index:120}
+
+/* --- v29: story alignment + contrast + hero fade (screenshot fix) ---
+   Root causes: v22 set .ed-story{padding:24px 0} (zero horizontal,
+   text clipped at card edge) and v26 restored the white card without
+   restoring padding; .ed-pullquote kept cream-on-brown colours inside
+   the white story card; hero image was 72% wide leaving a hard edge. */
+
+/* Story card: real padding, text + image side by side, tops aligned */
+.ed-story{padding:clamp(22px,3.5vw,36px);box-sizing:border-box;overflow:hidden;
+  display:grid;gap:clamp(20px,3vw,36px);align-items:start;
+  grid-template-columns:minmax(0,1fr) minmax(280px,400px);
+  grid-template-areas:"copy figure" "actions actions"}
+.ed-story .ed-columns{grid-area:copy;max-width:none;min-width:0}
+.ed-story .story-figure{grid-area:figure;width:100%;max-width:none;min-width:0;margin:0}
+.ed-story .story-figure img.story-img{width:100%;max-width:none;display:block;
+  aspect-ratio:4/3;object-fit:cover;object-position:center}
+.ed-story .btn-row{grid-area:actions;margin:0}
+.ed-story .story-text{margin:0;overflow-wrap:break-word}
+.ed-story .ed-caption{color:#7a5c38;border-top:2px solid var(--line)}
+@media(max-width:760px){
+  .ed-story{grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"figure" "copy" "actions"}
+  .ed-story .story-figure img.story-img{aspect-ratio:16/10}
+}
+
+/* Pull-quote: readable on light surfaces; cream only inside brown head */
+.ed-pullquote{border-left:4px solid var(--terra)}
+.ed-pullquote p{color:#6b3410}
+.ed-pullquote cite{color:#8f3d1d;font-weight:900}
+.ed-head .ed-pullquote{border-left-color:var(--mustard)}
+.ed-head .ed-pullquote p{color:#fff8e6}
+.ed-head .ed-pullquote cite{color:#ffd98a}
+
+/* Hero: image full-bleed, brown fades smoothly into it (no hard edge) */
+.hero-card img.hero-bg{left:0;right:0;width:100%;height:100%}
+.hero-card::after{background:
+  linear-gradient(90deg,rgba(69,43,22,.97) 0%,rgba(69,43,22,.94) 30%,
+    rgba(79,50,26,.78) 45%,rgba(91,58,34,.42) 62%,
+    rgba(91,58,34,.12) 80%,rgba(91,58,34,0) 100%),
+  linear-gradient(0deg,rgba(69,43,22,.55),transparent 55%)}
+@media(max-width:640px){
+  .hero-card::after{background:
+    linear-gradient(0deg,rgba(69,43,22,.96) 0%,rgba(69,43,22,.82) 38%,
+      rgba(79,50,26,.38) 68%,rgba(91,58,34,0) 100%)}
+}
+
+/* Contrast audit: no cream/pale text on cream/white anywhere */
+:root{--faint:#7a5c38}
+.card,.notice,.empty-card,.list-card,.continue-card,.topic-card,.item-card,
+.ed-step,.reader-settings,.sheet{color:var(--ink)}
+.card .verse,.verse{color:#4a3520}
+.card .verse .ref,.verse .ref{color:#8f3d1d}
+.small,.lede,.row-meta,.continue-meta,.feedback,label,th,.ed-caption,
+.story-figure figcaption,.settings-note{color:#6e5230}
+input::placeholder,textarea::placeholder{color:#7a5c38;opacity:1}
+.tabbar a{color:#6e5230}
+.dots span{background:#c9a86a}
+.chip{color:#6e5230}
+.sync-badge{color:#6e5230}
+.group-label,.eyebrow,.mono{color:#8f3d1d}
+.ed-head .mono,.ed-head .ed-folio{color:#ffd98a}
+.puzzle-card .mono{color:#6b4a12}
+.reader-settings .settings-label{color:var(--brown-deep)}
+.sheet-book,.book-row{color:var(--ink)}
+.chapter-btn{color:var(--brown-deep)}
+
+/* Clipping audit: every panel keeps internal padding + wraps */
+.card,.notice,.empty-card,.puzzle-card,.reader-settings{box-sizing:border-box;
+  overflow-wrap:break-word}
+.card{padding:clamp(20px,3.2vw,28px)}
+.notice,.empty-card{padding:18px 20px}
+h1,h2,h3,p,li,td,th{overflow-wrap:break-word}
