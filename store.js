@@ -15,7 +15,7 @@
   var listeners = [];
   function emit(type, payload) { listeners.forEach(function (fn) { try { fn(type, payload); } catch (e) {} }); }
   function uid(p) { return p + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8); }
-  function today() { return new Date().toISOString().slice(0, 10); }
+  function today() { var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 
   // ---------- local storage helpers ----------
   function read(key, fallback) {
@@ -161,7 +161,7 @@
         local.progress.push(row); persist();
       }
       emit("progress", row);
-      if (sb) {
+      if (sb && (!prev || score >= prev.score)) {
         await sb.from("progress").upsert(
           { student_id: student.id, student_name: student.name, topic_id: topicId, item_id: itemId,
             score: score, max_score: maxScore, stars: stars, completed_at: row.completed_at },
@@ -196,6 +196,8 @@
     unreadCount: function (who) {
       var readAt = read("notifReadAt", null);
       return Store.notifications().filter(function (n) {
+        var mine = who === "teacher" ? n.audience === "teacher" : (n.audience === "students" || n.audience === "all");
+        if (!mine) return false;
         if (sb && readAt) return n.created_at > readAt;
         return !(n.read_by || []).includes(who);
       }).length;

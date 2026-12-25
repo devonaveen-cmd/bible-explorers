@@ -118,7 +118,7 @@
         '<div class="hero-overlay"><h1 class="hero-title">Bible<br>Explorers</h1>' +
         '<p class="hero-sub">Stories from the Bible, questions, and games — a new adventure every week.</p></div></section>' +
         '<div class="dots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>' +
-        '<section class="card welcome"><h2>Hello, explorer!</h2><p>First, tell us your name. Use the same name every week so your stars stay with you.</p>' +
+        '<section class="card welcome tint-2"><h2>Hello, explorer!</h2><p>First, tell us your name. Use the same name every week so your stars stay with you.</p>' +
         '<label for="name">Your name</label><input id="name" autocomplete="name" placeholder="Type your name">' +
         '<div class="btn-row"><button class="btn big" id="start">Start</button></div></section>';
       document.getElementById("start").onclick = async function () {
@@ -146,22 +146,22 @@
         '<div class="dots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>' : "") +
       (checkedInToday()
         ? '<p class="feedback good">✓ Checked in for today · ' + totalPoints() + ' points · ' + totalStars() + ' stars</p>'
-        : '<section class="card next-step"><h2>Hi ' + esc(me.name) + '!</h2><p>Tell your teacher you are here today.</p>' +
+        : '<section class="card next-step tint-1"><h2>Hi ' + esc(me.name) + '!</h2><p>Tell your teacher you are here today.</p>' +
           '<div class="btn-row"><button class="btn big" id="checkin">I\'m here today</button></div></section>') +
       (continueCards.length
         ? '<h2 class="section-head">Continue Where You Left Off</h2><div class="continue-row">' +
-          continueCards.map(function (c) {
-            return '<a class="continue-card" href="#/item/' + c.topic.id + '/' + c.item.id + '">' +
+          continueCards.map(function (c, ci) {
+            return '<a class="continue-card tint-' + (ci % 6) + '" href="#/item/' + c.topic.id + '/' + c.item.id + '">' +
               sceneImg(itemImage(c.topic, c.item), c.item.title, "continue-art") +
               '<span class="continue-title">' + esc(c.item.title) + '</span>' +
               '<span class="continue-meta">▸ Next story · ' + esc(c.item.portion) + '</span></a>';
           }).join("") + '</div>'
-        : '<section class="card next-step"><h2>All done!</h2><p>You finished every story that is open. Well done, explorer!</p>' +
+        : '<section class="card next-step tint-1"><h2>All done!</h2><p>You finished every story that is open. Well done, explorer!</p>' +
           '<div class="btn-row"><a class="btn big" href="#/bible">Read the Bible</a></div></section>') +
       '<h2 class="section-head">Topics</h2>' +
-      (topics.length ? '<div class="list-card">' + topics.map(function (tp) {
+      (topics.length ? '<div class="list-card tinted-list">' + topics.map(function (tp, ti) {
         var st = topicStats(tp);
-        return '<a class="list-row" href="#/topic/' + tp.id + '">' + sceneImg(topicImage(tp), tp.title, "row-thumb") +
+        return '<a class="list-row tint-' + (ti % 6) + '" href="#/topic/' + tp.id + '">' + sceneImg(topicImage(tp), tp.title, "row-thumb") +
           '<span class="row-main"><span class="row-meta">' + (tp.date ? esc(fmtDate(tp.date)) + " · " : "") + esc(tp.portion || "") + '</span>' +
           '<span class="row-title">' + esc(tp.title) + '</span>' +
           '<span class="row-meta">' + st.done + " of " + st.total + ' stories done</span></span>' +
@@ -191,9 +191,9 @@
     var topics = S.topics().filter(function (t) { return t.published || teacher; })
       .slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
     app.innerHTML = '<h1 class="page-title">Topics</h1><p class="lede">Tap a topic. Read its stories, one by one.</p>' +
-      (topics.length ? '<div class="list-card">' + topics.map(function (tp) {
+      (topics.length ? '<div class="list-card tinted-list">' + topics.map(function (tp, ti) {
         var st = topicStats(tp);
-        return '<a class="list-row" href="#/topic/' + tp.id + '">' + sceneImg(topicImage(tp), tp.title, "row-thumb") +
+        return '<a class="list-row tint-' + (ti % 6) + '" href="#/topic/' + tp.id + '">' + sceneImg(topicImage(tp), tp.title, "row-thumb") +
           '<span class="row-main"><span class="row-meta">' + (tp.date ? esc(fmtDate(tp.date)) + " · " : "Coming soon · ") + esc(tp.portion || "") + '</span>' +
           '<span class="row-title">' + esc(tp.title) + '</span>' +
           '<span class="row-meta">' + esc(tp.subtitle || "") + '</span>' +
@@ -223,9 +223,9 @@
         : '<p class="feedback good">✓ You finished this topic. Well done!</p>') +
       "</div></section>" +
       '<h2 class="section-head">The Stories</h2>' +
-      '<div class="list-card">' + topic.items.map(function (it, i) {
+      '<div class="list-card tinted-list">' + topic.items.map(function (it, i) {
         var p = itemDone(topic.id, it.id);
-        return '<a class="list-row" href="#/item/' + topic.id + '/' + it.id + '">' + sceneImg(itemImage(topic, it), it.title, "row-thumb") +
+        return '<a class="list-row tint-' + (i % 6) + '" href="#/item/' + topic.id + '/' + it.id + '">' + sceneImg(itemImage(topic, it), it.title, "row-thumb") +
           '<span class="row-main"><span class="row-meta">Story ' + (i + 1) + ' · ' + esc(it.portion) + '</span>' +
           '<span class="row-title">' + esc(it.title) + '</span>' +
           '<span class="row-meta">' + (p ? "Done · " + p.score + "/" + p.max_score + " · " + "★".repeat(p.stars) : "Not done yet") + '</span></span>' +
@@ -247,14 +247,14 @@
 
     app.innerHTML = '<p><a class="back" href="#/topic/' + topic.id + '">← ' + esc(topic.title) + '</a></p>' +
       '<section class="hero-card">' + sceneImg(itemImage(topic,item), item.title,"hero-bg") + '<div class="hero-overlay">' +
-      '<p class="hero-eyebrow">STEP 1 · READ THE STORY · ' + esc(item.portion).toUpperCase() + '</p><h1 class="hero-title">' + esc(item.title) + '</h1></div></section><section class="card">' +
+      '<p class="hero-eyebrow">STEP 1 · READ THE STORY · ' + esc(item.portion).toUpperCase() + '</p><h1 class="hero-title">' + esc(item.title) + '</h1></div></section><section class="card tint-1">' +
       '<p class="story-text">' + esc(item.story) + '</p>' +
       (item.image2 ? '<figure class="story-figure">' + sceneImg(item.image2, item.image2Caption || item.title, "story-img") +
         (item.image2Caption ? '<figcaption class="small">' + esc(item.image2Caption) + '</figcaption>' : "") + '</figure>' : "") +
       '<div class="btn-row">' + readPortionBtn(item.portion) + '</div></section>' +
-      '<section class="card"><p class="mono eyebrow">STEP 2</p><h2 class="card-title">Questions</h2><p class="small">Tap one answer for each question.</p><div id="questions"></div></section>' +
-      '<section class="card"><p class="mono eyebrow">STEP 3 · PLAY</p><h2 class="card-title">' + esc(item.game.title) + '</h2><div id="game"></div></section>' +
-      '<section class="card" id="finish-card"><p class="mono eyebrow">STEP 4</p><h2 class="card-title">Finish</h2>' +
+      '<section class="card tint-3"><p class="mono eyebrow">STEP 2</p><h2 class="card-title">Questions</h2><p class="small">Tap one answer for each question.</p><div id="questions"></div></section>' +
+      '<section class="card tint-4"><p class="mono eyebrow">STEP 3 · PLAY</p><h2 class="card-title">' + esc(item.game.title) + '</h2><div id="game"></div></section>' +
+      '<section class="card tint-2" id="finish-card"><p class="mono eyebrow">STEP 4</p><h2 class="card-title">Finish</h2>' +
       '<p id="finish-text">Answer the questions and play the game, then tap Finish.</p>' +
       '<div class="btn-row"><button class="btn big" id="finish" disabled>Finish and collect stars</button></div></section>';
 
@@ -713,6 +713,14 @@
       var title = document.getElementById("nt-title").value.trim();
       if (!title) { toast("Give the topic a title."); return; }
       var id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + Date.now().toString(36);
+      var quickQuestion = function () {
+        var opts = [document.getElementById("nt-a").value.trim() || "God loves us",
+                    document.getElementById("nt-w1").value.trim() || "Nothing",
+                    document.getElementById("nt-w2").value.trim() || "Not sure"];
+        var order = [0,1,2].sort(function(){ return Math.random()-0.5; });
+        return { q: document.getElementById("nt-q").value.trim() || "What did you learn?",
+          options: order.map(function(i){ return opts[i]; }), answer: order.indexOf(0) };
+      };
       var topic = {
         id: id, title: title, subtitle: "", date: document.getElementById("nt-date").value,
         portion: document.getElementById("nt-portion").value.trim(), scene: "hills", image: "images/scroll-lamp.jpg",
@@ -721,10 +729,7 @@
           id: id + "-1", title: document.getElementById("nt-story-title").value.trim() || title,
           scene: "hills", image: "images/scroll-lamp.jpg", portion: document.getElementById("nt-portion").value.trim(),
           story: document.getElementById("nt-story").value.trim(),
-          questions: [{ q: document.getElementById("nt-q").value.trim() || "What did you learn?",
-            options: [document.getElementById("nt-a").value.trim() || "God loves us",
-                      document.getElementById("nt-w1").value.trim() || "Nothing",
-                      document.getElementById("nt-w2").value.trim() || "Not sure"], answer: 0 }],
+          questions: [quickQuestion()],
           game: { type: "quiz", title: "Quick Quiz", questions: [{ q: "Did you enjoy this story?",
             options: ["Yes!", "A little", "Not yet"], answer: 0 }] }
         }]

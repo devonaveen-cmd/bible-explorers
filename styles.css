@@ -137,3 +137,24 @@ th{color:var(--muted)}
 @media(min-width:700px){.grid.topics,.grid.items{grid-template-columns:1fr 1fr}.continue-card{flex-basis:44%}.hero-card{min-height:480px}}
 @media(max-width:420px){.app{padding:6px 14px 30px}.continue-row{margin:0 -14px;padding-left:14px;padding-right:14px}.hero-card{min-height:380px}.brand{font-size:15px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Muted pastel tints on black base (coherent, low saturation) */
+.tint-0{background:linear-gradient(145deg,#4a3038,#322227)!important;border-color:#5c3d46}
+.tint-1{background:linear-gradient(145deg,#3a4430,#272e20)!important;border-color:#4c5a3e}
+.tint-2{background:linear-gradient(145deg,#4d4025,#342b18)!important;border-color:#63522f}
+.tint-3{background:linear-gradient(145deg,#303e52,#212b3a)!important;border-color:#40536e}
+.tint-4{background:linear-gradient(145deg,#40334f,#2b2236)!important;border-color:#54436a}
+.tint-5{background:linear-gradient(145deg,#2b4442,#1e2f2e)!important;border-color:#3a5a57}
+.tint-0 .row-meta,.tint-1 .row-meta,.tint-2 .row-meta,.tint-3 .row-meta,.tint-4 .row-meta,.tint-5 .row-meta,
+.tint-0 .continue-meta,.tint-1 .continue-meta,.tint-2 .continue-meta,.tint-3 .continue-meta,.tint-4 .continue-meta,.tint-5 .continue-meta{color:rgba(255,255,255,.72)}
+.list-card.tinted-list{background:transparent;padding:0}
+.list-card.tinted-list .list-row{border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 0 12px}
+.list-card.tinted-list .list-row:last-child{border-bottom:1px solid var(--line);margin-bottom:0}
+.reader{background:linear-gradient(160deg,#1e2739 0%,#232033 55%,#2a2438 100%);border:1px solid #3a4258}
+.reader-pill{background:#2e3850}
+.chapter-pill{background:#2e3850}
+.chapter-btn{background:#263146}
+.chapter-btn.current{background:#e8dcc0;color:#222}
+.book-row.current{color:#e3c98a}
+.verse{background:rgba(255,255,255,.08)}
+img.scene,img.row-thumb,img.continue-art,img.story-img,.hero-card img.hero-bg{object-fit:cover;background:#222}

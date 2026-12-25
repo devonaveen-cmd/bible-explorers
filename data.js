@@ -29,7 +29,7 @@ window.BE_TOPICS = [
         ]}
       },
       {
-        id: "m2-mother-in-law", image: "images/peters-house.jpg", image2: "images/water-jars.jpg", image2Caption: "Water jars in a home like Peter's, ready for serving.", title: "Peter's Mother-in-Law Healed", scene: "house",
+        id: "m2-mother-in-law", image: "images/peters-house.jpg", image2: "images/water-jars.jpg", image2Caption: "Clay jars in a home like Peter's house.", title: "Peter's Mother-in-Law Healed", scene: "house",
         portion: "Matthew 8:14-15; Mark 1:29-31; Luke 4:38-39",
         story: "After the synagogue, Jesus went to Simon Peter's house. Peter's mother-in-law was in bed with a high fever. Jesus took her by the hand and helped her up. The fever left her at once, and she began to serve them. That evening, many sick people were brought to Jesus, and He healed them.",
         questions: [
@@ -67,7 +67,7 @@ window.BE_TOPICS = [
           blanks: [ { options: ["mat", "book", "cup"], answer: "mat" }, { options: ["sleep", "walk", "wait"], answer: "walk" } ] }
       },
       {
-        id: "m5-bent-woman", image: "images/bent-woman.jpg", image2: "images/scroll-lamp.jpg", image2Caption: "Jesus was teaching from the scrolls when He saw her.", title: "The Woman Bent Over for 18 Years", scene: "doors",
+        id: "m5-bent-woman", image: "images/bent-woman.jpg", image2: "images/scroll-lamp.jpg", image2Caption: "In the synagogue on the Sabbath, Jesus saw her and called her forward.", title: "The Woman Bent Over for 18 Years", scene: "doors",
         portion: "Luke 13:10-17",
         story: "Jesus was teaching in a synagogue on the Sabbath. A woman there had been bent over for 18 years and could not straighten up at all. Jesus called her forward and said, 'Woman, you are set free from your infirmity.' He placed His hands on her, and immediately she straightened up and praised God.",
         questions: [
@@ -82,7 +82,7 @@ window.BE_TOPICS = [
         ]}
       },
       {
-        id: "m6-dropsy", image: "images/dropsy-table.jpg", image2: "images/loaves-fish.jpg", image2Caption: "Bread on the table at the Sabbath meal.", title: "The Man with Dropsy at Dinner", scene: "table",
+        id: "m6-dropsy", image: "images/dropsy-table.jpg", image2: "images/loaves-fish.jpg", image2Caption: "A meal table, like the Sabbath dinner at the Pharisee's house.", title: "The Man with Dropsy at Dinner", scene: "table",
         portion: "Luke 14:1-6",
         story: "One Sabbath, Jesus went to eat at the house of a prominent Pharisee. A man suffering from dropsy — his body swollen with fluid — was there. Jesus asked the experts, 'Is it lawful to heal on the Sabbath or not?' They stayed silent. So Jesus took hold of the man, healed him, and sent him on his way.",
         questions: [
@@ -137,7 +137,7 @@ window.BE_TOPICS = [
         game: { type: "sequence", title: "Story Steps", steps: ["The son asked for his share", "He wasted it in a far country", "He decided to go home", "His father ran to hug him", "They celebrated with a feast"] }
       },
       {
-        id: "p2-good-samaritan", image: "images/olive-path.jpg", image2: "images/well.jpg", image2Caption: "Water and oil for cleaning wounds on the road.", title: "The Good Samaritan", scene: "road", portion: "Luke 10:25-37",
+        id: "p2-good-samaritan", image: "images/olive-path.jpg", image2: "images/water-jars.jpg", image2Caption: "Jars like those that held the oil and wine poured on his wounds.", title: "The Good Samaritan", scene: "road", portion: "Luke 10:25-37",
         story: "A man was beaten by robbers and left half dead on the road. A priest and a Levite saw him and passed by. But a Samaritan stopped, cleaned and bandaged his wounds, put him on his own donkey, and paid an innkeeper to care for him. Jesus said, 'Go and do likewise.'",
         questions: [
           { q: "Who stopped to help?", options: ["A priest", "A Levite", "A Samaritan"], answer: 2 },
