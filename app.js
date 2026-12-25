@@ -7,6 +7,10 @@
   var toastEl = document.getElementById("toast");
   var deferredInstall = null;
 
+  function asset(path){ return (window.BE_ASSETS && window.BE_ASSETS[path]) || path; }
+  function sceneImg(path,alt,cls){ if(!path) return ""; return '<img class="'+(cls||"scene-img")+'" src="'+asset(path)+'" alt="'+esc(alt||"")+'" loading="lazy">'; }
+  function topicImage(t){ return (t&&t.image)||"images/hero.jpg"; }
+  function itemImage(t,it){ return (it&&it.image)||topicImage(t); }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
