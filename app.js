@@ -8,8 +8,12 @@
   var deferredInstall = null;
 
   var KID_MAP = {"images/hero.jpg":"images/kid-rainbow-hero.jpg","images/app-icon.jpg":"images/kid-rainbow-hero.jpg","images/celebration.jpg":"images/kid-rainbow-hero.jpg","images/synagogue-spirit.jpg":"images/kid-synagogue.jpg","images/peters-house.jpg":"images/kid-peter-house.jpg","images/withered-hand.jpg":"images/kid-synagogue.jpg","images/bethesda.jpg":"images/kid-bethesda.jpg","images/bent-woman.jpg":"images/kid-bent-tree.jpg","images/dropsy-table.jpg":"images/kid-banquet.jpg","images/siloam.jpg":"images/kid-siloam.jpg","images/olive-path.jpg":"images/kid-samaritan-road.jpg","images/garden-gate.jpg":"images/kid-father-house.jpg","images/vineyard.jpg":"images/kid-sower-field.jpg","images/willow.jpg":"images/kid-lost-sheep.jpg","images/scroll-lamp.jpg":"images/kid-synagogue.jpg","images/water-jars.jpg":"images/kid-siloam.jpg","images/well.jpg":"images/kid-bethesda.jpg","images/loaves-fish.jpg":"images/kid-banquet.jpg","images/lost-coin.jpg":"images/kid-lost-sheep.jpg","images/mustard-seed.jpg":"images/kid-mustard-tree.jpg","images/rainbow-hero.jpg":"images/kid-rainbow-hero.jpg","images/rainbow-hills.jpg":"images/kid-rainbow-hero.jpg","images/garden-gate.jpg":"images/kid-father-house.jpg"};
-  function asset(path){ path = KID_MAP[path] || path; return (window.BE_ASSETS && window.BE_ASSETS[path]) || path; }
-  function sceneImg(path,alt,cls){ if(!path) return ""; return '<img class="'+(cls||"scene-img")+'" src="'+asset(path)+'" alt="'+esc(alt||"")+'" loading="lazy">'; }
+  function asset(path){ path = KID_MAP[path] || path; var hit = window.BE_ASSETS && window.BE_ASSETS[path];
+    if (hit) return hit;
+    // Never emit a broken images/... path (artwork is embedded, not hosted):
+    if (window.BE_ASSETS && /^images\//.test(path)) return window.BE_ASSETS["images/kid-rainbow-hero.jpg"] || path;
+    return path; }
+  function sceneImg(path,alt,cls){ if(!path) return ""; return '<img class="'+(cls||"scene-img")+'" src="'+asset(path)+'" alt="'+esc(alt||"")+'" width="800" height="800" decoding="async" onerror="this.onerror=null;this.src=window.BE_ASSETS?window.BE_ASSETS[\'images/kid-rainbow-hero.jpg\']:this.src">'; }
   function topicImage(t){ return (t&&t.image)||"images/kid-rainbow-hero.jpg"; }
   function itemImage(t,it){ return (it&&it.image)||topicImage(t); }
   function fmtDate(d){ if(!d) return ""; var x=new Date(d+"T00:00:00"); return isNaN(x)?String(d):x.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"}); }
@@ -1000,11 +1004,11 @@
     document.getElementById("font-down").onclick = function () { fontStep--; applyFont(); };
     document.querySelectorAll(".rs-swatch").forEach(function (b) {
       b.onclick = function () {
-        document.querySelector(".bible-page").dataset.theme = b.dataset.theme;
+        document.querySelector(".bible-page").dataset.theme = b.dataset.theme; document.body.dataset.bibleTheme = b.dataset.theme;
         try { localStorage.setItem("be:bibleTheme", b.dataset.theme); } catch (e) {}
       };
     });
-    try { var th = localStorage.getItem("be:bibleTheme"); if (th) document.querySelector(".bible-page").dataset.theme = th; } catch (e) {}
+    try { var th = localStorage.getItem("be:bibleTheme"); if (th) { document.querySelector(".bible-page").dataset.theme = th; document.body.dataset.bibleTheme = th; } } catch (e) {}
     document.getElementById("seg-audio").onclick = function () { startMusic(); toast("Music on. Read along!"); };
     document.getElementById("seg-text").onclick = function () { toast("You are reading the text."); };
 
@@ -1052,6 +1056,7 @@
     document.querySelectorAll(".tabbar a").forEach(function (a) {
       a.classList.toggle("active", a.dataset.tab === tab || ((tab === "topic" || tab === "item" || tab === "lessons") && a.dataset.tab === "topics") || ((tab === "teacher" || tab === "notifications") && a.dataset.tab === "me"));
     });
+    document.body.classList.toggle("bible-mode", tab === "bible");
     if (tab === "topics") viewTopics();
     else if (tab === "topic") viewTopic(parts[1]);
     else if (tab === "item") viewItem(parts[1], parts[2]);
@@ -1093,6 +1098,12 @@
   render();
 
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
-    navigator.serviceWorker.register("sw.js").catch(function () {});
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!hadController) return; // first install: no reload needed
+      try { if (sessionStorage.getItem("be:swReloaded")) return; sessionStorage.setItem("be:swReloaded","1"); } catch (e) {}
+      location.reload();
+    });
+    navigator.serviceWorker.register("sw.js?v=25").then(function (reg) { reg.update(); }).catch(function () {});
   }
 })();

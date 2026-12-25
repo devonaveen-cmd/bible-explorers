@@ -1,9 +1,9 @@
 // Bible Explorers service worker: cache the app shell so it installs
 // and opens offline. Bump CACHE when you deploy new material in data.js.
-const CACHE = "bible-explorers-v24";
+const CACHE = "bible-explorers-v25";
 const SHELL = [
-  "./", "./index.html", "./styles.css", "./config.js", "./data.js",
-  "./store.js", "./assets.js", "./app.js", "./manifest.webmanifest", "./icons/icon.svg"
+  "./", "./index.html", "./styles.css?v=25", "./config.js?v=25", "./data.js?v=25",
+  "./store.js?v=25", "./assets.js?v=25", "./app.js?v=25", "./manifest.webmanifest", "./icons/icon.svg"
 ];
 
 self.addEventListener("install", (event) => {
@@ -25,7 +25,7 @@ self.addEventListener("fetch", (event) => {
   if (url.hostname === "bible-api.com") return; // Bible text: live, cached in localStorage by app
   if (event.request.method !== "GET") return;
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, url.origin === self.location.origin ? { cache: "no-cache" } : undefined)
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(event.request, copy)).catch(() => {});
