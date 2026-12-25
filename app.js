@@ -46,19 +46,66 @@
   var soundOn = localStorage.getItem("be-sound") !== "off";
   var audio = new Audio(asset("audio/app-music.mp3")); audio.volume = 0.16; audio.preload = "auto"; audio.loop = true;
   function startMusic(){ if(musicOn && audio.paused) audio.play().catch(function(){}); }
-  document.addEventListener("pointerdown", startMusic, {once:false});
   var actx=null;
+  // iOS: AudioContext must be created/resumed inside a user gesture, and an
+  // oscillator scheduled while suspended can be lost. Unlock on every gesture.
+  function unlockAudio(){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return null;
+      actx = actx || new AC();
+      if(actx.state !== "running" && actx.resume) actx.resume();
+      if(!sfx._master){
+        var comp=actx.createDynamicsCompressor();
+        comp.threshold.value=-8; comp.knee.value=12; comp.ratio.value=6;
+        comp.attack.value=0.003; comp.release.value=0.25;
+        var master=actx.createGain(); master.gain.value=0.9;
+        master.connect(comp); comp.connect(actx.destination);
+        sfx._master=master;
+      }
+      // Silent buffer nudge helps iOS fully unlock output.
+      if(!unlockAudio._done && actx.createBuffer){
+        var buf=actx.createBuffer(1,1,actx.sampleRate||44100);
+        var src=actx.createBufferSource(); src.buffer=buf;
+        src.connect(actx.destination); src.start(0);
+        unlockAudio._done=true;
+      }
+      return actx;
+    }catch(e){ return null; }
+  }
+  function onGesture(){ startMusic(); unlockAudio(); }
+  document.addEventListener("pointerdown", onGesture, {once:false});
+  document.addEventListener("touchend", onGesture, {once:false});
+  document.addEventListener("click", onGesture, {once:false});
+  function tone(freq, delay, dur, peak){
+    var t0=actx.currentTime+0.01+delay;
+    // Triangle fundamental + quiet octave harmonic: far more audible on
+    // small phone speakers than a pure sine, especially below ~400Hz.
+    [[freq,1],[freq*2,0.35]].forEach(function(pair){
+      var o=actx.createOscillator(), g=actx.createGain();
+      o.type="triangle"; o.frequency.setValueAtTime(pair[0], t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002,peak*pair[1]), t0+0.015);
+      g.gain.setValueAtTime(Math.max(0.0002,peak*pair[1]), t0+dur*0.55);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+      o.connect(g); g.connect(sfx._master);
+      o.start(t0); o.stop(t0+dur+0.05);
+    });
+  }
   function sfx(kind){
     if(!soundOn) return;
     try{
-      actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume();
-      if(!sfx._master){ var comp=actx.createDynamicsCompressor(); comp.threshold.value=-12; comp.ratio.value=12; comp.connect(actx.destination); sfx._master=comp; }
-      var o=actx.createOscillator(), g=actx.createGain();
-      o.type="sine"; o.frequency.value = kind==="good"?880:(kind==="try"?220:520);
-      g.gain.setValueAtTime(0.36, actx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime+0.25);
-      o.connect(g); g.connect(sfx._master); o.start(); o.stop(actx.currentTime+0.26);
-      if(kind==="good"){ setTimeout(function(){ sfx("tap2"); },140); }
+      if(!unlockAudio()) return;
+      var play=function(){
+        if(kind==="good"){ tone(880,0,0.32,0.6); tone(1318.5,0.13,0.42,0.6); }
+        else if(kind==="try"){ tone(349.2,0,0.38,0.55); tone(311.1,0.14,0.42,0.5); }
+        else { tone(659.3,0,0.28,0.55); }
+      };
+      // Wait for resume() so scheduling happens on a running clock.
+      if(actx.state!=="running" && actx.resume){
+        var p=actx.resume();
+        if(p && p.then) p.then(play).catch(play); else play();
+      } else play();
     }catch(e){}
   }
   function syncToggles(){

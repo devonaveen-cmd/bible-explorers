@@ -589,3 +589,295 @@ th,td{padding:8px 7px}
   .standard-reader .reader-title{font-size:29px;margin-bottom:14px}
   .chapter-pill.standard-pill{max-width:340px}
 }
+
+/* --- v21: standardized layout, breathing room, in-flow Bible pill ---
+   One container grid for every phone width + desktop; slightly more
+   space between components than the v18 density pass (balanced). */
+:root{--pad:clamp(16px,4.5vw,24px);--gap:16px;--maxw:1120px}
+html,body{width:100%;max-width:100%}
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom));overflow-x:clip}
+*,*::before,*::after{box-sizing:border-box}
+img,svg,video{max-width:100%}
+.topbar{width:100%;max-width:var(--maxw);margin-inline:auto;
+  padding:10px var(--pad);gap:12px}
+.app{width:100%;max-width:var(--maxw);margin-inline:auto;
+  padding:10px var(--pad) 32px}
+.tabbar{padding-inline:max(0px,calc((100% - var(--maxw))/2))}
+/* No negative-margin bleed anywhere: everything aligns to the container */
+.continue-row{margin:0;padding:2px 0 10px;gap:14px;width:100%}
+.reader,.ed-head,.ed-story,.card,.puzzle-card,.list-card,.notice,
+.bible-page,.bible-picker,.hero-card{width:100%;max-width:100%;margin-inline:0}
+.bible-page.standard{margin-inline:auto}
+.sheet{width:min(640px,100%)}
+/* Breathing room (a little more than v18, not cavernous) */
+.page-head{margin:8px 0 16px}
+.section-head{margin:26px 0 12px}
+.card{padding:clamp(18px,3.2vw,24px);margin:14px 0}
+.notice{padding:16px 18px;margin:14px 0}
+.grid{gap:16px}
+.list-card{margin:14px 0}
+.list-card.tinted-list .list-row{padding:15px 16px;margin-bottom:12px;gap:14px}
+.list-row{padding:15px 0;gap:14px}
+.continue-card{padding:16px}
+.dots{margin:14px 0 2px}
+.ed-head{gap:18px;margin:10px 0;padding:clamp(18px,3.2vw,28px)}
+.ed-story{margin:14px 0;padding:clamp(18px,3.2vw,28px)}
+.puzzle-card{padding:clamp(18px,3.2vw,26px);margin:14px 0}
+.q-block,.clue-block{padding:14px 0}
+.option{margin:9px 0;padding:13px 16px}
+.btn-row{gap:10px;margin:14px 0 4px}
+.verse{padding:13px 16px;margin:12px 0}
+.feedback{margin:10px 0}
+label{margin:14px 0 6px}
+.profile-head{margin:14px 0 10px;gap:16px}
+th,td{padding:10px 8px}
+.reader-bar-standard{margin:8px 0 14px;padding:10px}
+.reader.standard-reader{padding:clamp(24px,4.5vw,42px) clamp(18px,5vw,56px)}
+/* Bible prev/next pill: normal flow UNDER the passage, never overlaying it */
+.chapter-pill,.chapter-pill.standard-pill,.chapter-pill.duomo-pill{
+  position:static;bottom:auto;top:auto;z-index:auto;
+  margin:18px auto 6px;box-shadow:none}
+.bible-page.standard .jump-row.standard-jump{margin:16px auto 4px}
+/* Consistent small-phone behaviour: 320 / 360 / 390 / 430 */
+@media(max-width:430px){
+  .app{padding:8px var(--pad) 28px}
+  .topbar{padding:8px var(--pad)}
+  .continue-row{margin:0;padding-left:0;padding-right:0}
+  .hero-card{min-height:320px}
+}
+@container (max-width:480px){
+  .ed-figure,.story-figure.small-fig{max-width:100%}
+  .list-card.tinted-list .list-row{padding:14px}
+  .chapter-pill.standard-pill{max-width:100%}
+}
+@media(min-width:1280px){.app,.topbar{max-width:1180px}}
+
+/* --- v22: editorial minimalism with character (2026-12-25) ---
+   Flat warm-ink surfaces, hairline rules, one gold accent, numbered
+   indices, asymmetric hero, floating tab bar, paper grain. No motion.
+   Functionality, content, games, sync and the standard Bible reader
+   are untouched; this layer only refines presentation. */
+:root{
+  --bg:#141311;--bg2:#100f0e;--panel:#1c1a17;--panel2:#211e1a;
+  --line:rgba(244,216,168,.16);--line-strong:rgba(244,216,168,.32);
+  --ink:#f7f2e7;--muted:#cfc7b4;--faint:#b3ab97;
+  --gold:#e8c87a;--sage:#b9c4a3;--good:#a8d69a;--bad:#f0a58e;
+  --radius:14px;
+}
+body{background:var(--bg);color:var(--ink);line-height:1.62;
+  padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+/* Paper grain: static, whisper-quiet, never animated */
+body::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
+.topbar,.app,.tabbar{position:relative;z-index:2}
+.topbar{position:sticky;background:rgba(20,19,17,.9);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line)}
+.brand{font-family:"Playfair Display",Georgia,serif;font-weight:700;font-size:19px;letter-spacing:.01em}
+.brand-mark{width:11px;height:11px;border-radius:2px;background:var(--gold);transform:rotate(45deg)}
+.sync-badge{border:1px solid var(--line);background:none;color:var(--muted)}
+.sync-badge.live{color:var(--sage);border-color:rgba(185,196,163,.5)}
+.icon-btn{background:none;border:1px solid var(--line);color:var(--ink)}
+.bell-count{background:#c23a1e}
+
+/* Type scale: display serif does the talking, labels whisper */
+.page-title,.page-head h1{font-size:clamp(34px,6vw,48px);font-weight:700;
+  line-height:1.04;letter-spacing:-.01em;margin:6px 0 8px}
+.lede{color:var(--muted);max-width:52ch}
+.eyebrow,.mono,.group-label{color:var(--gold)}
+.eyebrow{display:flex;align-items:center;gap:12px}
+.eyebrow::after{content:"";flex:0 0 44px;height:1px;background:var(--line-strong)}
+.section-head{display:flex;align-items:baseline;gap:16px;
+  font-size:clamp(16px,2.4vw,19px);margin:38px 0 16px;color:var(--ink)}
+.section-head::after{content:"";flex:1;height:1px;background:var(--line);
+  transform:translateY(-4px)}
+.card-title{font-family:"Playfair Display",Georgia,serif;font-weight:700;
+  font-size:clamp(21px,3vw,25px);line-height:1.2}
+h3{font-size:17px;line-height:1.45}
+.back{color:var(--muted);font-family:"Bebas Neue","Montserrat",sans-serif;
+  letter-spacing:.14em;font-size:14px;font-weight:400}
+
+/* Flat panels, hairlines, no generic gradient cards */
+.card,.notice,.empty-card{background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:none}
+.tint-0,.tint-1,.tint-2,.tint-3,.tint-4,.tint-5{
+  background:var(--panel)!important;border:1px solid var(--line);box-shadow:none}
+.tint-0{border-left:3px solid #b98a8a}.tint-1{border-left:3px solid #9db38a}
+.tint-2{border-left:3px solid var(--gold)}.tint-3{border-left:3px solid #8aa3b8}
+.tint-4{border-left:3px solid #a794b8}.tint-5{border-left:3px solid #8ab3a8}
+.verse{background:none;border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);border-radius:0;padding:14px 2px}
+.verse .ref,.card .verse .ref{color:var(--gold)}
+.chip{background:none;border:1px solid var(--line-strong);color:var(--muted)}
+.chip.done{color:var(--good);border-color:rgba(168,214,154,.55)}
+.progress{height:3px;background:rgba(247,242,231,.16);border-radius:0}
+.progress>div,.progress>span{background:var(--gold);border-radius:0}
+.stars{color:var(--gold)}
+
+/* Buttons: editorial, not pillowy */
+.btn{border-radius:10px;background:var(--gold);border:1px solid var(--gold);
+  color:#1d1a12;font-family:"Bebas Neue","Montserrat",sans-serif;font-weight:400;
+  letter-spacing:.12em;font-size:17px;min-height:52px;padding:12px 26px 10px}
+.btn.big{font-size:18px;min-height:56px}
+.btn.secondary{background:none;border:1px solid var(--line-strong);color:var(--ink)}
+.btn.small{font-size:15px;min-height:44px;padding:9px 18px 7px}
+.btn[disabled]{opacity:.4}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+input,select,textarea{background:var(--bg2);border:1px solid var(--line-strong);
+  border-radius:10px;color:var(--ink)}
+input::placeholder{color:var(--faint)}
+label{color:var(--muted);font-weight:600}
+.pill-toggle{border-radius:10px;background:none;border:1px solid var(--line-strong);color:var(--ink)}
+
+/* Hero: asymmetric editorial cover — image right, title overlapping */
+.hero-card{border-radius:var(--radius);border:1px solid var(--line);
+  background:var(--panel);min-height:clamp(340px,54vw,470px);max-height:500px}
+.hero-card img.hero-bg{left:auto;right:0;width:72%;object-position:center 38%}
+.hero-card::after{background:linear-gradient(90deg,var(--panel) 26%,rgba(28,26,23,.72) 48%,rgba(20,19,17,.05) 78%),
+  linear-gradient(0deg,rgba(16,15,14,.72),transparent 55%)}
+.hero-overlay{max-width:640px;padding:clamp(22px,4vw,40px)}
+.hero-eyebrow{display:flex;align-items:center;gap:12px;color:var(--gold);
+  text-shadow:none;margin-bottom:14px}
+.hero-eyebrow::before{content:"N° 01";color:var(--ink)}
+.hero-eyebrow::after{content:"";flex:0 0 40px;height:1px;background:var(--gold)}
+.hero-title{font-size:clamp(40px,8.5vw,68px);font-weight:800;line-height:.98;
+  letter-spacing:-.015em;color:var(--ink);text-shadow:0 2px 22px rgba(0,0,0,.55)}
+.hero-sub{color:#efe8d8;text-shadow:0 1px 12px rgba(0,0,0,.6);max-width:36ch}
+.hero-overlay .verse{background:rgba(16,15,14,.55);border:none;
+  border-left:2px solid var(--gold);border-radius:0;padding:10px 14px}
+.hero-overlay .btn{background:var(--gold);border-color:var(--gold);color:#1d1a12}
+.dots{gap:6px;margin:16px 0 2px;justify-content:flex-start}
+.dots span{width:22px;height:2px;border-radius:0;background:rgba(247,242,231,.25)}
+.dots span.on{width:44px;background:var(--gold)}
+
+/* Continue: numbered index cards */
+.continue-row{counter-reset:cont}
+.continue-card{counter-increment:cont;position:relative;border-radius:var(--radius);
+  padding:18px}
+.continue-card::before{content:"0" counter(cont);position:absolute;top:14px;right:16px;
+  font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:17px;color:var(--gold)}
+img.continue-art{width:76px;height:76px;border-radius:8px}
+.continue-title{font-family:"Playfair Display",Georgia,serif;font-weight:700;
+  font-size:clamp(19px,2.6vw,22px);line-height:1.18;padding-right:34px}
+.continue-meta{color:var(--muted);font-size:13.5px}
+
+/* Lists: ruled index, not stacked boxes */
+.list-card.tinted-list{gap:0}
+.list-card.tinted-list .list-row{background:none!important;border:none;
+  border-top:1px solid var(--line);border-left:none;border-radius:0;
+  padding:18px 4px;margin:0;gap:18px}
+.list-card.tinted-list .list-row:last-child{border-bottom:1px solid var(--line)}
+img.row-thumb{width:68px;height:68px;border-radius:8px}
+.row-meta{color:var(--muted);font-size:12.5px;letter-spacing:.04em;text-transform:uppercase}
+.row-title{font-family:"Playfair Display",Georgia,serif;font-weight:700;
+  font-size:clamp(19px,2.8vw,23px);line-height:1.18;margin:3px 0}
+.row-chev{color:var(--gold);font-family:"Playfair Display",Georgia,serif;font-size:22px}
+.done-dot{background:none;border:1px solid var(--good);color:var(--good);
+  width:28px;height:28px;font-size:14px}
+.list-card:not(.tinted-list){background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius)}
+.list-row{border-bottom:1px solid var(--line)}
+.grid.topics .topic-card,.grid.items .item-card{background:var(--panel);
+  border:1px solid var(--line);border-radius:var(--radius)}
+.topic-card img,.item-card img{border-radius:0}
+img.scene,img.story-img,img.feature-img,img.thumb-img{border-radius:8px}
+
+/* Editorial head / story: ruled, quiet, asymmetric */
+.ed-head{background:none;border:none;border-top:2px solid var(--ink);
+  border-radius:0;padding:22px 0 6px;margin:14px 0 8px}
+.ed-folio{color:var(--gold);border-bottom:1px solid var(--line)}
+.ed-title{font-size:clamp(36px,7vw,58px);font-weight:800;line-height:1;
+  letter-spacing:-.015em;color:var(--ink)}
+.ed-standfirst{color:var(--muted);font-size:clamp(16px,2.3vw,18px)}
+.ed-pullquote{border-left:2px solid var(--gold)}
+.ed-pullquote p{color:var(--ink)}
+.ed-pullquote cite{color:var(--gold)}
+.ed-figure img.ed-img,.ed-img{border-radius:8px}
+.ed-caption{color:var(--muted);border-top:1px solid var(--line);
+  font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+.ed-story{background:none;border:none;border-top:1px solid var(--line);
+  border-radius:0;padding:24px 0 8px;margin:18px 0}
+.story-text{color:#efe9db;font-size:clamp(16.5px,2.3vw,18px);line-height:1.75}
+.story-text.dropcap::first-letter{color:var(--gold)}
+.q-block{border-top:1px solid var(--line);padding:18px 0}
+.q-num{background:none;border:1px solid var(--gold);color:var(--gold);
+  font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:700}
+.option{background:none;border:1px solid var(--line-strong);border-radius:10px;
+  color:var(--ink);font-weight:600;padding:15px 18px}
+.option.correct{border-color:var(--good);background:rgba(168,214,154,.1)}
+.option.wrong{border-color:var(--bad);background:rgba(240,165,142,.1)}
+.feedback{color:var(--muted)}.feedback.good{color:var(--good)}.feedback.try{color:var(--bad)}
+img.finish-img{border-radius:8px}
+.confetti{color:var(--gold)}
+
+/* Puzzle page keeps its paper character, squared off */
+.puzzle-card{border-radius:6px;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+.puzzle-card .btn{font-size:16px}
+
+/* Bible: standard reader, refined only */
+.reader-bar-standard{background:none;border:none;border-top:2px solid var(--ink);
+  border-bottom:1px solid var(--line);border-radius:0;padding:14px 0}
+.reader-selector,.reader-bar-standard .reader-pill{background:none;
+  border:1px solid var(--line-strong);border-radius:999px;color:var(--ink)}
+.reader-selector .chev{color:var(--gold)}
+.reader-bar-standard .web-pill{color:var(--muted)}
+.reader.standard-reader{background:none;border:none;border-radius:0;
+  padding:clamp(20px,4vw,36px) 0}
+.standard-reader .reader-title{color:var(--ink);font-size:clamp(36px,6vw,48px);
+  font-weight:800;line-height:1.02;padding-bottom:18px;
+  border-bottom:1px solid var(--line)}
+.standard-reader .bible-text{color:#f3eee1;line-height:1.88}
+.standard-reader .verse-num{color:var(--gold)}
+.standard-reader .offline-note{background:var(--panel);border:1px solid var(--line);
+  color:var(--muted);border-radius:10px}
+.chapter-pill.standard-pill{background:var(--panel);border:1px solid var(--line-strong)}
+.chapter-pill.standard-pill a{background:none;color:var(--ink)}
+.chapter-pill.standard-pill .bookmark-btn{background:none;color:var(--muted)}
+.chapter-pill.standard-pill .bookmark-btn.saved{background:var(--gold);color:#1d1a12}
+.bible-page.standard .jump-row.standard-jump input{background:var(--bg2);
+  border-color:var(--line-strong);color:var(--ink)}
+.sheet{background:#1a1815;border-color:var(--line-strong)}
+.sheet-title{color:var(--ink)}
+.sheet-book{border-bottom:1px solid var(--line);color:var(--ink)}
+.sheet-book.current,.book-row.current{color:var(--gold)}
+.sheet-search input{background:var(--bg2);border-color:var(--line-strong);color:var(--ink)}
+.chapter-btn{background:var(--panel2);color:var(--ink);border-radius:8px}
+.chapter-btn.current{background:var(--gold);color:#1d1a12}
+.book-row{border-bottom:1px solid var(--line)}
+
+/* Me / teacher */
+.avatar{background:none;border:1px solid var(--gold);color:var(--gold);
+  font-family:"Playfair Display",Georgia,serif;font-style:italic}
+.profile-name{font-size:clamp(30px,5vw,40px);font-weight:800;color:var(--ink)}
+th{color:var(--gold);font-family:"Bebas Neue","Montserrat",sans-serif;
+  letter-spacing:.12em;font-weight:400;font-size:14px}
+th,td{border-bottom:1px solid var(--line)}
+.teacher-topic img.thumb-img{border-radius:8px}
+.toast{background:var(--ink);color:#1d1a12;border-radius:10px;
+  font-family:"Bebas Neue","Montserrat",sans-serif;letter-spacing:.1em;font-weight:400}
+
+/* Tab bar: floating editorial dock */
+.tabbar{left:50%;right:auto;transform:translateX(-50%);
+  width:min(520px,calc(100% - 28px));
+  bottom:calc(14px + env(safe-area-inset-bottom));
+  background:rgba(28,26,23,.92);backdrop-filter:blur(16px);
+  border:1px solid var(--line-strong);border-radius:18px;
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom)*0);
+  box-shadow:0 18px 44px rgba(0,0,0,.55)}
+.tabbar a{min-height:56px;color:var(--muted);font-size:11px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;gap:4px;border-radius:12px;position:relative}
+.tabbar a svg{width:22px;height:22px}
+.tabbar a.active{color:var(--ink);box-shadow:none}
+.tabbar a.active::after{content:"";position:absolute;bottom:5px;left:50%;
+  transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--gold)}
+
+@container (max-width:560px){
+  .hero-card img.hero-bg{width:100%}
+  .hero-card::after{background:linear-gradient(0deg,rgba(16,15,14,.94) 8%,rgba(16,15,14,.55) 46%,rgba(16,15,14,.05) 78%)}
+  .hero-overlay{max-width:none}
+  .section-head{margin:32px 0 14px}
+  .list-card.tinted-list .list-row{gap:14px;padding:16px 2px}
+  img.row-thumb{width:60px;height:60px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.star-burst{animation:none}
