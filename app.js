@@ -11,6 +11,7 @@
   function sceneImg(path,alt,cls){ if(!path) return ""; return '<img class="'+(cls||"scene-img")+'" src="'+asset(path)+'" alt="'+esc(alt||"")+'" loading="lazy">'; }
   function topicImage(t){ return (t&&t.image)||"images/hero.jpg"; }
   function itemImage(t,it){ return (it&&it.image)||topicImage(t); }
+  function fmtDate(d){ if(!d) return ""; var x=new Date(d+"T00:00:00"); return isNaN(x)?String(d):x.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"}); }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -21,7 +22,7 @@
     clearTimeout(toast._t); toast._t = setTimeout(function () { toastEl.hidden = true; }, 4200);
   }
   function pageHead(eyebrow,title,sub){
-    return '<section class="page-head"><p class="mono eyebrow">'+esc(eyebrow)+'</p><h1 class="hand">'+esc(title)+'</h1>'+(sub?'<p class="lede">'+esc(sub)+'</p>':"")+'</section>';
+    return '<section class="page-head"><p class="mono eyebrow">'+esc(eyebrow)+'</p><h1 class="card-title">'+esc(title)+'</h1>'+(sub?'<p class="lede">'+esc(sub)+'</p>':"")+'</section>';
   }
   function emptyState(msg){
     return '<section class="card empty-card"><p>'+esc(msg)+'</p></section>';
@@ -63,15 +64,16 @@
   }
   function syncToggles(){
     var m=document.getElementById("music-toggle"), s=document.getElementById("sound-toggle");
-    if(m){ m.textContent = musicOn?"Music on":"Music off"; m.setAttribute("aria-pressed",musicOn); }
-    if(s){ s.textContent = soundOn?"Sound on":"Sound off"; s.setAttribute("aria-pressed",soundOn); }
+    if(m){ m.textContent = musicOn?"On":"Off"; m.setAttribute("aria-pressed",musicOn); }
+    if(s){ s.textContent = soundOn?"On":"Off"; s.setAttribute("aria-pressed",soundOn); }
   }
-  document.addEventListener("DOMContentLoaded", function(){
+  function bindToggles(){
     var m=document.getElementById("music-toggle"), s=document.getElementById("sound-toggle");
     if(m) m.onclick=function(){ musicOn=!musicOn; localStorage.setItem("be-music",musicOn?"on":"off"); if(musicOn) startMusic(); else audio.pause(); syncToggles(); };
     if(s) s.onclick=function(){ soundOn=!soundOn; localStorage.setItem("be-sound",soundOn?"on":"off"); syncToggles(); if(soundOn) sfx("tap"); };
     syncToggles();
-  });
+  }
+  document.addEventListener("DOMContentLoaded", bindToggles);
 
   function myProgress() {
     var me = S.currentStudent(); if (!me) return [];
@@ -111,9 +113,12 @@
     var latest = topics.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); })[0];
 
     if (!me) {
-      app.innerHTML = pageHead("SUNDAY SCHOOL · AGES 8–12", "Bible Explorers", "Stories from the Bible, questions, and games.") +
-        '<section class="card welcome">' + sceneImg("images/app-icon.jpg", "Jesus and children, seen from behind", "welcome-img") +
-        '<h2 class="hand">Hello, explorer!</h2><p>First, tell us your name. Use the same name every week so your stars stay with you.</p>' +
+      app.innerHTML =
+        '<section class="hero-card">' + sceneImg("images/app-icon.jpg", "Jesus and children, seen from behind", "hero-bg") +
+        '<div class="hero-overlay"><h1 class="hero-title">Bible<br>Explorers</h1>' +
+        '<p class="hero-sub">Stories from the Bible, questions, and games — a new adventure every week.</p></div></section>' +
+        '<div class="dots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>' +
+        '<section class="card welcome"><h2>Hello, explorer!</h2><p>First, tell us your name. Use the same name every week so your stars stay with you.</p>' +
         '<label for="name">Your name</label><input id="name" autocomplete="name" placeholder="Type your name">' +
         '<div class="btn-row"><button class="btn big" id="start">Start</button></div></section>';
       document.getElementById("start").onclick = async function () {
@@ -127,35 +132,45 @@
       return;
     }
 
-    app.innerHTML = pageHead("HELLO, " + me.name.toUpperCase(), "Ready to explore?",
-      totalPoints() + " points · " + totalStars() + " stars so far") +
+    var heroTopic = latest || (next && next.topic);
+    var continueCards = [];
+    topics.forEach(function (tp) { tp.items.forEach(function (it) {
+      if (!itemDone(tp.id, it.id) && continueCards.length < 6) continueCards.push({ topic: tp, item: it });
+    }); });
+    app.innerHTML =
+      (heroTopic ? '<a class="hero-card" href="#/topic/' + heroTopic.id + '">' +
+        sceneImg(topicImage(heroTopic), heroTopic.title, "hero-bg") +
+        '<div class="hero-overlay"><p class="hero-eyebrow">THIS WEEK' + (heroTopic.date ? " · " + esc(fmtDate(heroTopic.date)).toUpperCase() : "") + '</p>' +
+        '<h1 class="hero-title">' + esc(heroTopic.title) + '</h1>' +
+        '<p class="hero-sub">' + esc(heroTopic.subtitle || heroTopic.portion || "") + '</p></div></a>' +
+        '<div class="dots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>' : "") +
       (checkedInToday()
-        ? '<p class="feedback good">✓ You are checked in for today.</p>'
-        : '<section class="card next-step"><h2 class="hand">First step</h2><p>Tell your teacher you are here today.</p>' +
+        ? '<p class="feedback good">✓ Checked in for today · ' + totalPoints() + ' points · ' + totalStars() + ' stars</p>'
+        : '<section class="card next-step"><h2>Hi ' + esc(me.name) + '!</h2><p>Tell your teacher you are here today.</p>' +
           '<div class="btn-row"><button class="btn big" id="checkin">I\'m here today</button></div></section>') +
-      (next
-        ? '<section class="card next-step">' + sceneImg(itemImage(next.topic, next.item), next.item.title, "feature-img") +
-          '<p class="mono eyebrow">YOUR NEXT STORY · ' + esc(next.topic.title.toUpperCase()) + '</p>' +
-          '<h2 class="hand">' + esc(next.item.title) + '</h2><p class="mono">' + esc(next.item.portion) + '</p>' +
-          '<div class="btn-row"><a class="btn big" href="#/item/' + next.topic.id + '/' + next.item.id + '">Read this story →</a></div></section>'
-        : '<section class="card next-step"><h2 class="hand">All done!</h2><p>You finished every story that is open. Well done, explorer!</p>' +
-          '<div class="btn-row"><a class="btn big" href="#/bible">Read the Bible →</a></div></section>') +
-      (latest && (!next || latest.id !== next.topic.id)
-        ? '<section class="card"><p class="mono eyebrow">THIS WEEK' + (latest.date ? " · " + esc(fmtDate(latest.date)).toUpperCase() : "") + '</p>' +
-          '<h2 class="hand">' + esc(latest.title) + '</h2><p>' + esc(latest.subtitle || "") + '</p>' +
-          '<div class="btn-row"><a class="btn secondary" href="#/topic/' + latest.id + '">See the stories</a></div></section>' : "") +
-      '<section class="card quiet"><h2 class="hand">On your phone</h2>' +
-      '<p><strong>iPhone:</strong> tap Share, then “Add to Home Screen”. <strong>Android:</strong> tap the three dots, then “Install app”.</p>' +
-      '<div class="btn-row"><button class="btn secondary" id="install" ' + (deferredInstall ? "" : "disabled") + '>Install app</button>' +
-      '<button class="btn secondary" id="notify-perm">Turn on alerts</button></div>' +
-      '<p class="small">Alerts tell you when new material is ready. ' +
-      (S.mode === "supabase" ? "Your progress syncs to your teacher." : "Demo mode: progress is saved on this phone only.") + '</p></section>';
+      (continueCards.length
+        ? '<h2 class="section-head">Continue Where You Left Off</h2><div class="continue-row">' +
+          continueCards.map(function (c) {
+            return '<a class="continue-card" href="#/item/' + c.topic.id + '/' + c.item.id + '">' +
+              sceneImg(itemImage(c.topic, c.item), c.item.title, "continue-art") +
+              '<span class="continue-title">' + esc(c.item.title) + '</span>' +
+              '<span class="continue-meta">▸ Next story · ' + esc(c.item.portion) + '</span></a>';
+          }).join("") + '</div>'
+        : '<section class="card next-step"><h2>All done!</h2><p>You finished every story that is open. Well done, explorer!</p>' +
+          '<div class="btn-row"><a class="btn big" href="#/bible">Read the Bible</a></div></section>') +
+      '<h2 class="section-head">Topics</h2>' +
+      (topics.length ? '<div class="list-card">' + topics.map(function (tp) {
+        var st = topicStats(tp);
+        return '<a class="list-row" href="#/topic/' + tp.id + '">' + sceneImg(topicImage(tp), tp.title, "row-thumb") +
+          '<span class="row-main"><span class="row-meta">' + (tp.date ? esc(fmtDate(tp.date)) + " · " : "") + esc(tp.portion || "") + '</span>' +
+          '<span class="row-title">' + esc(tp.title) + '</span>' +
+          '<span class="row-meta">' + st.done + " of " + st.total + ' stories done</span></span>' +
+          (st.done === st.total && st.total ? '<span class="done-dot">✓</span>' : '<span class="row-chev">›</span>') + '</a>';
+      }).join("") + '</div>' : emptyState("No topics are open yet."));
 
     var ci = document.getElementById("checkin");
     if (ci) ci.onclick = async function () { await S.checkIn(me); toast("Checked in for today!"); render(); };
-    var inst = document.getElementById("install");
-    if (inst) inst.onclick = function () { if (deferredInstall) deferredInstall.prompt(); };
-    document.getElementById("notify-perm").onclick = requestNotifyPermission;
+
   }
 
   function requestNotifyPermission() {
@@ -175,15 +190,16 @@
     var teacher = S.teacherUnlocked();
     var topics = S.topics().filter(function (t) { return t.published || teacher; })
       .slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
-    app.innerHTML = pageHead("OUR LESSONS", "Topics", "Tap a topic. Read its stories, one by one.") +
-      (topics.length ? '<div class="grid topics">' + topics.map(function (t, i) {
-        var st = topicStats(t);
-        return '<a class="topic-card" href="#/topic/' + t.id + '">' + sceneImg(topicImage(t), t.title) +
-          '<div class="pad"><p class="mono eyebrow">' + (t.date ? esc(fmtDate(t.date)).toUpperCase() : "COMING SOON") + ' · ' + esc(t.portion || "") + '</p>' +
-          '<h3>' + esc(t.title) + '</h3><p class="small">' + esc(t.subtitle || "") + '</p>' +
-          (t.published ? "" : '<span class="chip draft">Draft — teacher only</span>') +
-          '<span class="chip' + (st.done === st.total && st.total ? " done" : "") + '">' + st.done + " of " + st.total + ' stories done</span>' +
-          '<div class="progress"><div style="width:' + st.pct + '%"></div></div></div></a>';
+    app.innerHTML = '<h1 class="page-title">Topics</h1><p class="lede">Tap a topic. Read its stories, one by one.</p>' +
+      (topics.length ? '<div class="list-card">' + topics.map(function (tp) {
+        var st = topicStats(tp);
+        return '<a class="list-row" href="#/topic/' + tp.id + '">' + sceneImg(topicImage(tp), tp.title, "row-thumb") +
+          '<span class="row-main"><span class="row-meta">' + (tp.date ? esc(fmtDate(tp.date)) + " · " : "Coming soon · ") + esc(tp.portion || "") + '</span>' +
+          '<span class="row-title">' + esc(tp.title) + '</span>' +
+          '<span class="row-meta">' + esc(tp.subtitle || "") + '</span>' +
+          '<span class="progress"><span style="width:' + st.pct + '%"></span></span>' +
+          '<span class="row-meta">' + st.done + " of " + st.total + " stories done" + (tp.published ? "" : " · Draft — teacher only") + '</span></span>' +
+          (st.done === st.total && st.total ? '<span class="done-dot">✓</span>' : '<span class="row-chev">›</span>') + '</a>';
       }).join("") + "</div>"
       : emptyState("No topics are open yet. Your teacher will publish the first one soon."));
   }
@@ -196,9 +212,9 @@
     var st = topicStats(topic);
     var nextItem = topic.items.filter(function (it) { return !itemDone(topic.id, it.id); })[0];
     app.innerHTML = '<p><a class="back" href="#/topics">← Topics</a></p>' +
-      '<section class="hero">' + sceneImg(topicImage(topic), topic.title, "hero-img") + '<div class="hero-body">' +
+      '<section class="hero-card">' + sceneImg(topicImage(topic), topic.title, "hero-bg") + '<div class="hero-overlay">' +
       '<p class="mono eyebrow">' + esc(topic.portion || "") + (topic.date ? " · " + esc(fmtDate(topic.date)) : "") + '</p>' +
-      '<h1 class="hand">' + esc(topic.title) + '</h1><p>' + esc(topic.subtitle || "") + '</p>' +
+      '<h1 class="hero-title">' + esc(topic.title) + '</h1><p class="hero-sub">' + esc(topic.subtitle || "") + '</p>' +
       (topic.verse ? '<div class="verse"><p>“' + esc(topic.verse.text) + '”</p><p class="ref mono">' + esc(topic.verse.ref) + '</p></div>' : "") +
       '<div class="progress"><div style="width:' + st.pct + '%"></div></div>' +
       '<p class="mono">' + st.done + " OF " + st.total + ' STORIES DONE · ' + st.points + ' POINTS · ' + st.stars + ' STARS</p>' +
@@ -206,13 +222,14 @@
         (st.done ? "Continue: " : "Start: ") + esc(nextItem.title) + ' →</a></div>'
         : '<p class="feedback good">✓ You finished this topic. Well done!</p>') +
       "</div></section>" +
-      '<h2 class="hand section-title">The stories</h2>' +
-      '<div class="grid items">' + topic.items.map(function (it, i) {
+      '<h2 class="section-head">The Stories</h2>' +
+      '<div class="list-card">' + topic.items.map(function (it, i) {
         var p = itemDone(topic.id, it.id);
-        return '<a class="item-card" href="#/item/' + topic.id + '/' + it.id + '">' + sceneImg(itemImage(topic, it), it.title) +
-          '<div class="pad"><p class="mono eyebrow">STORY ' + (i + 1) + ' · ' + esc(it.portion) + '</p><h3>' + esc(it.title) + '</h3>' +
-          (p ? '<span class="chip done">✓ Done · ' + p.score + "/" + p.max_score + ' · ' + "★".repeat(p.stars) + '</span>'
-             : '<span class="chip">Not done yet</span>') + "</div></a>";
+        return '<a class="list-row" href="#/item/' + topic.id + '/' + it.id + '">' + sceneImg(itemImage(topic, it), it.title, "row-thumb") +
+          '<span class="row-main"><span class="row-meta">Story ' + (i + 1) + ' · ' + esc(it.portion) + '</span>' +
+          '<span class="row-title">' + esc(it.title) + '</span>' +
+          '<span class="row-meta">' + (p ? "Done · " + p.score + "/" + p.max_score + " · " + "★".repeat(p.stars) : "Not done yet") + '</span></span>' +
+          (p ? '<span class="done-dot">✓</span>' : '<span class="row-chev">›</span>') + "</a>";
       }).join("") + "</div>";
   }
 
@@ -229,15 +246,15 @@
     var qMax = item.questions.length * 10;
 
     app.innerHTML = '<p><a class="back" href="#/topic/' + topic.id + '">← ' + esc(topic.title) + '</a></p>' +
-      '<section class="hero">' + sceneImg(itemImage(topic,item), item.title,"hero-img") + '<div class="hero-body">' +
-      '<p class="mono eyebrow">STEP 1 · READ THE STORY · ' + esc(item.portion) + '</p><h1 class="hand">' + esc(item.title) + '</h1>' +
+      '<section class="hero-card">' + sceneImg(itemImage(topic,item), item.title,"hero-bg") + '<div class="hero-overlay">' +
+      '<p class="hero-eyebrow">STEP 1 · READ THE STORY · ' + esc(item.portion).toUpperCase() + '</p><h1 class="hero-title">' + esc(item.title) + '</h1></div></section><section class="card">' +
       '<p class="story-text">' + esc(item.story) + '</p>' +
       (item.image2 ? '<figure class="story-figure">' + sceneImg(item.image2, item.image2Caption || item.title, "story-img") +
         (item.image2Caption ? '<figcaption class="small">' + esc(item.image2Caption) + '</figcaption>' : "") + '</figure>' : "") +
-      '<div class="btn-row">' + readPortionBtn(item.portion) + '</div></div></section>' +
-      '<section class="card"><p class="mono eyebrow">STEP 2</p><h2 class="hand">Questions</h2><p class="small">Tap one answer for each question.</p><div id="questions"></div></section>' +
-      '<section class="card"><p class="mono eyebrow">STEP 3 · PLAY</p><h2 class="hand">' + esc(item.game.title) + '</h2><div id="game"></div></section>' +
-      '<section class="card" id="finish-card"><p class="mono eyebrow">STEP 4</p><h2 class="hand">Finish</h2>' +
+      '<div class="btn-row">' + readPortionBtn(item.portion) + '</div></section>' +
+      '<section class="card"><p class="mono eyebrow">STEP 2</p><h2 class="card-title">Questions</h2><p class="small">Tap one answer for each question.</p><div id="questions"></div></section>' +
+      '<section class="card"><p class="mono eyebrow">STEP 3 · PLAY</p><h2 class="card-title">' + esc(item.game.title) + '</h2><div id="game"></div></section>' +
+      '<section class="card" id="finish-card"><p class="mono eyebrow">STEP 4</p><h2 class="card-title">Finish</h2>' +
       '<p id="finish-text">Answer the questions and play the game, then tap Finish.</p>' +
       '<div class="btn-row"><button class="btn big" id="finish" disabled>Finish and collect stars</button></div></section>';
 
@@ -293,7 +310,7 @@
       toast("Well done! " + score + "/" + max + " points · " + "★".repeat(row.stars));
       var fc=document.getElementById("finish-card");
       fc.innerHTML='<img class="scene hero-img" src="' + asset("images/celebration.jpg") + '" alt="Celebration bunting painting">' +
-        '<p class="confetti" aria-hidden="true">★ ● ★ ● ★ ● ★</p><h2 class="hand">Well done, explorer!</h2><p class="stars" style="font-size:22px">'+"★".repeat(row.stars)+'</p>' +
+        '<p class="confetti" aria-hidden="true">★ ● ★ ● ★ ● ★</p><h2 class="card-title">Well done, explorer!</h2><p class="stars" style="font-size:22px">'+"★".repeat(row.stars)+'</p>' +
         '<p>'+score+'/'+max+' points. Your teacher can see your stars.</p>' +
         '<div class="btn-row"><a class="btn" href="#/topic/'+topic.id+'">Back to the topic</a></div>';
       fc.scrollIntoView();
@@ -608,13 +625,13 @@
       '<div class="btn-row"><button class="btn secondary small" id="t-refresh">Refresh data</button>' +
       '<button class="btn secondary small" id="t-lock">Lock teacher view</button></div>' +
 
-      '<section class="card"><h2 class="hand">Finished stories</h2>' +
+      '<section class="card"><h2 class="card-title">Finished stories</h2>' +
       (recent.length ? recent.map(function (n) {
         return '<p><strong>' + esc(n.title) + '</strong><br><span class="small">' + esc(n.body) + " · " +
           esc(new Date(n.created_at).toLocaleString()) + "</span></p>";
       }).join("") : "<p>No completions yet. When a student finishes, it appears here (live, when sync is connected).</p>") + "</section>" +
 
-      '<section class="card"><h2 class="hand">Attendance</h2>' +
+      '<section class="card"><h2 class="card-title">Attendance</h2>' +
       '<label for="att-date">Date</label><input id="att-date" type="date" value="' + esc(date) + '">' +
       '<p class="mono">' + Object.keys(presentIds).length + " HERE · " +
       students.filter(function (s) { return !presentIds[s.id]; }).length + " NOT HERE</p>" +
@@ -629,7 +646,7 @@
       '<label for="new-student">Add a student to the roster</label><input id="new-student" placeholder="Student name">' +
       '<div class="btn-row"><button class="btn secondary" id="add-student">Add student</button></div></section>' +
 
-      '<section class="card"><h2 class="hand">Scores</h2><div class="table-wrap"><table>' +
+      '<section class="card"><h2 class="card-title">Scores</h2><div class="table-wrap"><table>' +
       '<thead><tr><th>Student</th><th>Stories</th><th>Points</th><th>Stars</th><th>Per topic</th></tr></thead><tbody>' +
       students.map(function (s) {
         var t = studentTotals(s.id);
@@ -642,7 +659,7 @@
           "</td><td>" + (per || "—") + "</td></tr>";
       }).join("") + "</tbody></table></div></section>" +
 
-      '<section class="card"><h2 class="hand">Topics &amp; publishing</h2>' +
+      '<section class="card"><h2 class="card-title">Topics &amp; publishing</h2>' +
       '<p>Publishing a topic alerts every student that new material is ready.</p>' +
       topics.map(function (t) {
         return '<div class="card teacher-topic" style="margin:8px 0">' + sceneImg(topicImage(t), t.title, "thumb-img") + '<h3>' + esc(t.title) + "</h3>" +
@@ -653,7 +670,7 @@
           '<a class="btn secondary small" href="#/topic/' + t.id + '">Preview</a></div></div>';
       }).join("") + "</section>" +
 
-      '<section class="card"><h2 class="hand">Add next week\'s topic</h2>' +
+      '<section class="card"><h2 class="card-title">Add next week\'s topic</h2>' +
       '<p>Quick add: one story to start. For a full week (more stories/games), add the topic in data.js and redeploy — see README.</p>' +
       '<label for="nt-title">Topic title</label><input id="nt-title" placeholder="e.g. Parables of Jesus">' +
       '<label for="nt-date">Lesson date</label><input id="nt-date" type="date">' +
@@ -718,6 +735,38 @@
     };
   }
 
+
+  // ---------- Me: profile, stars, settings, teacher entry ----------
+  function viewMe() {
+    var me = S.currentStudent();
+    app.innerHTML =
+      '<section class="profile-head"><span class="avatar">' + esc(me ? me.name.trim().charAt(0).toUpperCase() : "?") + '</span>' +
+      '<span><h1 class="profile-name">' + esc(me ? me.name : "Explorer") + '</h1>' +
+      '<p class="row-meta">' + (me ? totalPoints() + " points · " + totalStars() + " stars" : "Tell us your name on Home") + '</p></span></section>' +
+      (me && !checkedInToday()
+        ? '<div class="btn-row"><button class="btn big" id="checkin">I\'m here today</button></div>'
+        : me ? '<p class="feedback good">✓ Checked in for today</p>' : '<div class="btn-row"><a class="btn big" href="#/home">Go to Home</a></div>') +
+      '<div class="list-card settings">' +
+      '<div class="list-row static"><span class="row-main"><span class="row-title">Music</span><span class="row-meta">Calm background music</span></span>' +
+      '<button class="pill-toggle" id="music-toggle" type="button">On</button></div>' +
+      '<div class="list-row static"><span class="row-main"><span class="row-title">Sound effects</span><span class="row-meta">Sounds for answers and games</span></span>' +
+      '<button class="pill-toggle" id="sound-toggle" type="button">On</button></div>' +
+      '<button class="list-row as-btn" id="notify-perm" type="button"><span class="row-main"><span class="row-title">Alerts</span>' +
+      '<span class="row-meta">Know when new material is ready</span></span><span class="row-chev">›</span></button>' +
+      '<button class="list-row as-btn" id="install" type="button" ' + (deferredInstall ? "" : "disabled") + '><span class="row-main">' +
+      '<span class="row-title">Install app</span><span class="row-meta">iPhone: Share → Add to Home Screen · Android: ⋮ → Install app</span></span><span class="row-chev">›</span></button>' +
+      '<a class="list-row" href="#/notifications"><span class="row-main"><span class="row-title">Notifications</span></span><span class="row-chev">›</span></a>' +
+      '<a class="list-row" href="#/teacher"><span class="row-main"><span class="row-title">Teacher</span>' +
+      '<span class="row-meta">Attendance, scores and new topics</span></span><span class="row-chev">›</span></a></div>' +
+      '<p class="small">' + (S.mode === "supabase" ? "Your progress syncs to your teacher." : "Demo mode: progress is saved on this phone only.") + '</p>';
+    bindToggles();
+    var ci = document.getElementById("checkin");
+    if (ci) ci.onclick = async function () { await S.checkIn(me); toast("Checked in for today!"); render(); };
+    var inst = document.getElementById("install");
+    if (inst) inst.onclick = function () { if (deferredInstall) deferredInstall.prompt(); };
+    document.getElementById("notify-perm").onclick = requestNotifyPermission;
+  }
+
   // ---------- Bible reader (World English Bible via bible-api.com) ----------
   var BOOKS = [
     ["Genesis",50],["Exodus",40],["Leviticus",27],["Numbers",36],["Deuteronomy",34],["Joshua",24],["Judges",21],["Ruth",4],
@@ -749,37 +798,36 @@
     var chapter = Math.min(Math.max(1, Number(chapterParam) || (last && last.book === book ? last.chapter : 1) || 1), maxCh || 1);
     var fontStep = Number(localStorage.getItem("be:bibleFont") || 0);
 
-    app.innerHTML = pageHead("READ GOD'S WORD", "The Bible", "Pick a book and a chapter. Take your time.") +
-      '<section class="card bible-tools">' +
-      '<form id="bible-jump"><label for="bible-ref">Go to a place in the Bible</label>' +
-      '<div class="jump-row"><input id="bible-ref" placeholder="Try: John 5" autocomplete="off">' +
-      '<button class="btn" type="submit">Go</button></div></form>' +
-      '<label for="bible-book">Book</label><select id="bible-book">' +
-      '<optgroup label="Start here">' + ["Genesis","Psalms","Matthew","Mark","Luke","John","Acts"].map(function (b) {
-        return '<option' + (b === book ? " selected" : "") + '>' + b + '</option>'; }).join("") + '</optgroup>' +
-      '<optgroup label="All books">' + BOOKS.map(function (b) {
-        return '<option' + (b[0] === book ? " selected" : "") + '>' + b[0] + '</option>'; }).join("") + '</optgroup></select>' +
-      '<p class="mono eyebrow" style="margin-top:14px">CHAPTER</p><div class="chapter-grid" id="chapter-grid">' +
+    var GROUPS = [["Start Here",["Genesis","Psalms","Matthew","Mark","Luke","John","Acts"]],
+      ["Old Testament",BOOKS.slice(0,39).map(function(b){return b[0];})],
+      ["New Testament",BOOKS.slice(39).map(function(b){return b[0];})]];
+    app.innerHTML =
+      '<div class="reader-top"><span class="reader-pills">' +
+      '<button type="button" class="reader-pill" id="font-up" aria-label="Text size">Tt</button>' +
+      '<span class="reader-pill static">WEB</span></span></div>' +
+      '<section class="reader"><h1 class="reader-title">' + esc(book) + ' ' + chapter + '</h1>' +
+      '<div id="bible-text" class="bible-text" style="font-size:' + (19 + fontStep * 2) + 'px"><p class="small">Loading ' +
+      esc(book) + ' ' + chapter + '…</p></div></section>' +
+      '<div class="chapter-pill">' +
+      (chapter > 1 ? '<a href="#/bible/' + encodeURIComponent(book) + '/' + (chapter - 1) + '" aria-label="Previous chapter">‹</a>' : '<span class="off">‹</span>') +
+      '<span class="chapter-pill-label">' + esc(book) + ' ' + chapter + '</span>' +
+      (chapter < maxCh ? '<a href="#/bible/' + encodeURIComponent(book) + '/' + (chapter + 1) + '" aria-label="Next chapter">›</a>' : '<span class="off">›</span>') +
+      '</div>' +
+      '<h2 class="section-head">Books</h2>' +
+      '<form id="bible-jump" class="jump-row"><input id="bible-ref" placeholder="Go to… try John 5" autocomplete="off">' +
+      '<button class="btn" type="submit">Go</button></form>' +
+      GROUPS.map(function (g) {
+        return '<p class="group-label">' + g[0].toUpperCase() + '</p><div class="book-list">' +
+          g[1].map(function (b) {
+            return '<a class="book-row' + (b === book ? " current" : "") + '" href="#/bible/' + encodeURIComponent(b) + '/1">' + esc(b) + '</a>';
+          }).join("") + '</div>';
+      }).join("") +
+      '<h2 class="section-head">' + esc(book) + ' — Chapters</h2><div class="chapter-grid">' +
       Array.from({ length: maxCh }, function (_, i) {
         return '<a class="chapter-btn' + (i + 1 === chapter ? " current" : "") + '" href="#/bible/' +
           encodeURIComponent(book) + '/' + (i + 1) + '">' + (i + 1) + '</a>';
-      }).join("") + '</div></section>' +
-      '<section class="card bible-page">' +
-      '<div class="bible-head"><h2 class="hand">' + esc(book) + ' ' + chapter + '</h2>' +
-      '<div class="font-tools" role="group" aria-label="Text size">' +
-      '<button type="button" class="btn secondary small" id="font-down" aria-label="Smaller text">A−</button>' +
-      '<button type="button" class="btn secondary small" id="font-up" aria-label="Bigger text">A+</button></div></div>' +
-      '<p class="mono eyebrow">WORLD ENGLISH BIBLE</p>' +
-      '<div id="bible-text" class="bible-text" style="font-size:' + (17 + fontStep * 2) + 'px"><p class="small">Loading ' +
-      esc(book) + ' ' + chapter + '…</p></div>' +
-      '<div class="btn-row bible-nav">' +
-      (chapter > 1 ? '<a class="btn secondary" href="#/bible/' + encodeURIComponent(book) + '/' + (chapter - 1) + '">← Chapter ' + (chapter - 1) + '</a>' : "") +
-      (chapter < maxCh ? '<a class="btn" href="#/bible/' + encodeURIComponent(book) + '/' + (chapter + 1) + '">Chapter ' + (chapter + 1) + ' →</a>' : "") +
-      '</div></section>';
+      }).join("") + '</div>';
 
-    document.getElementById("bible-book").onchange = function (e) {
-      location.hash = "#/bible/" + encodeURIComponent(e.target.value) + "/1";
-    };
     document.getElementById("bible-jump").onsubmit = function (e) {
       e.preventDefault();
       var v = document.getElementById("bible-ref").value.trim();
@@ -788,13 +836,11 @@
       if (!bk) { toast("Try a book and chapter, like John 5."); return; }
       location.hash = "#/bible/" + encodeURIComponent(bk) + "/" + (m[2] || 1);
     };
-    function setFont(d) {
-      fontStep = Math.min(3, Math.max(-1, fontStep + d));
+    document.getElementById("font-up").onclick = function () {
+      fontStep = fontStep >= 3 ? -1 : fontStep + 1;
       localStorage.setItem("be:bibleFont", String(fontStep));
-      document.getElementById("bible-text").style.fontSize = (17 + fontStep * 2) + "px";
-    }
-    document.getElementById("font-up").onclick = function () { setFont(1); };
-    document.getElementById("font-down").onclick = function () { setFont(-1); };
+      document.getElementById("bible-text").style.fontSize = (19 + fontStep * 2) + "px";
+    };
 
     var box = document.getElementById("bible-text");
     var cacheKey = "be:bible:" + book + ":" + chapter;
@@ -830,13 +876,14 @@
     var parts = hash.replace(/^#\//, "").split("/");
     var tab = parts[0] || "home";
     document.querySelectorAll(".tabbar a").forEach(function (a) {
-      a.classList.toggle("active", a.dataset.tab === tab || ((tab === "topic" || tab === "item" || tab === "lessons") && a.dataset.tab === "topics"));
+      a.classList.toggle("active", a.dataset.tab === tab || ((tab === "topic" || tab === "item" || tab === "lessons") && a.dataset.tab === "topics") || ((tab === "teacher" || tab === "notifications") && a.dataset.tab === "me"));
     });
     if (tab === "topics") viewTopics();
     else if (tab === "topic") viewTopic(parts[1]);
     else if (tab === "item") viewItem(parts[1], parts[2]);
     else if (tab === "lessons") viewTopics();
     else if (tab === "bible") viewBible(parts[1], parts[2]);
+    else if (tab === "me") viewMe();
     else if (tab === "teacher") viewTeacher();
     else if (tab === "notifications") viewNotifications();
     else viewHome();
