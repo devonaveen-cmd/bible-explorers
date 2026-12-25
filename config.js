@@ -10,8 +10,8 @@
 // Never paste the service_role key here.
 // ---------------------------------------------------------------
 window.BE_CONFIG = {
-  SUPABASE_URL: "https://YOUR-PROJECT.supabase.co",
-  SUPABASE_ANON_KEY: "YOUR-ANON-PUBLIC-KEY",
+  SUPABASE_URL: "https://cnogygruajkqwilipwbk.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_9_iWagNHL6qJqnV3x66hbw_w9HYjcrT",
 
   // Demo-mode teacher PIN (used only when Supabase is not connected).
   // Change this before sharing the link. In Supabase mode the teacher

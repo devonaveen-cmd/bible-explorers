@@ -175,3 +175,8 @@ values
   ('parables-of-jesus', 'Parables of Jesus',
    'Stories Jesus told to teach big truths', 'Luke 15, Luke 10, Matthew 13', null, false)
 on conflict (id) do nothing;
+
+-- Data API grants (required on newer Supabase projects; RLS still applies)
+grant select, insert, update on public.students, public.topics, public.attendance, public.progress, public.notifications to anon, authenticated;
+grant select on public.materials, public.activities to anon, authenticated;
+grant insert, update, delete on public.materials, public.activities to authenticated;
