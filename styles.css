@@ -442,3 +442,101 @@ img.finish-img{max-width:340px;aspect-ratio:4/5;margin:0 auto 12px;border-radius
   .bible-page.duomo .reader{border-radius:26px;padding:24px 20px}
   .verse-highlight{border-radius:22px;padding:18px}
 }
+
+/* --- Density / modern pass (2026-12-25): less negative space --- */
+:root{--pad:clamp(12px,3vw,22px)}
+body{padding-bottom:78px;line-height:1.5}
+.topbar{padding:8px 16px}
+.app{padding:4px var(--pad) 22px}
+p{margin:.35em 0}
+.page-head{margin:4px 0 10px}
+.page-title{margin:4px 0 2px}
+.lede{margin:2px 0 8px}
+.section-head{margin:18px 0 8px}
+.card{padding:clamp(14px,2.6vw,20px);margin:10px 0;border-radius:18px}
+.notice{padding:13px 16px;margin:10px 0}
+.empty-card{padding:20px 16px}
+.btn-row{margin:10px 0 2px;gap:8px}
+label{margin:10px 0 4px}
+input,select,textarea{min-height:48px;padding:10px 14px}
+textarea{min-height:72px}
+.verse{padding:11px 14px;margin:9px 0}
+.progress{margin:6px 0}
+.feedback{margin:7px 0}
+.option{min-height:50px;padding:11px 14px;margin:7px 0}
+.q-block,.clue-block{padding:10px 0}
+/* Home */
+.hero-card{min-height:clamp(280px,44vw,400px);max-height:410px;border-radius:22px}
+.hero-overlay{padding:clamp(16px,3vw,26px)}
+.hero-title{font-size:clamp(32px,6.5vw,48px)}
+.dots{margin:9px 0 0}
+.continue-row{gap:10px;padding-bottom:6px}
+.continue-card{padding:13px;border-radius:18px}
+img.continue-art{width:72px;height:72px;margin-bottom:10px}
+.continue-title{margin-bottom:4px}
+.list-card{margin:10px 0}
+.list-card.tinted-list .list-row{padding:12px 14px;margin-bottom:9px;border-radius:18px;gap:13px}
+img.row-thumb{width:64px;height:64px;border-radius:12px}
+.grid{gap:11px}
+/* Topic / story editorial: fuller, less cavernous */
+.ed-head{gap:14px;margin:6px 0;padding:clamp(15px,2.8vw,24px);border-radius:20px}
+.ed-folio{margin-bottom:7px;padding-bottom:7px}
+.ed-title{font-size:clamp(28px,5vw,42px);margin-bottom:7px}
+.ed-standfirst{margin-bottom:9px}
+.ed-pullquote{margin:11px 0;padding-left:13px}
+.ed-pullquote p{font-size:clamp(17px,2.5vw,20px)}
+.ed-figure{max-width:340px}
+.ed-figure img.ed-img,.ed-img{max-width:340px;aspect-ratio:4/3.4}
+.ed-caption{margin-top:6px;padding-top:5px}
+.ed-story{margin:10px 0;padding:clamp(15px,2.8vw,24px);border-radius:20px}
+.ed-columns{max-width:78ch}
+.story-text{line-height:1.62}
+.story-figure.small-fig{max-width:300px;margin:13px 0 4px}
+.story-figure.small-fig img.story-img{aspect-ratio:4/3.4}
+img.finish-img{max-width:300px;aspect-ratio:4/3.4;margin-bottom:9px}
+.puzzle-card{padding:clamp(15px,2.8vw,23px);margin:10px 0}
+.puzzle-masthead{padding-bottom:9px;margin-bottom:10px}
+.puzzle-title{font-size:clamp(24px,4.4vw,33px)}
+.puzzle-verse{padding:11px 14px}
+.scrambled{font-size:27px}
+/* Bible: compact duomo */
+.reader-pill-header{margin:4px 0 11px;padding:6px 8px}
+.bible-image-card{margin-bottom:11px;border-radius:24px}
+.bible-image-card img.bible-hero-img{aspect-ratio:16/6.5}
+.bible-image-card figcaption{padding:10px 16px}
+.bible-page.duomo .reader{padding:clamp(19px,3.6vw,32px);border-radius:24px}
+.bible-page.duomo .reader-title{margin-bottom:13px}
+.bible-page.duomo .bible-text{line-height:1.78}
+.verse-highlight{padding:16px 19px;margin-bottom:17px;border-radius:21px}
+.chapter-pill{margin:11px auto 2px}
+.jump-row.compact{margin:10px auto 2px}
+.reader-bar{margin:2px 0 10px}
+.sheet-head{padding:8px 16px 4px}
+.sheet-body{padding:4px 16px 20px}
+.sheet-book{min-height:52px;padding:10px 6px}
+/* Me / teacher / alerts */
+.profile-head{margin:8px 0 6px;gap:13px}
+.avatar{width:56px;height:56px;font-size:24px}
+.list-card:not(.tinted-list){padding:2px 16px}
+.list-row{padding:13px 0;gap:13px}
+th,td{padding:8px 7px}
+.teacher-topic{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:13px 15px!important}
+.teacher-topic img.thumb-img{width:76px;height:76px;object-fit:cover;border-radius:12px;margin:0;flex:none}
+.teacher-topic h3{margin:0}
+.teacher-topic .btn-row{margin:2px 0 0 auto}
+.tabbar a{min-height:58px}
+@container (min-width:680px){
+  .ed-head{grid-template-columns:minmax(0,1.5fr) minmax(220px,340px)}
+  .list-card.tinted-list{gap:10px}
+  .continue-row{padding-bottom:4px}
+}
+@container (max-width:480px){
+  .hero-card{min-height:300px}
+  .bible-image-card img.bible-hero-img{aspect-ratio:16/8}
+  .bible-page.duomo .reader{padding:20px 17px}
+  .ed-figure,.story-figure.small-fig{max-width:100%}
+  .ed-figure img.ed-img{max-width:100%;aspect-ratio:16/10}
+  img.row-thumb{width:58px;height:58px}
+  .section-head{margin-top:15px}
+}
+@media(max-width:420px){.app{padding:4px 12px 20px}.continue-row{margin:0 -12px;padding-left:12px;padding-right:12px}}
