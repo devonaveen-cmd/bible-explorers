@@ -10,7 +10,7 @@ window.BE_TOPICS = [
     date: "2026-12-25",
     portion: "Mark 1, Luke 13-14, John 5 & 9",
     verse: { text: "The Sabbath was made for man, not man for the Sabbath.", ref: "Mark 2:27" },
-    scene: "synagogue", image: "images/kid-rainbow-hero.jpg",
+    scene: "synagogue", image: "images/kid-synagogue-church.jpg",
     published: true,
     items: [
       {

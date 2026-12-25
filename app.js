@@ -12,11 +12,12 @@
   // is needed. Unknown image paths fall back to embedded kid art rather
   // than a bare hosted path (artwork ships inside assets.js).
   var KID_MAP = {
-    "images/hero.jpg": "images/kid-rainbow-hero.jpg",
+    "images/hero.jpg": "images/kid-synagogue-church.jpg",
     "images/app-icon.jpg": "images/kid-celebration.jpg",
     "images/celebration.jpg": "images/kid-celebration.jpg",
-    "images/rainbow-hero.jpg": "images/kid-rainbow-hero.jpg",
-    "images/rainbow-hills.jpg": "images/kid-rainbow-hero.jpg",
+    "images/rainbow-hero.jpg": "images/kid-synagogue-church.jpg",
+    "images/kid-rainbow-hero.jpg": "images/kid-synagogue-church.jpg",
+    "images/rainbow-hills.jpg": "images/kid-synagogue-church.jpg",
     "images/synagogue-spirit.jpg": "images/kid-synagogue.jpg",
     "images/scroll-lamp.jpg": "images/kid-storybook.jpg",
     "images/withered-hand.jpg": "images/kid-withered-hand.jpg",
@@ -40,8 +41,8 @@
   function asset(path){
     var p = KID_MAP[path] || path;
     if (window.BE_ASSETS && window.BE_ASSETS[p]) return window.BE_ASSETS[p];
-    if (/^images\//.test(p) && window.BE_ASSETS && window.BE_ASSETS["images/kid-rainbow-hero.jpg"])
-      return window.BE_ASSETS["images/kid-rainbow-hero.jpg"];
+    if (/^images\//.test(p) && window.BE_ASSETS && window.BE_ASSETS["images/kid-synagogue-church.jpg"])
+      return window.BE_ASSETS["images/kid-synagogue-church.jpg"];
     return p;
   }
   function sceneImg(path,alt,cls){ if(!path) return ""; return '<img class="'+(cls||"scene-img")+'" src="'+asset(path)+'" alt="'+esc(alt||"")+'" loading="lazy">'; }
@@ -1119,6 +1120,6 @@
   render();
 
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
-    navigator.serviceWorker.register("sw.js?v=37").catch(function () {});
+    navigator.serviceWorker.register("sw.js?v=38").catch(function () {});
   }
 })();
