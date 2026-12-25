@@ -41,12 +41,10 @@
     var r=portionRef(portion); if(!r) return "";
     return '<a class="btn secondary" href="#/bible/'+encodeURIComponent(r.book)+'/'+r.chapter+'">'+esc(label||("Read "+r.book+" "+r.chapter+" in the Bible"))+'</a>';
   }
-  // --- Music (her tracks, alternating) + sound effects ---
+  // --- Music (single looping track) + sound effects ---
   var musicOn = localStorage.getItem("be-music") !== "off";
   var soundOn = localStorage.getItem("be-sound") !== "off";
-  var tracks = [asset("audio/sunny-morning.mp3"),asset("audio/hush.mp3")], trackIdx = 0;
-  var audio = new Audio(tracks[0]); audio.volume = 0.16; audio.preload = "auto";
-  audio.addEventListener("ended", function(){ trackIdx=(trackIdx+1)%tracks.length; audio.src=tracks[trackIdx]; if(musicOn) audio.play().catch(function(){}); });
+  var audio = new Audio(asset("audio/app-music.mp3")); audio.volume = 0.16; audio.preload = "auto"; audio.loop = true;
   function startMusic(){ if(musicOn && audio.paused) audio.play().catch(function(){}); }
   document.addEventListener("pointerdown", startMusic, {once:false});
   var actx=null;
@@ -54,11 +52,12 @@
     if(!soundOn) return;
     try{
       actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume();
+      if(!sfx._master){ var comp=actx.createDynamicsCompressor(); comp.threshold.value=-12; comp.ratio.value=12; comp.connect(actx.destination); sfx._master=comp; }
       var o=actx.createOscillator(), g=actx.createGain();
       o.type="sine"; o.frequency.value = kind==="good"?880:(kind==="try"?220:520);
-      g.gain.setValueAtTime(0.18, actx.currentTime);
+      g.gain.setValueAtTime(0.36, actx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime+0.25);
-      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+0.26);
+      o.connect(g); g.connect(sfx._master); o.start(); o.stop(actx.currentTime+0.26);
       if(kind==="good"){ setTimeout(function(){ sfx("tap2"); },140); }
     }catch(e){}
   }
@@ -822,30 +821,26 @@
     var bookmarked = false;
     try { bookmarked = localStorage.getItem("be:bookmark") === book + ":" + chapter; } catch (e) {}
     app.innerHTML =
-      '<div class="bible-page duomo">' +
-      '<header class="reader-pill-header">' +
-      '<a class="reader-back" href="#/home" aria-label="Back to home">\u2039</a>' +
-      '<span class="scripture-badge">Scripture</span>' +
-      '<button type="button" class="reader-head-title" id="open-books" aria-haspopup="dialog">' + esc(book) + ' <span class="chev" aria-hidden="true">\u25be</span></button>' +
-      '<button type="button" class="reader-head-ch" id="open-chapters" aria-haspopup="dialog">Ch ' + chapter + ' <span class="chev" aria-hidden="true">\u25be</span></button>' +
-      '<span class="reader-pill static web-pill">WEB</span>' +
+      '<div class="bible-page standard">' +
+      '<header class="reader-bar-standard">' +
+      '<button type="button" class="reader-selector reader-selector-book" id="open-books" aria-haspopup="dialog">' + esc(book) + ' <span class="chev" aria-hidden="true">\u25be</span></button>' +
+      '<button type="button" class="reader-selector" id="open-chapters" aria-haspopup="dialog">Ch ' + chapter + ' <span class="chev" aria-hidden="true">\u25be</span></button>' +
+      '<span class="reader-bar-spacer"></span>' +
       '<button type="button" class="reader-pill aa-pill" id="font-up" aria-label="Text size (Tt)">Aa</button>' +
+      '<span class="reader-pill static web-pill" aria-label="World English Bible">WEB</span>' +
       '</header>' +
-      '<figure class="bible-image-card">' + sceneImg("images/willow.jpg", "Willow tree over green hills, watercolor painting", "bible-hero-img") +
-      '<figcaption><span>' + esc(book) + ' ' + chapter + '</span><span>World English Bible</span></figcaption></figure>' +
-      '<section class="reader"><button type="button" class="reader-title-btn" id="title-books" aria-haspopup="dialog">' +
-      '<span class="reader-eyebrow">Now reading</span>' +
-      '<h1 class="reader-title">' + esc(book) + ' ' + chapter + '</h1></button>' +
+      '<section class="reader standard-reader">' +
+      '<h1 class="reader-title">' + esc(book) + ' ' + chapter + '</h1>' +
       '<div id="bible-text" class="bible-text" style="font-size:' + (18 + fontStep * 2) + 'px"><p class="small">Loading ' +
       esc(book) + ' ' + chapter + '\u2026</p></div></section>' +
-      '<div class="chapter-pill duomo-pill">' +
+      '<div class="chapter-pill standard-pill">' +
       (prevRef ? '<a href="' + refHref(prevRef) + '" aria-label="Previous chapter, ' + esc(prevRef[0]) + ' ' + prevRef[1] + '">\u2039</a>' : '<span class="off">\u2039</span>') +
       '<button type="button" class="chapter-pill-label" id="pill-books" aria-haspopup="dialog">' + esc(book) + ' ' + chapter + ' <span aria-hidden="true">\u25be</span></button>' +
       '<button type="button" class="bookmark-btn' + (bookmarked ? " saved" : "") + '" id="bookmark-btn" aria-pressed="' + bookmarked + '" aria-label="Bookmark this chapter">' +
       '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 4h10v16l-5-3.6L7 20z" fill="' + (bookmarked ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>' +
       (nextRef ? '<a href="' + refHref(nextRef) + '" aria-label="Next chapter, ' + esc(nextRef[0]) + ' ' + nextRef[1] + '">\u203a</a>' : '<span class="off">\u203a</span>') +
       '</div>' +
-      '<form id="bible-jump" class="jump-row compact"><input id="bible-ref" placeholder="Go to\u2026 try John 5" autocomplete="off" aria-label="Go to a Bible reference">' +
+      '<form id="bible-jump" class="jump-row compact standard-jump"><input id="bible-ref" placeholder="Go to\u2026 try John 5" autocomplete="off" aria-label="Go to a Bible reference">' +
       '<button class="btn" type="submit">Go</button></form></div>' +
       '<div class="sheet-backdrop" id="sheet-backdrop" hidden></div>' +
       '<div class="sheet" id="bible-sheet" role="dialog" aria-modal="true" aria-label="Choose a book and chapter" hidden>' +
@@ -919,7 +914,6 @@
     }
     document.getElementById("open-books").onclick = function () { openSheet("books"); };
     document.getElementById("open-chapters").onclick = function () { openSheet("chapters"); };
-    document.getElementById("title-books").onclick = function () { openSheet("books"); };
     document.getElementById("pill-books").onclick = function () { openSheet("books"); };
     document.getElementById("sheet-close").onclick = closeSheet;
     backdrop.onclick = closeSheet;
@@ -952,11 +946,8 @@
     var box = document.getElementById("bible-text");
     var cacheKey = "be:bible:" + book + ":" + chapter;
     function showVerses(verses, note) {
-      var first = verses[0];
       box.innerHTML = (note ? '<p class="small offline-note">' + esc(note) + '</p>' : "") +
-        (first ? '<aside class="verse-highlight"><p class="verse-highlight-ref">' + esc(book) + ' ' + chapter + ':' + first.verse + '</p>' +
-          '<p class="verse-highlight-text">' + esc(String(first.text).trim()) + '</p></aside>' : "") +
-        verses.slice(1).map(function (v) {
+        verses.map(function (v) {
           return '<p class="verse-line"><sup class="verse-num">' + v.verse + '</sup> ' + esc(String(v.text).trim()) + '</p>';
         }).join("");
     }

@@ -540,3 +540,52 @@ th,td{padding:8px 7px}
   .section-head{margin-top:15px}
 }
 @media(max-width:420px){.app{padding:4px 12px 20px}.continue-row{margin:0 -12px;padding-left:12px;padding-right:12px}}
+
+/* --- Bible reader: standard clean layout (2026-12-25) ---
+   No image card, no highlight card, no badges. Full container-width
+   panel with a centred ~680px reading column. */
+.bible-page.standard{max-width:none;width:100%;margin:0;padding:0}
+.reader-bar-standard{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  background:#1b1b1b;border:1px solid #333;border-radius:16px;padding:8px;margin:4px 0 10px}
+.reader-selector{min-height:44px;border:1px solid #454545;background:#2a2a2a;color:#fff;
+  border-radius:999px;padding:8px 16px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.reader-selector-book{font-family:"Playfair Display",Georgia,serif;font-size:17px;min-width:0}
+.reader-selector .chev{color:#c9c9c9;font-size:12px}
+.reader-selector:active{transform:scale(.97)}
+.reader-bar-spacer{flex:1}
+.reader-bar-standard .reader-pill{min-height:44px;padding:8px 16px;background:#2a2a2a;
+  border:1px solid #454545;color:#fff;font-size:14.5px}
+.reader-bar-standard .aa-pill{cursor:pointer;font-weight:800}
+.reader-bar-standard .web-pill{color:#d8d8d8;cursor:default}
+.reader.standard-reader{max-width:none;width:100%;margin:0;background:#181818;
+  border:1px solid #2f2f2f;border-radius:18px;box-shadow:none;
+  padding:clamp(20px,4vw,38px) clamp(16px,5vw,56px)}
+.standard-reader .reader-title,.standard-reader .bible-text{max-width:680px;margin-inline:auto}
+.standard-reader .reader-title{font-size:clamp(30px,5vw,38px);line-height:1.15;margin-bottom:18px;color:#fff}
+.standard-reader .bible-text{line-height:1.8;color:#f5f5f5}
+.standard-reader .verse-line{margin:.55em 0}
+.standard-reader .verse-num{color:#c2c2c2;font-weight:700}
+.standard-reader .offline-note{background:#262626;color:#e8e8e8;border:1px solid #3d3d3d;
+  border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.chapter-pill.standard-pill{max-width:380px;background:#262626;border:1px solid #3d3d3d;
+  padding:6px 8px;gap:4px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.chapter-pill.standard-pill a{background:#333;color:#fff;font-weight:700}
+.chapter-pill.standard-pill .off{background:transparent;color:#8a8a8a}
+.chapter-pill.standard-pill .bookmark-btn{background:#333;color:#e8e8e8}
+.chapter-pill.standard-pill .bookmark-btn.saved{background:#fff;color:#111}
+.bible-page.standard .jump-row.standard-jump{max-width:520px;margin:12px auto 2px}
+.bible-page.standard .jump-row.standard-jump input{border-radius:999px;border-color:#454545;
+  background:#1e1e1e;color:#fff;padding-inline:18px;min-height:48px}
+.bible-page.standard .jump-row.standard-jump .btn{border-radius:999px;min-height:48px;padding:10px 24px}
+@container (max-width:480px){
+  .reader-bar-standard{gap:6px;padding:6px;border-radius:14px}
+  .reader-selector{padding:7px 12px;font-size:14px;min-height:42px}
+  .reader-selector-book{font-size:15.5px;flex:1 1 auto;justify-content:center;
+    overflow:hidden;text-overflow:ellipsis}
+  .reader-bar-spacer{display:none}
+  .reader-bar-standard .reader-pill{padding:7px 12px;min-height:42px;font-size:13.5px}
+  .reader.standard-reader{border-radius:16px;padding:20px 16px}
+  .standard-reader .reader-title{font-size:29px;margin-bottom:14px}
+  .chapter-pill.standard-pill{max-width:340px}
+}
