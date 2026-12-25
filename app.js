@@ -807,18 +807,18 @@
       ["Old Testament",BOOKS.slice(0,39).map(function(b){return b[0];})],
       ["New Testament",BOOKS.slice(39).map(function(b){return b[0];})]];
     app.innerHTML =
-      '<div class="reader-top"><span class="reader-pills">' +
+      '<div class="bible-page"><div class="reader-top"><span class="reader-pills">' +
       '<button type="button" class="reader-pill" id="font-up" aria-label="Text size">Tt</button>' +
       '<span class="reader-pill static">WEB</span></span></div>' +
       '<section class="reader"><h1 class="reader-title">' + esc(book) + ' ' + chapter + '</h1>' +
-      '<div id="bible-text" class="bible-text" style="font-size:' + (19 + fontStep * 2) + 'px"><p class="small">Loading ' +
+      '<div id="bible-text" class="bible-text" style="font-size:' + (18 + fontStep * 2) + 'px"><p class="small">Loading ' +
       esc(book) + ' ' + chapter + '…</p></div></section>' +
       '<div class="chapter-pill">' +
       (chapter > 1 ? '<a href="#/bible/' + encodeURIComponent(book) + '/' + (chapter - 1) + '" aria-label="Previous chapter">‹</a>' : '<span class="off">‹</span>') +
       '<span class="chapter-pill-label">' + esc(book) + ' ' + chapter + '</span>' +
       (chapter < maxCh ? '<a href="#/bible/' + encodeURIComponent(book) + '/' + (chapter + 1) + '" aria-label="Next chapter">›</a>' : '<span class="off">›</span>') +
-      '</div>' +
-      '<h2 class="section-head">Books</h2>' +
+      '</div></div>' +
+      '<section class="bible-picker"><h2 class="section-head">Books</h2>' +
       '<form id="bible-jump" class="jump-row"><input id="bible-ref" placeholder="Go to… try John 5" autocomplete="off">' +
       '<button class="btn" type="submit">Go</button></form>' +
       GROUPS.map(function (g) {
@@ -831,7 +831,7 @@
       Array.from({ length: maxCh }, function (_, i) {
         return '<a class="chapter-btn' + (i + 1 === chapter ? " current" : "") + '" href="#/bible/' +
           encodeURIComponent(book) + '/' + (i + 1) + '">' + (i + 1) + '</a>';
-      }).join("") + '</div>';
+      }).join("") + '</div></section>';
 
     document.getElementById("bible-jump").onsubmit = function (e) {
       e.preventDefault();
@@ -844,7 +844,7 @@
     document.getElementById("font-up").onclick = function () {
       fontStep = fontStep >= 3 ? -1 : fontStep + 1;
       localStorage.setItem("be:bibleFont", String(fontStep));
-      document.getElementById("bible-text").style.fontSize = (19 + fontStep * 2) + "px";
+      document.getElementById("bible-text").style.fontSize = (18 + fontStep * 2) + "px";
     };
 
     var box = document.getElementById("bible-text");

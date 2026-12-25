@@ -227,3 +227,56 @@ img.scene,img.story-img{width:100%;height:auto}
 }
 @media(max-width:420px){.app{padding:6px 14px 30px}.continue-row{margin:0 -14px;padding-left:14px;padding-right:14px}.hero-card{min-height:360px}}
 @media(min-width:1280px){.app{max-width:1180px}}
+
+/* --- Canva-style font pairing + clean Bible reader (2026-12-25) ---
+   Playfair Display (titles) + Montserrat (UI/body) + Bebas Neue (labels)
+   + Source Serif 4 (Bible text). Homemade Apple retired. */
+body{font-family:"Montserrat",system-ui,-apple-system,sans-serif;font-size:clamp(15px,.6vw + 13.5px,16.5px);line-height:1.6}
+.hero-title,.page-title,.page-head h1,.section-head,.profile-name,.reader-title{font-family:"Playfair Display",Georgia,serif}
+.hero-title{font-weight:700;font-size:clamp(34px,8vw,52px);line-height:1.08;letter-spacing:0;margin:0 0 8px}
+.page-title,.page-head h1{font-weight:700;font-size:clamp(28px,5vw,36px);line-height:1.15}
+.section-head{font-weight:700;font-size:clamp(21px,3vw,26px);line-height:1.25;margin:clamp(24px,4vw,34px) 0 12px}
+.profile-name{font-weight:700;font-size:clamp(24px,4vw,30px)}
+.card-title,.continue-title,.row-title{font-family:"Montserrat",sans-serif;font-weight:700}
+.card-title{font-size:clamp(18px,2.4vw,20px)}
+.continue-title{font-size:clamp(17px,2.4vw,19px)}
+.row-title{font-size:clamp(16.5px,2.2vw,18px)}
+.brand{font-weight:800;letter-spacing:.01em}
+.eyebrow,.hero-eyebrow,.mono,.group-label,.chip,.sync-badge{font-family:"Bebas Neue","Montserrat",sans-serif;font-weight:400;letter-spacing:.14em}
+.eyebrow{font-size:14px}.hero-eyebrow{font-size:15px}.mono{font-size:13.5px}
+.group-label{font-size:15px;color:#e8c87a;margin:24px 0 4px}
+.chip{font-size:13px;padding:4px 12px 2px}
+.sync-badge{font-size:13px;padding:4px 11px 2px}
+.btn{font-weight:700}.btn.big{font-size:16.5px}
+.lede{font-size:clamp(15px,2vw,16.5px)}
+.story-text{font-size:clamp(16px,2.2vw,17px);line-height:1.7}
+
+/* Bible reader — clean, minimal, BibleProject-like */
+.bible-page,.bible-picker{max-width:720px;margin-inline:auto}
+.reader-top{justify-content:flex-end;margin:4px 0 14px}
+.reader-pills{gap:8px}
+.reader-pill{min-height:42px;padding:8px 18px;background:#2b3345;color:#fff;font-size:14.5px;font-weight:700}
+.reader{background:#0d1017;border:1px solid #2c3444;border-radius:24px;padding:clamp(24px,5vw,42px);margin:0}
+.reader-title{font-weight:700;font-size:clamp(32px,6vw,42px);line-height:1.12;margin:0 0 22px;color:#fff}
+.bible-text{font-family:"Source Serif 4",Georgia,serif;line-height:1.85;color:#f7f5ef;letter-spacing:.002em}
+.verse-line{margin:.55em 0}
+.verse-num{color:#cdb9ec;font-family:"Montserrat",sans-serif;font-weight:700;font-size:.6em;vertical-align:super;margin-right:4px}
+.chapter-pill{background:#2b3345;max-width:320px;margin:16px auto 4px;bottom:82px}
+.chapter-pill-label{font-weight:700;font-size:15.5px}
+.bible-picker .section-head{margin-top:30px}
+.jump-row{margin:10px 0 4px}
+.jump-row .btn{min-height:54px;padding:12px 26px}
+.book-list{column-gap:32px}
+.book-row{font-size:clamp(17px,2.5vw,20px);font-weight:600;padding:13px 2px;border-bottom:1px solid #2e2e2e}
+.book-row.current{color:#e8c87a}
+.chapter-grid{gap:8px}
+.chapter-btn{background:#232936;color:#fff;font-weight:600;font-size:15.5px;border-radius:11px;min-height:48px}
+.chapter-btn.current{background:#e8dcc0;color:#1c1c1c;font-weight:800}
+@container (max-width:380px){
+ .reader{padding:22px 18px;border-radius:20px}
+ .reader-title{font-size:30px}
+ .chapter-pill{max-width:280px}
+}
+
+/* Homemade Apple kept as small accent headings only */
+.section-head{font-family:"Homemade Apple",cursive;font-weight:400;font-size:clamp(17px,2.6vw,21px);line-height:1.55;letter-spacing:0}
