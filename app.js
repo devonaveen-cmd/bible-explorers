@@ -249,7 +249,7 @@
     app.innerHTML = '<h1 class="page-title">Topics</h1><p class="lede">Tap a topic. Read its stories, one by one.</p>' +
       (topics.length ? '<div class="list-card tinted-list">' + topics.map(function (tp, ti) {
         var st = topicStats(tp);
-        return '<a class="list-row tint-' + (ti % 6) + '" href="#/topic/' + tp.id + '">' + sceneImg(topicImage(tp), tp.title, "row-thumb") +
+        return '<a class="list-row tint-' + (ti % 7) + '" href="#/topic/' + tp.id + '">' + sceneImg(topicImage(tp), tp.title, "row-thumb") +
           '<span class="row-main"><span class="row-meta">' + (tp.date ? esc(fmtDate(tp.date)) + " · " : "Coming soon · ") + esc(tp.portion || "") + '</span>' +
           '<span class="row-title">' + esc(tp.title) + '</span>' +
           '<span class="row-meta">' + esc(tp.subtitle || "") + '</span>' +
@@ -282,7 +282,7 @@
       '<h2 class="section-head">The Stories</h2>' +
       '<div class="list-card tinted-list">' + topic.items.map(function (it, i) {
         var p = itemDone(topic.id, it.id);
-        return '<a class="list-row tint-' + (i % 6) + '" href="#/item/' + topic.id + '/' + it.id + '">' + sceneImg(itemImage(topic, it), it.title, "row-thumb") +
+        return '<a class="list-row tint-' + (i % 7) + '" href="#/item/' + topic.id + '/' + it.id + '">' + sceneImg(itemImage(topic, it), it.title, "row-thumb") +
           '<span class="row-main"><span class="row-meta">Story ' + (i + 1) + ' · ' + esc(it.portion) + '</span>' +
           '<span class="row-title">' + esc(it.title) + '</span>' +
           '<span class="row-meta">' + (p ? "Done · " + p.score + "/" + p.max_score + " · " + "★".repeat(p.stars) : "Not done yet") + '</span></span>' +
@@ -1095,6 +1095,7 @@
     else viewHome();
     updateBell();
     window.scrollTo(0, 0);
+    app.scrollTop = 0;
   }
 
   window.addEventListener("hashchange", render);
@@ -1125,6 +1126,6 @@
   render();
 
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
-    navigator.serviceWorker.register("sw.js?v=33").catch(function () {});
+    navigator.serviceWorker.register("sw.js?v=34").catch(function () {});
   }
 })();

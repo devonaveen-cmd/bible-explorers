@@ -1920,3 +1920,98 @@ body.bible-mode .toast{bottom:calc(140px + env(safe-area-inset-bottom))}
   .list-card.tinted-list .list-row{padding:11px 12px}
   img.row-thumb{width:58px;height:58px}
 }
+
+/* --- v34: Bible gap root-cause fix + colourful story cards ---
+   Why the chapter bar was invisible: body.bible-mode::after (the opaque
+   terracotta "reserved strip", z-index:90) is a child of <body>, while
+   .app creates a stacking context at z-index:2 — so the strip painted
+   OVER the whole app, burying the chapter bar (its z-index:99 only
+   competed inside .app). .app also has container-type:inline-size,
+   whose layout containment makes it the containing block for fixed
+   descendants, so the bar was anchored to the page bottom, not the
+   viewport. Fix: delete the strip, drop containment in Bible mode,
+   and make the Bible page a real scroll area that ends at the nav.
+   The chapter bar is a full-width opaque bar flush on top of the
+   bottom nav; verses scroll inside .app and end right above it. */
+:root{--tab-h:68px;--chapter-h:60px}
+.tabbar{height:calc(var(--tab-h) + env(safe-area-inset-bottom));
+  box-sizing:border-box;align-items:stretch}
+.tabbar a{min-height:0;height:100%}
+body.bible-mode{display:flex;flex-direction:column;height:100dvh;
+  overflow:hidden;padding-bottom:0}
+body.bible-mode::before,body.bible-mode::after{display:none}
+body.bible-mode .topbar{flex:none}
+body.bible-mode .app{flex:1 1 auto;min-height:0;overflow-y:auto;
+  container-type:normal;z-index:auto;
+  padding-bottom:calc(var(--chapter-h) + 10px)}
+.chapter-pill.standard-pill{position:fixed;left:0;right:0;
+  transform:none;width:100%;max-width:none;
+  bottom:calc(var(--tab-h) + env(safe-area-inset-bottom));
+  height:var(--chapter-h);z-index:99;box-sizing:border-box;
+  display:grid;grid-template-columns:56px minmax(0,1fr) 56px 56px;
+  align-items:stretch;gap:8px;margin:0;border-radius:0;
+  border:none;border-top:2px solid var(--mustard);
+  background:#000;box-shadow:0 -10px 30px rgba(0,0,0,.55);
+  padding:6px max(var(--pad),calc((100% - 1200px)/2 + var(--pad)))}
+.chapter-pill.standard-pill a.pill-arrow,
+.chapter-pill.standard-pill .pill-arrow,
+.chapter-pill.standard-pill .bookmark-btn{width:56px;height:auto;
+  min-height:0;border-radius:12px}
+.chapter-pill-label{min-height:0;height:auto;border-radius:12px;
+  background:#241a12;color:#fff6e3}
+body.bible-mode .toast{bottom:calc(var(--tab-h) + var(--chapter-h) + 12px
+  + env(safe-area-inset-bottom))}
+@media(max-width:430px){
+  .chapter-pill.standard-pill{grid-template-columns:48px minmax(0,1fr) 48px 48px;
+    gap:6px;padding:6px 12px}
+  .chapter-pill.standard-pill a.pill-arrow,
+  .chapter-pill.standard-pill .pill-arrow,
+  .chapter-pill.standard-pill .bookmark-btn{width:48px}
+}
+
+/* Story/topic cards: a different vivid tint per card on black.
+   Cycle is 7 (app.js i % 7) so all seven stories differ. */
+.list-card.tinted-list .list-row{border-width:2px;border-style:solid}
+.list-card.tinted-list .list-row.tint-0{
+  background:linear-gradient(150deg,#4a3408,#1c1305)!important;
+  border-color:#ffc53d}
+.list-card.tinted-list .list-row.tint-1{
+  background:linear-gradient(150deg,#4d2012,#1e0d07)!important;
+  border-color:#ff7a59}
+.list-card.tinted-list .list-row.tint-2{
+  background:linear-gradient(150deg,#24401a,#0e1a09)!important;
+  border-color:#8fd16a}
+.list-card.tinted-list .list-row.tint-3{
+  background:linear-gradient(150deg,#123a52,#081a28)!important;
+  border-color:#4db8e8}
+.list-card.tinted-list .list-row.tint-4{
+  background:linear-gradient(150deg,#3d1c52,#1a0b28)!important;
+  border-color:#c084fc}
+.list-card.tinted-list .list-row.tint-5{
+  background:linear-gradient(150deg,#0d4038,#06201c)!important;
+  border-color:#2dd4bf}
+.list-card.tinted-list .list-row.tint-6{
+  background:linear-gradient(150deg,#4d1a30,#200a15)!important;
+  border-color:#f472b6}
+.list-card.tinted-list .list-row .row-title{color:#fff6e3}
+.list-card.tinted-list .list-row.tint-0 .row-meta{color:#ffd166}
+.list-card.tinted-list .list-row.tint-1 .row-meta{color:#ffa184}
+.list-card.tinted-list .list-row.tint-2 .row-meta{color:#b7e39a}
+.list-card.tinted-list .list-row.tint-3 .row-meta{color:#8fd8ff}
+.list-card.tinted-list .list-row.tint-4 .row-meta{color:#e0aaff}
+.list-card.tinted-list .list-row.tint-5 .row-meta{color:#5eead4}
+.list-card.tinted-list .list-row.tint-6 .row-meta{color:#ffa8c5}
+.list-card.tinted-list .list-row.tint-0 .row-chev{color:#ffc53d}
+.list-card.tinted-list .list-row.tint-1 .row-chev{color:#ff7a59}
+.list-card.tinted-list .list-row.tint-2 .row-chev{color:#8fd16a}
+.list-card.tinted-list .list-row.tint-3 .row-chev{color:#4db8e8}
+.list-card.tinted-list .list-row.tint-4 .row-chev{color:#c084fc}
+.list-card.tinted-list .list-row.tint-5 .row-chev{color:#2dd4bf}
+.list-card.tinted-list .list-row.tint-6 .row-chev{color:#f472b6}
+.list-card.tinted-list .list-row.tint-0 .progress>span{background:#ffc53d}
+.list-card.tinted-list .list-row.tint-1 .progress>span{background:#ff7a59}
+.list-card.tinted-list .list-row.tint-2 .progress>span{background:#8fd16a}
+.list-card.tinted-list .list-row.tint-3 .progress>span{background:#4db8e8}
+.list-card.tinted-list .list-row.tint-4 .progress>span{background:#c084fc}
+.list-card.tinted-list .list-row.tint-5 .progress>span{background:#2dd4bf}
+.list-card.tinted-list .list-row.tint-6 .progress>span{background:#f472b6}
