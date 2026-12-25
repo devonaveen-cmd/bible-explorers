@@ -84,3 +84,36 @@ th,td{padding:9px 8px; border-bottom:1px solid var(--line); text-align:left; ver
 :focus-visible{outline:3px solid var(--mustard); outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important; animation:none!important}}
 /* No animations by design: calm for kids. */
+
+/* --- Last-night storybook restyle --- */
+:root{--brown:#5b3a29;--ink:#2b2118;--line:#d8c49a}
+body{background:linear-gradient(180deg,#dff0e2 0,#fdf6e3 340px,#fdf6e3 100%);font-size:14.5px}
+h1.hand,h2.hand{color:var(--brown)}
+.topbar{background:rgba(253,246,227,.97);border-bottom:2.5px solid var(--brown)}
+.brand{font-family:"Homemade Apple",cursive;font-weight:400;color:var(--brown);font-size:15px}
+.toggle-btn{min-height:40px;border:2px solid #222;border-radius:999px;background:#fff8e7;color:var(--brown);padding:4px 11px;cursor:pointer;font-weight:700}
+.icon-btn{border:2px solid #222;border-radius:50%;background:var(--mustard)}
+.card,.hero,.topic-card,.item-card{border:2.5px solid #222;border-radius:14px;box-shadow:4px 4px 0 rgba(34,34,34,.85)}
+.hero{overflow:hidden;background:#fffaf0}
+img.scene{width:100%;aspect-ratio:16/8;object-fit:cover;display:block;border-bottom:2.5px solid #222;border-radius:0}
+img.scene.hero-img{aspect-ratio:16/9}
+.banner img.scene{aspect-ratio:16/6}
+.verse{background:#fff3d6;border:2px solid #222;border-left:8px solid var(--mustard);border-radius:10px}
+.btn{border:2.5px solid #222;box-shadow:3px 3px 0 #222;background:var(--spring);color:#17301f}
+.btn.coral{background:var(--coral);color:#fff}
+.btn.secondary{background:#fff8e7;color:var(--brown)}
+.btn:active{box-shadow:1px 1px 0 #222}
+.option{border:2px solid #222;border-radius:12px;background:#fffdf6}
+.chip{border:2px solid #222;background:#e8f3e2;color:#23402e;font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
+.chip.done{background:var(--mustard)}
+.progress{height:16px;border:2px solid #222;background:#fff}
+.progress>div{background:repeating-linear-gradient(45deg,var(--spring) 0 10px,#5da463 10px 20px)}
+.grid.topics{gap:16px}
+.topic-card{position:relative}
+.piece-num{position:absolute;top:10px;left:10px;width:38px;height:38px;border-radius:50%;background:var(--coral);color:#fff;border:2.5px solid #222;display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:2px 2px 0 #222}
+.tabbar{background:#fffaf0;border-top:2.5px solid #222}
+.tabbar a.active{color:var(--brown);box-shadow:inset 0 4px 0 var(--coral)}
+input,select,textarea{border:2px solid #222;border-radius:10px;background:#fffdf6}
+.notice{border:2.5px solid #222;box-shadow:3px 3px 0 #222}
+#finish-card img.scene{border:2.5px solid #222;border-radius:10px;margin-bottom:10px}
+@media(max-width:560px){.toggle-btn{padding:4px 8px;font-size:11px}.brand{font-size:13px}img.scene{aspect-ratio:16/9}}

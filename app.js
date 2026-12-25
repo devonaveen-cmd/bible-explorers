@@ -27,20 +27,53 @@
     return isNaN(dt) ? d : dt.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
   }
 
-  // Scene-only SVG scenery. No people, no faces, no movement.
-  function scene(kind, label) {
-    var sky = '<rect width="400" height="180" fill="#cfe3ee"/><circle cx="338" cy="40" r="24" fill="#e9b44c"/>';
-    var hills = '<path d="M0 130 Q100 92 200 124 T400 116 V180 H0Z" fill="#7fb069"/><path d="M0 152 Q120 122 240 146 T400 142 V180 H0Z" fill="#4c956c"/>';
-    var body = "";
-    if (kind === "pool") body = '<rect x="70" y="104" width="260" height="46" rx="8" fill="#8ea7d6"/><rect x="86" y="114" width="228" height="26" rx="6" fill="#bcd3f2"/><rect x="52" y="88" width="14" height="62" fill="#c9a86a"/><rect x="334" y="88" width="14" height="62" fill="#c9a86a"/><rect x="44" y="78" width="312" height="12" fill="#a97c50"/>';
-    else if (kind === "synagogue" || kind === "doors") body = '<rect x="130" y="52" width="140" height="98" fill="#f3e2b8"/><path d="M118 54 L200 20 L282 54Z" fill="#d96c47"/><rect x="182" y="96" width="36" height="54" fill="#7a4a2b"/><rect x="146" y="72" width="24" height="34" fill="#8ea7d6"/><rect x="230" y="72" width="24" height="34" fill="#8ea7d6"/>';
-    else if (kind === "house") body = '<rect x="140" y="78" width="120" height="72" fill="#fffaf0"/><path d="M128 80 L200 38 L272 80Z" fill="#d96c47"/><rect x="188" y="108" width="26" height="42" fill="#7a4a2b"/><rect x="156" y="94" width="22" height="22" fill="#e9b44c"/>';
-    else if (kind === "table") body = '<rect x="96" y="112" width="208" height="14" fill="#a97c50"/><rect x="112" y="126" width="12" height="34" fill="#7a4a2b"/><rect x="276" y="126" width="12" height="34" fill="#7a4a2b"/><ellipse cx="160" cy="106" rx="26" ry="9" fill="#fffaf0"/><ellipse cx="238" cy="106" rx="26" ry="9" fill="#fffaf0"/><circle cx="160" cy="102" r="7" fill="#d96c47"/><circle cx="238" cy="102" r="7" fill="#7fb069"/>';
-    else if (kind === "road") body = '<path d="M168 180 L192 108 H214 L246 180Z" fill="#e3d5b8"/><circle cx="86" cy="104" r="30" fill="#4c956c"/><rect x="81" y="122" width="10" height="30" fill="#7a4a2b"/><circle cx="322" cy="98" r="24" fill="#7fb069"/><rect x="318" y="112" width="8" height="28" fill="#7a4a2b"/>';
-    else if (kind === "field") body = '<path d="M0 180 L400 180 L400 118 L0 138Z" fill="#a97c50"/><path d="M40 180 L150 128 M130 180 L205 124 M230 180 L262 122 M330 180 L318 120" stroke="#7a4a2b" stroke-width="5"/><circle cx="96" cy="150" r="5" fill="#e9b44c"/><circle cx="210" cy="142" r="5" fill="#e9b44c"/><circle cx="306" cy="148" r="5" fill="#e9b44c"/>';
-    else body = '<circle cx="80" cy="108" r="32" fill="#4c956c"/><rect x="75" y="128" width="10" height="28" fill="#7a4a2b"/><circle cx="322" cy="100" r="25" fill="#7fb069"/><rect x="318" y="114" width="8" height="26" fill="#7a4a2b"/><circle cx="150" cy="150" r="6" fill="#d96c47"/><circle cx="238" cy="156" r="6" fill="#e9b44c"/><circle cx="286" cy="146" r="6" fill="#d96c47"/>';
-    return '<svg class="scene" viewBox="0 0 400 180" role="img" aria-label="' + esc(label || "Story scene") + '">' + sky + hills + body + "</svg>";
+  // Embedded assets (assets.js data URIs); fall back to relative path.
+  function asset(path){ return (window.BE_ASSETS && window.BE_ASSETS[path]) || path; }
+
+  // Scene-only gouache paintings (no people, no faces, no movement).
+  function sceneImg(src, label, cls) {
+    return '<img class="scene ' + (cls||"") + '" src="' + esc(asset(src || "images/willow.jpg")) +
+      '" alt="' + esc(label || "Story scene") + '" loading="lazy">';
   }
+  function topicImage(topic){ return topic.image || (topic.id==="seven-miracles-sabbath" ? "images/hero.jpg" : "images/willow.jpg"); }
+  function itemImage(topic,item){
+    if(item.image) return item.image;
+    var map={"m1-evil-spirit":"images/synagogue-spirit.jpg","m2-mother-in-law":"images/peters-house.jpg","m3-withered-hand":"images/withered-hand.jpg","m4-bethesda":"images/bethesda.jpg","m5-bent-woman":"images/bent-woman.jpg","m6-dropsy":"images/dropsy-table.jpg","m7-born-blind":"images/siloam.jpg"};
+    return map[item.id] || topicImage(topic);
+  }
+
+  // --- Music (her tracks, alternating) + sound effects ---
+  var musicOn = localStorage.getItem("be-music") !== "off";
+  var soundOn = localStorage.getItem("be-sound") !== "off";
+  var tracks = [asset("audio/sunny-morning.mp3"),asset("audio/hush.mp3")], trackIdx = 0;
+  var audio = new Audio(tracks[0]); audio.volume = 0.16; audio.preload = "auto";
+  audio.addEventListener("ended", function(){ trackIdx=(trackIdx+1)%tracks.length; audio.src=tracks[trackIdx]; if(musicOn) audio.play().catch(function(){}); });
+  function startMusic(){ if(musicOn && audio.paused) audio.play().catch(function(){}); }
+  document.addEventListener("pointerdown", startMusic, {once:false});
+  var actx=null;
+  function sfx(kind){
+    if(!soundOn) return;
+    try{
+      actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+      var o=actx.createOscillator(), g=actx.createGain();
+      o.type="sine"; o.frequency.value = kind==="good"?880:(kind==="try"?220:520);
+      g.gain.setValueAtTime(0.08, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime+0.25);
+      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+0.26);
+      if(kind==="good"){ setTimeout(function(){ sfx("tap2"); },140); }
+    }catch(e){}
+  }
+  function syncToggles(){
+    var m=document.getElementById("music-toggle"), s=document.getElementById("sound-toggle");
+    if(m){ m.textContent = musicOn?"Music on":"Music off"; m.setAttribute("aria-pressed",musicOn); }
+    if(s){ s.textContent = soundOn?"Sound on":"Sound off"; s.setAttribute("aria-pressed",soundOn); }
+  }
+  document.addEventListener("DOMContentLoaded", function(){
+    var m=document.getElementById("music-toggle"), s=document.getElementById("sound-toggle");
+    if(m) m.onclick=function(){ musicOn=!musicOn; localStorage.setItem("be-music",musicOn?"on":"off"); if(musicOn) startMusic(); else audio.pause(); syncToggles(); };
+    if(s) s.onclick=function(){ soundOn=!soundOn; localStorage.setItem("be-sound",soundOn?"on":"off"); syncToggles(); if(soundOn) sfx("tap"); };
+    syncToggles();
+  });
 
   function myProgress() {
     var me = S.currentStudent(); if (!me) return [];
@@ -80,7 +113,7 @@
     });
     var latest = topics.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); })[0];
     app.innerHTML =
-      '<section class="hero">' + scene("hills", "Green hills under a sunny sky") +
+      '<section class="hero">' + sceneImg("images/hero.jpg","Gouache hills, willow and sun","hero-img") +
       '<div class="hero-body"><p class="mono">SUNDAY SCHOOL · AGES 8–12</p>' +
       '<h1 class="hand">Bible Explorers</h1>' +
       '<div class="verse"><p>“' + esc(v.text) + '”</p><p class="ref mono">' + esc(v.ref) + ' · VERSE OF THE DAY</p></div>' +
@@ -141,12 +174,12 @@
   function viewTopics() {
     var teacher = S.teacherUnlocked();
     var topics = S.topics().filter(function (t) { return t.published || teacher; });
-    app.innerHTML = '<h1 class="hand">Topic Map</h1>' +
+    app.innerHTML = '<section class="hero banner">' + sceneImg("images/willow.jpg","Willow tree painting","hero-img") + '<div class="hero-body"><h1 class="hand">Topic Map</h1></div></section>' +
       '<p>Each puzzle piece is one week of material. Finish a piece to collect its stars.</p>' +
       '<div class="grid topics">' + topics.map(function (t, i) {
         var st = topicStats(t);
-        return '<a class="topic-card" href="#/topic/' + t.id + '">' + scene(t.scene, t.title) +
-          '<div class="pad"><p class="mono">PIECE ' + (i + 1) + (t.date ? " · " + esc(fmtDate(t.date)) : "") + '</p>' +
+        return '<a class="topic-card" href="#/topic/' + t.id + '">' + sceneImg(topicImage(t), t.title) +
+          '<div class="pad"><span class="piece-num">' + (i + 1) + '</span><p class="mono">PUZZLE PIECE ' + (i + 1) + (t.date ? " · " + esc(fmtDate(t.date)) : "") + '</p>' +
           '<h3>' + esc(t.title) + '</h3><p class="small">' + esc(t.subtitle || "") + '</p>' +
           (t.published ? "" : '<span class="chip draft">Draft — teacher only</span>') +
           '<span class="chip' + (st.done === st.total && st.total ? " done" : "") + '">' + st.done + "/" + st.total + ' done</span>' +
@@ -163,7 +196,7 @@
     }
     var st = topicStats(topic);
     app.innerHTML = '<p><a href="#/topics">← Topic map</a></p>' +
-      '<section class="hero">' + scene(topic.scene, topic.title) + '<div class="hero-body">' +
+      '<section class="hero">' + sceneImg(topicImage(topic), topic.title,"hero-img") + '<div class="hero-body">' +
       '<p class="mono">' + esc(topic.portion || "") + (topic.date ? " · " + esc(fmtDate(topic.date)) : "") + '</p>' +
       '<h1 class="hand">' + esc(topic.title) + '</h1><p>' + esc(topic.subtitle || "") + '</p>' +
       (topic.verse ? '<div class="verse"><p>“' + esc(topic.verse.text) + '”</p><p class="ref mono">' + esc(topic.verse.ref) + '</p></div>' : "") +
@@ -172,7 +205,7 @@
       "</div></section>" +
       '<div class="grid items">' + topic.items.map(function (it, i) {
         var p = itemDone(topic.id, it.id);
-        return '<a class="item-card" href="#/item/' + topic.id + '/' + it.id + '">' + scene(it.scene, it.title) +
+        return '<a class="item-card" href="#/item/' + topic.id + '/' + it.id + '">' + sceneImg(itemImage(topic,it), it.title) +
           '<div class="pad"><p class="mono">STORY ' + (i + 1) + ' · ' + esc(it.portion) + '</p><h3>' + esc(it.title) + '</h3>' +
           (p ? '<span class="chip done">Done · ' + p.score + "/" + p.max_score + ' · ' + "★".repeat(p.stars) + '</span>'
              : '<span class="chip">Not done yet</span>') + "</div></a>";
@@ -192,7 +225,7 @@
     var qMax = item.questions.length * 10;
 
     app.innerHTML = '<p><a href="#/topic/' + topic.id + '">← ' + esc(topic.title) + '</a></p>' +
-      '<section class="hero">' + scene(item.scene, item.title) + '<div class="hero-body">' +
+      '<section class="hero">' + sceneImg(itemImage(topic,item), item.title,"hero-img") + '<div class="hero-body">' +
       '<p class="mono">' + esc(item.portion) + '</p><h1 class="hand">' + esc(item.title) + '</h1>' +
       '<p>' + esc(item.story) + '</p></div></section>' +
       '<section class="card"><h2 class="hand">Questions</h2><div id="questions"></div></section>' +
@@ -223,7 +256,7 @@
           if (right) state.qScore += 10;
           b.classList.add(right ? "correct" : "wrong");
           wrap.querySelectorAll(".option")[q.answer].classList.add("correct");
-          fb.textContent = right ? "Correct! +10 points" : "Good try. The green answer is right.";
+          sfx(right?"good":"try"); fb.textContent = right ? "Correct! +10 points" : "Good try. The green answer is right.";
           fb.className = "feedback " + (right ? "good" : "try");
           maybeEnable();
         };
@@ -249,8 +282,14 @@
         await S.notify("teacher", me.name + " finished a whole topic!",
           me.name + " completed all of “" + topic.title + "” — " + st.points + " points, " + st.stars + " stars.");
       }
+      sfx("good");
       toast("Well done! " + score + "/" + max + " points · " + "★".repeat(row.stars));
-      location.hash = "#/topic/" + topic.id;
+      var fc=document.getElementById("finish-card");
+      fc.innerHTML='<img class="scene hero-img" src="' + asset("images/celebration.jpg") + '" alt="Celebration bunting painting">' +
+        '<h2 class="hand">Well done, explorer!</h2><p class="stars" style="font-size:22px">'+"★".repeat(row.stars)+'</p>' +
+        '<p>'+score+'/'+max+' points. Your teacher can see your stars.</p>' +
+        '<div class="btn-row"><a class="btn coral" href="#/topic/'+topic.id+'">Back to the topic</a></div>';
+      fc.scrollIntoView();
     };
   }
 
@@ -485,7 +524,7 @@
   // ---------- Lessons history ----------
   function viewLessons() {
     var topics = publishedTopics().slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
-    app.innerHTML = '<h1 class="hand">Lessons</h1><p>Every week we have explored, newest first.</p>' +
+    app.innerHTML = '<section class="hero banner">' + sceneImg("images/willow.jpg","Willow tree painting","hero-img") + '<div class="hero-body"><h1 class="hand">Lessons</h1><p>Every week we have explored, newest first.</p></div></section>' +
       topics.map(function (t) {
         var st = topicStats(t);
         return '<section class="card"><p class="mono">' + (t.date ? esc(fmtDate(t.date)) : "DATE TO COME") + ' · ' + esc(t.portion || "") + '</p>' +
@@ -663,11 +702,11 @@
       var id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + Date.now().toString(36);
       var topic = {
         id: id, title: title, subtitle: "", date: document.getElementById("nt-date").value,
-        portion: document.getElementById("nt-portion").value.trim(), scene: "hills", colour: "#2e5e4e",
+        portion: document.getElementById("nt-portion").value.trim(), scene: "hills", image: "images/willow.jpg", colour: "#2e5e4e",
         verse: null, published: document.getElementById("nt-publish").checked,
         items: [{
           id: id + "-1", title: document.getElementById("nt-story-title").value.trim() || title,
-          scene: "hills", portion: document.getElementById("nt-portion").value.trim(),
+          scene: "hills", image: "images/willow.jpg", portion: document.getElementById("nt-portion").value.trim(),
           story: document.getElementById("nt-story").value.trim(),
           questions: [{ q: document.getElementById("nt-q").value.trim() || "What did you learn?",
             options: [document.getElementById("nt-a").value.trim() || "God loves us",
