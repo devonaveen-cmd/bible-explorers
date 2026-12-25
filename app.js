@@ -882,9 +882,6 @@
     app.innerHTML =
       '<div class="bible-page standard">' +
       '<header class="reader-bar-standard">' +
-      '<button type="button" class="reader-selector reader-selector-book" id="open-books" aria-haspopup="dialog">' + esc(book) + ' <span class="chev" aria-hidden="true">\u25be</span></button>' +
-      '<button type="button" class="reader-selector" id="open-chapters" aria-haspopup="dialog">Ch ' + chapter + ' <span class="chev" aria-hidden="true">\u25be</span></button>' +
-      '<span class="reader-bar-spacer"></span>' +
       '<span class="seg-pill" role="group" aria-label="Reading mode">' +
       '<button type="button" class="seg-btn" id="seg-audio">Audio</button>' +
       '<button type="button" class="seg-btn on" id="seg-text" aria-pressed="true">Text</button></span>' +
@@ -984,8 +981,6 @@
       setTimeout(function () { backdrop.hidden = true; sheet.hidden = true; }, 220);
       if (lastFocus && lastFocus.focus) lastFocus.focus();
     }
-    document.getElementById("open-books").onclick = function () { openSheet("books"); };
-    document.getElementById("open-chapters").onclick = function () { openSheet("chapters"); };
     document.getElementById("pill-books").onclick = function () { openSheet("books"); };
     document.getElementById("sheet-close").onclick = closeSheet;
     backdrop.onclick = closeSheet;
@@ -1126,6 +1121,6 @@
   render();
 
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
-    navigator.serviceWorker.register("sw.js?v=35").catch(function () {});
+    navigator.serviceWorker.register("sw.js?v=36").catch(function () {});
   }
 })();

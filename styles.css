@@ -2015,3 +2015,59 @@ body.bible-mode .toast{bottom:calc(var(--tab-h) + var(--chapter-h) + 12px
 .list-card.tinted-list .list-row.tint-4 .progress>span{background:#c084fc}
 .list-card.tinted-list .list-row.tint-5 .progress>span{background:#2dd4bf}
 .list-card.tinted-list .list-row.tint-6 .progress>span{background:#f472b6}
+
+/* --- v36: pastel story cards + single Bible navigation ---
+   Story/topic cards use soft muted pastel tints on black instead of
+   bright saturated colours. Bible book/chapter navigation lives only
+   in the bottom chapter bar (label opens the picker); the top bar
+   keeps just Audio/Text + Aa, aligned right, no empty gap. */
+.list-card.tinted-list .list-row.tint-0{
+  background:linear-gradient(150deg,#3a3226,#211c15)!important;border-color:#cbb27a}
+.list-card.tinted-list .list-row.tint-1{
+  background:linear-gradient(150deg,#3d2b26,#221714)!important;border-color:#d9a08c}
+.list-card.tinted-list .list-row.tint-2{
+  background:linear-gradient(150deg,#2e3828,#171d14)!important;border-color:#a9bf97}
+.list-card.tinted-list .list-row.tint-3{
+  background:linear-gradient(150deg,#28343e,#141c22)!important;border-color:#9db8c9}
+.list-card.tinted-list .list-row.tint-4{
+  background:linear-gradient(150deg,#352e40,#1c1824)!important;border-color:#b7a6cc}
+.list-card.tinted-list .list-row.tint-5{
+  background:linear-gradient(150deg,#263836,#131f1e)!important;border-color:#93beb4}
+.list-card.tinted-list .list-row.tint-6{
+  background:linear-gradient(150deg,#3d2a32,#21161b)!important;border-color:#d3a3b5}
+.list-card.tinted-list .list-row.tint-0 .row-meta{color:#e6d3a3}
+.list-card.tinted-list .list-row.tint-1 .row-meta{color:#ecc0ae}
+.list-card.tinted-list .list-row.tint-2 .row-meta{color:#c8dcb4}
+.list-card.tinted-list .list-row.tint-3 .row-meta{color:#c3d8e6}
+.list-card.tinted-list .list-row.tint-4 .row-meta{color:#d6c9e8}
+.list-card.tinted-list .list-row.tint-5 .row-meta{color:#bfe0d8}
+.list-card.tinted-list .list-row.tint-6 .row-meta{color:#eac6d3}
+.list-card.tinted-list .list-row.tint-0 .row-chev{color:#d9c28a}
+.list-card.tinted-list .list-row.tint-1 .row-chev{color:#d9a08c}
+.list-card.tinted-list .list-row.tint-2 .row-chev{color:#a9bf97}
+.list-card.tinted-list .list-row.tint-3 .row-chev{color:#9db8c9}
+.list-card.tinted-list .list-row.tint-4 .row-chev{color:#b7a6cc}
+.list-card.tinted-list .list-row.tint-5 .row-chev{color:#93beb4}
+.list-card.tinted-list .list-row.tint-6 .row-chev{color:#d3a3b5}
+.list-card.tinted-list .list-row.tint-0 .progress>span{background:#d9c28a}
+.list-card.tinted-list .list-row.tint-1 .progress>span{background:#d9a08c}
+.list-card.tinted-list .list-row.tint-2 .progress>span{background:#a9bf97}
+.list-card.tinted-list .list-row.tint-3 .progress>span{background:#9db8c9}
+.list-card.tinted-list .list-row.tint-4 .progress>span{background:#b7a6cc}
+.list-card.tinted-list .list-row.tint-5 .progress>span{background:#93beb4}
+.list-card.tinted-list .list-row.tint-6 .progress>span{background:#d3a3b5}
+/* Matching pastel edge on tinted step/continue cards. */
+.tint-0{border-left-color:#d9a08c}.tint-1{border-left-color:#a9bf97}
+.tint-2{border-left-color:#d9c28a}.tint-3{border-left-color:#9db8c9}
+.tint-4{border-left-color:#b7a6cc}.tint-5{border-left-color:#93beb4}
+
+/* Bible top bar: Audio/Text + Aa only, right-aligned, full width. */
+.reader-bar-standard{justify-content:flex-end;flex-wrap:nowrap;width:100%;
+  box-sizing:border-box}
+.reader-bar-standard .seg-pill{flex:0 1 320px;min-width:0}
+.reader-bar-standard .aa-pill{flex:0 0 64px}
+@media(max-width:430px){
+  .reader-bar-standard{gap:8px;padding:8px}
+  .reader-bar-standard .seg-pill{flex:1 1 auto}
+  .reader-bar-standard .aa-pill{flex:0 0 56px}
+}
