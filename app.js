@@ -54,10 +54,10 @@
   function sfx(kind){
     if(!soundOn) return;
     try{
-      actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+      actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume();
       var o=actx.createOscillator(), g=actx.createGain();
       o.type="sine"; o.frequency.value = kind==="good"?880:(kind==="try"?220:520);
-      g.gain.setValueAtTime(0.08, actx.currentTime);
+      g.gain.setValueAtTime(0.18, actx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime+0.25);
       o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+0.26);
       if(kind==="good"){ setTimeout(function(){ sfx("tap2"); },140); }
