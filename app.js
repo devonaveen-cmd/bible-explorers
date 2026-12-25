@@ -1,0 +1,735 @@
+// Bible Explorers UI. Hash routes: #/home #/topics #/topic/<id>
+// #/item/<topicId>/<itemId> #/lessons #/teacher #/notifications
+(function () {
+  "use strict";
+  var S = window.BEStore;
+  var app = document.getElementById("app");
+  var toastEl = document.getElementById("toast");
+  var deferredInstall = null;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function toast(msg) {
+    toastEl.textContent = msg; toastEl.hidden = false;
+    clearTimeout(toast._t); toast._t = setTimeout(function () { toastEl.hidden = true; }, 4200);
+  }
+  function verseOfDay() {
+    var v = window.BE_VERSES || [];
+    var day = Math.floor(Date.now() / 86400000);
+    return v[day % v.length];
+  }
+  function fmtDate(d) {
+    if (!d) return "";
+    var dt = new Date(d + "T00:00:00");
+    return isNaN(dt) ? d : dt.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  }
+
+  // Scene-only SVG scenery. No people, no faces, no movement.
+  function scene(kind, label) {
+    var sky = '<rect width="400" height="180" fill="#cfe3ee"/><circle cx="338" cy="40" r="24" fill="#e9b44c"/>';
+    var hills = '<path d="M0 130 Q100 92 200 124 T400 116 V180 H0Z" fill="#7fb069"/><path d="M0 152 Q120 122 240 146 T400 142 V180 H0Z" fill="#4c956c"/>';
+    var body = "";
+    if (kind === "pool") body = '<rect x="70" y="104" width="260" height="46" rx="8" fill="#8ea7d6"/><rect x="86" y="114" width="228" height="26" rx="6" fill="#bcd3f2"/><rect x="52" y="88" width="14" height="62" fill="#c9a86a"/><rect x="334" y="88" width="14" height="62" fill="#c9a86a"/><rect x="44" y="78" width="312" height="12" fill="#a97c50"/>';
+    else if (kind === "synagogue" || kind === "doors") body = '<rect x="130" y="52" width="140" height="98" fill="#f3e2b8"/><path d="M118 54 L200 20 L282 54Z" fill="#d96c47"/><rect x="182" y="96" width="36" height="54" fill="#7a4a2b"/><rect x="146" y="72" width="24" height="34" fill="#8ea7d6"/><rect x="230" y="72" width="24" height="34" fill="#8ea7d6"/>';
+    else if (kind === "house") body = '<rect x="140" y="78" width="120" height="72" fill="#fffaf0"/><path d="M128 80 L200 38 L272 80Z" fill="#d96c47"/><rect x="188" y="108" width="26" height="42" fill="#7a4a2b"/><rect x="156" y="94" width="22" height="22" fill="#e9b44c"/>';
+    else if (kind === "table") body = '<rect x="96" y="112" width="208" height="14" fill="#a97c50"/><rect x="112" y="126" width="12" height="34" fill="#7a4a2b"/><rect x="276" y="126" width="12" height="34" fill="#7a4a2b"/><ellipse cx="160" cy="106" rx="26" ry="9" fill="#fffaf0"/><ellipse cx="238" cy="106" rx="26" ry="9" fill="#fffaf0"/><circle cx="160" cy="102" r="7" fill="#d96c47"/><circle cx="238" cy="102" r="7" fill="#7fb069"/>';
+    else if (kind === "road") body = '<path d="M168 180 L192 108 H214 L246 180Z" fill="#e3d5b8"/><circle cx="86" cy="104" r="30" fill="#4c956c"/><rect x="81" y="122" width="10" height="30" fill="#7a4a2b"/><circle cx="322" cy="98" r="24" fill="#7fb069"/><rect x="318" y="112" width="8" height="28" fill="#7a4a2b"/>';
+    else if (kind === "field") body = '<path d="M0 180 L400 180 L400 118 L0 138Z" fill="#a97c50"/><path d="M40 180 L150 128 M130 180 L205 124 M230 180 L262 122 M330 180 L318 120" stroke="#7a4a2b" stroke-width="5"/><circle cx="96" cy="150" r="5" fill="#e9b44c"/><circle cx="210" cy="142" r="5" fill="#e9b44c"/><circle cx="306" cy="148" r="5" fill="#e9b44c"/>';
+    else body = '<circle cx="80" cy="108" r="32" fill="#4c956c"/><rect x="75" y="128" width="10" height="28" fill="#7a4a2b"/><circle cx="322" cy="100" r="25" fill="#7fb069"/><rect x="318" y="114" width="8" height="26" fill="#7a4a2b"/><circle cx="150" cy="150" r="6" fill="#d96c47"/><circle cx="238" cy="156" r="6" fill="#e9b44c"/><circle cx="286" cy="146" r="6" fill="#d96c47"/>';
+    return '<svg class="scene" viewBox="0 0 400 180" role="img" aria-label="' + esc(label || "Story scene") + '">' + sky + hills + body + "</svg>";
+  }
+
+  function myProgress() {
+    var me = S.currentStudent(); if (!me) return [];
+    return S.progress().filter(function (p) { return p.student_id === me.id; });
+  }
+  function itemDone(topicId, itemId) {
+    return myProgress().filter(function (p) { return p.topic_id === topicId && p.item_id === itemId; })[0] || null;
+  }
+  function topicStats(topic) {
+    var done = 0, points = 0, stars = 0;
+    topic.items.forEach(function (it) {
+      var p = itemDone(topic.id, it.id);
+      if (p) { done++; points += p.score; stars += p.stars; }
+    });
+    return { done: done, total: topic.items.length, points: points, stars: stars,
+      pct: topic.items.length ? Math.round(done / topic.items.length * 100) : 0 };
+  }
+  function totalStars() { return myProgress().reduce(function (a, p) { return a + (p.stars || 0); }, 0); }
+  function totalPoints() { return myProgress().reduce(function (a, p) { return a + (p.score || 0); }, 0); }
+  function checkedInToday() {
+    var me = S.currentStudent(); if (!me) return false;
+    return S.attendance().some(function (a) {
+      return a.student_id === me.id && a.date === S.today() && a.status === "present";
+    });
+  }
+  function publishedTopics() { return S.topics().filter(function (t) { return t.published; }); }
+
+  // ---------- Home ----------
+  function viewHome() {
+    var me = S.currentStudent();
+    var v = verseOfDay();
+    var topics = publishedTopics();
+    var next = null;
+    topics.forEach(function (t) {
+      if (next) return;
+      t.items.forEach(function (it) { if (!next && !itemDone(t.id, it.id)) next = { topic: t, item: it }; });
+    });
+    var latest = topics.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); })[0];
+    app.innerHTML =
+      '<section class="hero">' + scene("hills", "Green hills under a sunny sky") +
+      '<div class="hero-body"><p class="mono">SUNDAY SCHOOL · AGES 8–12</p>' +
+      '<h1 class="hand">Bible Explorers</h1>' +
+      '<div class="verse"><p>“' + esc(v.text) + '”</p><p class="ref mono">' + esc(v.ref) + ' · VERSE OF THE DAY</p></div>' +
+      (me
+        ? '<p>Hello, <strong>' + esc(me.name) + '</strong>! <span class="stars">' + "★".repeat(Math.min(totalStars(), 12)) + '</span></p>' +
+          '<p class="mono">' + totalPoints() + ' POINTS · ' + totalStars() + ' STARS</p>' +
+          (checkedInToday()
+            ? '<p class="feedback good">You are checked in for today. Well done!</p>'
+            : '<div class="btn-row"><button class="btn coral" id="checkin">I\'m here today</button></div>') +
+          (next ? '<div class="btn-row"><a class="btn" href="#/item/' + next.topic.id + '/' + next.item.id + '">Continue: ' + esc(next.item.title) + '</a></div>'
+                : '<p class="feedback good">You finished everything open right now. Great exploring!</p>')
+        : '<label for="name">What is your name?</label>' +
+          '<input id="name" autocomplete="name" placeholder="Type your name">' +
+          '<div class="btn-row"><button class="btn coral" id="start">Start exploring</button></div>' +
+          '<p class="small">Use the same name every week so your stars stay with you.</p>') +
+      "</div></section>" +
+      (latest ? '<section class="card"><p class="mono">THIS WEEK</p><h2 class="hand">' + esc(latest.title) + '</h2>' +
+        '<p>' + esc(latest.subtitle || "") + '</p><p class="mono">' + esc(latest.portion || "") +
+        (latest.date ? " · " + esc(fmtDate(latest.date)) : "") + '</p>' +
+        '<div class="btn-row"><a class="btn secondary" href="#/topic/' + latest.id + '">Open this topic</a></div></section>' : "") +
+      '<section class="card"><h2 class="hand">Put it on your phone</h2>' +
+      '<p><strong>iPhone:</strong> tap Share, then “Add to Home Screen”.</p>' +
+      '<p><strong>Android:</strong> tap the three dots, then “Add to Home screen” or “Install app”.</p>' +
+      '<div class="btn-row"><button class="btn secondary" id="install" ' + (deferredInstall ? "" : "disabled") + '>Install app</button>' +
+      '<button class="btn secondary" id="notify-perm">Turn on alerts</button></div>' +
+      '<p class="small">Alerts tell you when new material is ready. ' +
+      (S.mode === "supabase" ? "Your progress syncs to your teacher." : "Demo mode: progress is saved on this phone only until your teacher connects sync.") + '</p></section>';
+
+    var start = document.getElementById("start");
+    if (start) start.onclick = async function () {
+      var name = document.getElementById("name").value;
+      if (!name.trim()) { toast("Type your name first."); return; }
+      await S.ensureStudent(name);
+      await S.checkIn(S.currentStudent());
+      toast("Welcome, " + name.trim() + "! You are checked in.");
+      render();
+    };
+    var ci = document.getElementById("checkin");
+    if (ci) ci.onclick = async function () { await S.checkIn(me); toast("Checked in for today!"); render(); };
+    var inst = document.getElementById("install");
+    if (inst) inst.onclick = function () { if (deferredInstall) deferredInstall.prompt(); };
+    document.getElementById("notify-perm").onclick = requestNotifyPermission;
+  }
+
+  function requestNotifyPermission() {
+    if (!("Notification" in window)) { toast("This browser does not support alerts. In-app alerts still work."); return; }
+    Notification.requestPermission().then(function (p) {
+      toast(p === "granted" ? "Alerts are on." : "Alerts are off. You can still see them with the bell.");
+    });
+  }
+  function browserNotify(title, body) {
+    if ("Notification" in window && Notification.permission === "granted" && document.hidden) {
+      try { new Notification(title, { body: body, icon: "icons/icon-192.png" }); } catch (e) {}
+    }
+  }
+
+  // ---------- Topics puzzle map ----------
+  function viewTopics() {
+    var teacher = S.teacherUnlocked();
+    var topics = S.topics().filter(function (t) { return t.published || teacher; });
+    app.innerHTML = '<h1 class="hand">Topic Map</h1>' +
+      '<p>Each puzzle piece is one week of material. Finish a piece to collect its stars.</p>' +
+      '<div class="grid topics">' + topics.map(function (t, i) {
+        var st = topicStats(t);
+        return '<a class="topic-card" href="#/topic/' + t.id + '">' + scene(t.scene, t.title) +
+          '<div class="pad"><p class="mono">PIECE ' + (i + 1) + (t.date ? " · " + esc(fmtDate(t.date)) : "") + '</p>' +
+          '<h3>' + esc(t.title) + '</h3><p class="small">' + esc(t.subtitle || "") + '</p>' +
+          (t.published ? "" : '<span class="chip draft">Draft — teacher only</span>') +
+          '<span class="chip' + (st.done === st.total && st.total ? " done" : "") + '">' + st.done + "/" + st.total + ' done</span>' +
+          '<span class="chip">' + st.points + ' points</span>' +
+          '<div class="progress"><div style="width:' + st.pct + '%"></div></div></div></a>';
+      }).join("") + "</div>" +
+      (topics.length ? "" : '<div class="notice">No topics are open yet. Your teacher will publish the first one soon.</div>');
+  }
+
+  function viewTopic(id) {
+    var topic = S.topics().filter(function (t) { return t.id === id; })[0];
+    if (!topic || (!topic.published && !S.teacherUnlocked())) {
+      app.innerHTML = '<div class="notice warn">This topic is not open yet.</div><p><a href="#/topics">Back to topics</a></p>'; return;
+    }
+    var st = topicStats(topic);
+    app.innerHTML = '<p><a href="#/topics">← Topic map</a></p>' +
+      '<section class="hero">' + scene(topic.scene, topic.title) + '<div class="hero-body">' +
+      '<p class="mono">' + esc(topic.portion || "") + (topic.date ? " · " + esc(fmtDate(topic.date)) : "") + '</p>' +
+      '<h1 class="hand">' + esc(topic.title) + '</h1><p>' + esc(topic.subtitle || "") + '</p>' +
+      (topic.verse ? '<div class="verse"><p>“' + esc(topic.verse.text) + '”</p><p class="ref mono">' + esc(topic.verse.ref) + '</p></div>' : "") +
+      '<div class="progress"><div style="width:' + st.pct + '%"></div></div>' +
+      '<p class="mono">' + st.done + "/" + st.total + ' DONE · ' + st.points + ' POINTS · ' + st.stars + ' STARS</p>' +
+      "</div></section>" +
+      '<div class="grid items">' + topic.items.map(function (it, i) {
+        var p = itemDone(topic.id, it.id);
+        return '<a class="item-card" href="#/item/' + topic.id + '/' + it.id + '">' + scene(it.scene, it.title) +
+          '<div class="pad"><p class="mono">STORY ' + (i + 1) + ' · ' + esc(it.portion) + '</p><h3>' + esc(it.title) + '</h3>' +
+          (p ? '<span class="chip done">Done · ' + p.score + "/" + p.max_score + ' · ' + "★".repeat(p.stars) + '</span>'
+             : '<span class="chip">Not done yet</span>') + "</div></a>";
+      }).join("") + "</div>";
+  }
+
+  // ---------- Item: story + questions + game ----------
+  function viewItem(topicId, itemId) {
+    var topic = S.topics().filter(function (t) { return t.id === topicId; })[0];
+    var item = topic && topic.items.filter(function (i) { return i.id === itemId; })[0];
+    if (!topic || !item) { app.innerHTML = '<div class="notice warn">Story not found.</div>'; return; }
+    if (!S.currentStudent()) {
+      app.innerHTML = '<div class="notice">Tell us your name on the Home page first, so your stars are saved.</div>' +
+        '<div class="btn-row"><a class="btn" href="#/home">Go to Home</a></div>'; return;
+    }
+    var state = { qScore: 0, qAnswered: 0, gameScore: null, gameMax: 0 };
+    var qMax = item.questions.length * 10;
+
+    app.innerHTML = '<p><a href="#/topic/' + topic.id + '">← ' + esc(topic.title) + '</a></p>' +
+      '<section class="hero">' + scene(item.scene, item.title) + '<div class="hero-body">' +
+      '<p class="mono">' + esc(item.portion) + '</p><h1 class="hand">' + esc(item.title) + '</h1>' +
+      '<p>' + esc(item.story) + '</p></div></section>' +
+      '<section class="card"><h2 class="hand">Questions</h2><div id="questions"></div></section>' +
+      '<section class="card"><h2 class="hand">' + esc(item.game.title) + '</h2><div id="game"></div></section>' +
+      '<section class="card" id="finish-card"><h2 class="hand">Finish</h2>' +
+      '<p id="finish-text">Answer the questions and play the game, then tap Finish.</p>' +
+      '<div class="btn-row"><button class="btn coral" id="finish" disabled>Finish and collect stars</button></div></section>';
+
+    function maybeEnable() {
+      var done = state.qAnswered === item.questions.length && state.gameScore !== null;
+      document.getElementById("finish").disabled = !done;
+      if (done) document.getElementById("finish-text").textContent =
+        "Ready! Questions " + state.qScore + "/" + qMax + " · Game " + state.gameScore + "/" + state.gameMax + ".";
+    }
+
+    // Questions (instant feedback, one try each)
+    var qBox = document.getElementById("questions");
+    item.questions.forEach(function (q, qi) {
+      var wrap = document.createElement("div");
+      wrap.innerHTML = "<h3>" + (qi + 1) + ". " + esc(q.q) + "</h3>";
+      var fb = document.createElement("p"); fb.className = "feedback";
+      q.options.forEach(function (opt, oi) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "option"; b.textContent = opt;
+        b.onclick = function () {
+          if (wrap.dataset.done) return; wrap.dataset.done = "1"; state.qAnswered++;
+          var right = oi === q.answer;
+          if (right) state.qScore += 10;
+          b.classList.add(right ? "correct" : "wrong");
+          wrap.querySelectorAll(".option")[q.answer].classList.add("correct");
+          fb.textContent = right ? "Correct! +10 points" : "Good try. The green answer is right.";
+          fb.className = "feedback " + (right ? "good" : "try");
+          maybeEnable();
+        };
+        wrap.appendChild(b);
+      });
+      wrap.appendChild(fb); qBox.appendChild(wrap);
+    });
+
+    renderGame(document.getElementById("game"), item.game, function (score, max) {
+      state.gameScore = score; state.gameMax = max; maybeEnable();
+    });
+
+    document.getElementById("finish").onclick = async function () {
+      var me = S.currentStudent();
+      var score = state.qScore + state.gameScore;
+      var max = qMax + state.gameMax;
+      var row = await S.saveProgress(me, topic.id, item.id, score, max);
+      await S.notify("teacher", me.name + " finished a story",
+        me.name + " finished “" + item.title + "” (" + topic.title + ") with " + score + "/" + max +
+        " points and " + row.stars + " star" + (row.stars === 1 ? "" : "s") + ".");
+      var st = topicStats(topic);
+      if (st.done === st.total) {
+        await S.notify("teacher", me.name + " finished a whole topic!",
+          me.name + " completed all of “" + topic.title + "” — " + st.points + " points, " + st.stars + " stars.");
+      }
+      toast("Well done! " + score + "/" + max + " points · " + "★".repeat(row.stars));
+      location.hash = "#/topic/" + topic.id;
+    };
+  }
+
+  // ---------- Games. Each calls done(score, max) once. ----------
+  function renderGame(box, game, done) {
+    if (game.type === "quiz") return gameQuiz(box, game, done);
+    if (game.type === "unscramble") return gameUnscramble(box, game, done);
+    if (game.type === "wordsearch") return gameWordSearch(box, game, done);
+    if (game.type === "fillblank") return gameFillBlank(box, game, done);
+    if (game.type === "crossword") return gameCrossword(box, game, done);
+    if (game.type === "matching") return gameMatching(box, game, done);
+    if (game.type === "sequence") return gameSequence(box, game, done);
+    box.innerHTML = "<p>Game coming soon.</p>"; done(0, 0);
+  }
+
+  function gameQuiz(box, game, done) {
+    var score = 0, answered = 0;
+    game.questions.forEach(function (q, qi) {
+      var wrap = document.createElement("div");
+      wrap.innerHTML = "<h3>" + (qi + 1) + ". " + esc(q.q) + "</h3>";
+      var fb = document.createElement("p"); fb.className = "feedback";
+      q.options.forEach(function (opt, oi) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "option"; b.textContent = opt;
+        b.onclick = function () {
+          if (wrap.dataset.done) return; wrap.dataset.done = "1"; answered++;
+          if (oi === q.answer) score += 10;
+          b.classList.add(oi === q.answer ? "correct" : "wrong");
+          wrap.querySelectorAll(".option")[q.answer].classList.add("correct");
+          fb.textContent = oi === q.answer ? "Correct! +10" : "Good try!";
+          if (answered === game.questions.length) done(score, game.questions.length * 10);
+        };
+        wrap.appendChild(b);
+      });
+      wrap.appendChild(fb); box.appendChild(wrap);
+    });
+  }
+
+  function gameUnscramble(box, game, done) {
+    var score = 0, checked = 0;
+    box.innerHTML = "<p>Unscramble each word. Use the clue!</p>";
+    game.words.forEach(function (w) {
+      var wrap = document.createElement("div");
+      wrap.innerHTML = '<h3 class="mono" style="font-size:20px;letter-spacing:4px">' + esc(w.scrambled) + '</h3><p class="small">' + esc(w.hint) + "</p>";
+      var input = document.createElement("input"); input.setAttribute("aria-label", "Your answer");
+      input.autocapitalize = "characters";
+      var fb = document.createElement("p"); fb.className = "feedback";
+      var b = document.createElement("button"); b.type = "button"; b.className = "btn secondary small"; b.textContent = "Check";
+      b.onclick = function () {
+        if (wrap.dataset.done) return; wrap.dataset.done = "1"; checked++;
+        var right = input.value.trim().toUpperCase() === w.answer;
+        if (right) score += 10;
+        fb.textContent = right ? "Correct! +10" : "The word was " + w.answer + ".";
+        fb.className = "feedback " + (right ? "good" : "try");
+        if (checked === game.words.length) done(score, game.words.length * 10);
+      };
+      wrap.appendChild(input);
+      var row = document.createElement("div"); row.className = "btn-row"; row.appendChild(b); wrap.appendChild(row);
+      wrap.appendChild(fb); box.appendChild(wrap);
+    });
+  }
+
+  function gameWordSearch(box, game, done) {
+    // Deterministic 9x9 grid; words placed across rows, filler letters fixed.
+    var size = 9, filler = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    var grid = [];
+    for (var r = 0; r < size; r++) { grid.push([]); for (var c = 0; c < size; c++) grid[r].push(filler[(r * 7 + c * 11 + 3) % 26]); }
+    game.words.forEach(function (w, i) {
+      var row = i * 2 % size, start = (i * 2) % Math.max(1, size - w.length + 1);
+      for (var k = 0; k < w.length && start + k < size; k++) grid[row][start + k] = w[k];
+    });
+    var found = {}, selected = [];
+    box.innerHTML = "<p>Tap the letters of each word in order, then tap Check word.</p>" +
+      '<p id="ws-words">' + game.words.map(function (w) { return '<span class="chip" data-w="' + w + '">' + w + "</span>"; }).join("") + "</p>" +
+      '<p class="mono" id="ws-sel">Selected: —</p>';
+    var g = document.createElement("div"); g.className = "ws-grid";
+    g.style.gridTemplateColumns = "repeat(" + size + ",1fr)";
+    grid.forEach(function (rowArr, r) {
+      rowArr.forEach(function (ch, c) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "ws-cell"; b.textContent = ch;
+        b.onclick = function () {
+          if (b.classList.contains("found")) return;
+          if (b.classList.contains("sel")) { b.classList.remove("sel"); selected = selected.filter(function (x) { return x !== b; }); }
+          else { b.classList.add("sel"); selected.push(b); }
+          document.getElementById("ws-sel").textContent = "Selected: " + (selected.map(function (x) { return x.textContent; }).join("") || "—");
+        };
+        g.appendChild(b);
+      });
+    });
+    box.appendChild(g);
+    var fb = document.createElement("p"); fb.className = "feedback";
+    var check = document.createElement("button"); check.type = "button"; check.className = "btn secondary"; check.textContent = "Check word";
+    var give = document.createElement("button"); give.type = "button"; give.className = "btn secondary"; give.textContent = "I am finished searching";
+    var finished = false;
+    function finish() {
+      if (finished) return; finished = true;
+      var n = Object.keys(found).length;
+      fb.textContent = "You found " + n + " of " + game.words.length + " words.";
+      done(n * 10, game.words.length * 10);
+    }
+    check.onclick = function () {
+      var word = selected.map(function (x) { return x.textContent; }).join("");
+      if (game.words.indexOf(word) !== -1 && !found[word]) {
+        found[word] = true;
+        selected.forEach(function (x) { x.classList.remove("sel"); x.classList.add("found"); });
+        var chip = box.querySelector('[data-w="' + word + '"]'); if (chip) chip.classList.add("done");
+        fb.textContent = "Found " + word + "! +10"; fb.className = "feedback good";
+      } else {
+        selected.forEach(function (x) { x.classList.remove("sel"); });
+        fb.textContent = "Not one of the words. Try again!"; fb.className = "feedback try";
+      }
+      selected = []; document.getElementById("ws-sel").textContent = "Selected: —";
+      if (Object.keys(found).length === game.words.length) finish();
+    };
+    give.onclick = finish;
+    var row = document.createElement("div"); row.className = "btn-row"; row.appendChild(check); row.appendChild(give);
+    box.appendChild(row); box.appendChild(fb);
+  }
+
+  function gameFillBlank(box, game, done) {
+    var score = 0, answered = 0;
+    box.innerHTML = "<h3>" + esc(game.verse) + "</h3><p>Tap the right word for each blank.</p>";
+    game.blanks.forEach(function (blank, bi) {
+      var wrap = document.createElement("div");
+      wrap.innerHTML = "<p><strong>Blank " + (bi + 1) + "</strong></p>";
+      var fb = document.createElement("p"); fb.className = "feedback";
+      blank.options.forEach(function (opt) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "option"; b.textContent = opt;
+        b.onclick = function () {
+          if (wrap.dataset.done) return; wrap.dataset.done = "1"; answered++;
+          var right = opt === blank.answer;
+          if (right) score += 10;
+          b.classList.add(right ? "correct" : "wrong");
+          fb.textContent = right ? "Correct! +10" : "The word is “" + blank.answer + "”.";
+          if (answered === game.blanks.length) done(score, game.blanks.length * 10);
+        };
+        wrap.appendChild(b);
+      });
+      wrap.appendChild(fb); box.appendChild(wrap);
+    });
+  }
+
+  function gameCrossword(box, game, done) {
+    var score = 0, checked = 0;
+    box.innerHTML = "<p>Read each clue and type the word. The boxes show how many letters.</p>";
+    game.clues.forEach(function (clue) {
+      var wrap = document.createElement("div");
+      wrap.innerHTML = "<h3>" + esc(clue.clue) + '</h3><p class="mono" style="letter-spacing:6px">' + "_ ".repeat(clue.answer.length) + "</p>";
+      var input = document.createElement("input"); input.autocapitalize = "characters"; input.setAttribute("aria-label", "Your answer");
+      var fb = document.createElement("p"); fb.className = "feedback";
+      var b = document.createElement("button"); b.type = "button"; b.className = "btn secondary small"; b.textContent = "Check";
+      b.onclick = function () {
+        if (wrap.dataset.done) return; wrap.dataset.done = "1"; checked++;
+        var right = input.value.trim().toUpperCase() === clue.answer;
+        if (right) score += 10;
+        fb.textContent = right ? "Correct! +10" : "The word was " + clue.answer + ".";
+        fb.className = "feedback " + (right ? "good" : "try");
+        if (checked === game.clues.length) done(score, game.clues.length * 10);
+      };
+      wrap.appendChild(input);
+      var row = document.createElement("div"); row.className = "btn-row"; row.appendChild(b); wrap.appendChild(row);
+      wrap.appendChild(fb); box.appendChild(wrap);
+    });
+  }
+
+  function gameMatching(box, game, done) {
+    var rights = game.pairs.map(function (p) { return p.right; });
+    // Fixed shuffle (reverse + rotate) so it is the same every load.
+    rights = rights.slice().reverse();
+    var selectedLeft = null, matched = 0, tries = 0;
+    box.innerHTML = "<p>Tap a word on the left, then tap what it means on the right.</p>";
+    var grid = document.createElement("div"); grid.className = "match-grid";
+    var leftCol = document.createElement("div"), rightCol = document.createElement("div");
+    var fb = document.createElement("p"); fb.className = "feedback";
+    game.pairs.forEach(function (p) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "option"; b.textContent = p.left;
+      b.onclick = function () {
+        if (b.disabled) return;
+        leftCol.querySelectorAll(".option").forEach(function (x) { x.classList.remove("correct"); });
+        b.classList.add("correct"); selectedLeft = { pair: p, btn: b };
+      };
+      leftCol.appendChild(b);
+    });
+    rights.forEach(function (r) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "option"; b.textContent = r;
+      b.onclick = function () {
+        if (!selectedLeft || b.disabled) { fb.textContent = "Tap a left word first."; return; }
+        tries++;
+        if (selectedLeft.pair.right === r) {
+          matched++; b.disabled = true; selectedLeft.btn.disabled = true;
+          b.classList.add("correct"); fb.textContent = "Matched!"; fb.className = "feedback good";
+          selectedLeft = null;
+          if (matched === game.pairs.length) {
+            var score = Math.max(10, game.pairs.length * 10 - (tries - game.pairs.length) * 2);
+            fb.textContent = "All matched! " + score + " points.";
+            done(score, game.pairs.length * 10);
+          }
+        } else { fb.textContent = "Not that one. Try again!"; fb.className = "feedback try"; }
+      };
+      rightCol.appendChild(b);
+    });
+    grid.appendChild(leftCol); grid.appendChild(rightCol);
+    box.appendChild(grid); box.appendChild(fb);
+  }
+
+  function gameSequence(box, game, done) {
+    // Display shuffled (fixed order), tap in correct story order.
+    var order = game.steps.map(function (s, i) { return { text: s, idx: i }; });
+    var shuffled = order.slice(1).concat(order.slice(0, 1)).reverse();
+    var next = 0, mistakes = 0;
+    box.innerHTML = "<p>Tap the story steps in the right order, 1 to " + game.steps.length + ".</p>";
+    var fb = document.createElement("p"); fb.className = "feedback";
+    shuffled.forEach(function (step) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "option seq-item";
+      b.innerHTML = '<span class="seq-num">?</span><span>' + esc(step.text) + "</span>";
+      b.onclick = function () {
+        if (b.disabled) return;
+        if (step.idx === next) {
+          next++; b.disabled = true; b.classList.add("correct");
+          b.querySelector(".seq-num").textContent = next;
+          fb.textContent = next === game.steps.length ? "Perfect order!" : "Yes! What happens next?";
+          fb.className = "feedback good";
+          if (next === game.steps.length) {
+            done(Math.max(10, game.steps.length * 10 - mistakes * 2), game.steps.length * 10);
+          }
+        } else { mistakes++; fb.textContent = "Not yet — think about what happened first."; fb.className = "feedback try"; }
+      };
+      box.appendChild(b);
+    });
+    box.appendChild(fb);
+  }
+
+  // ---------- Lessons history ----------
+  function viewLessons() {
+    var topics = publishedTopics().slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    app.innerHTML = '<h1 class="hand">Lessons</h1><p>Every week we have explored, newest first.</p>' +
+      topics.map(function (t) {
+        var st = topicStats(t);
+        return '<section class="card"><p class="mono">' + (t.date ? esc(fmtDate(t.date)) : "DATE TO COME") + ' · ' + esc(t.portion || "") + '</p>' +
+          '<h2 class="hand">' + esc(t.title) + '</h2><p>' + esc(t.subtitle || "") + '</p>' +
+          '<span class="chip' + (st.done === st.total && st.total ? " done" : "") + '">' + st.done + "/" + st.total + ' stories done</span>' +
+          '<span class="chip">' + st.points + ' points</span>' +
+          '<div class="btn-row"><a class="btn secondary" href="#/topic/' + t.id + '">Open</a></div></section>';
+      }).join("");
+  }
+
+  // ---------- Notifications ----------
+  function viewNotifications() {
+    var teacher = S.teacherUnlocked();
+    var list = S.notifications().filter(function (n) {
+      return teacher || n.audience === "students" || n.audience === "all";
+    });
+    app.innerHTML = '<h1 class="hand">Alerts</h1>' +
+      (list.length ? list.map(function (n) {
+        return '<section class="card"><p class="mono">' + esc(new Date(n.created_at).toLocaleString()) +
+          ' · FOR ' + esc(String(n.audience).toUpperCase()) + '</p><h3>' + esc(n.title) + '</h3><p>' + esc(n.body) + "</p></section>";
+      }).join("") : '<div class="notice">No alerts yet. New material and finished stories will appear here.</div>') +
+      '<div class="btn-row"><button class="btn secondary" id="mark-read">Mark all as read</button>' +
+      '<button class="btn secondary" id="notify-perm2">Turn on phone alerts</button></div>';
+    document.getElementById("mark-read").onclick = function () {
+      S.markNotificationsRead(teacher ? "teacher" : ((S.currentStudent() || {}).id || "student"));
+      updateBell(); toast("All caught up.");
+    };
+    document.getElementById("notify-perm2").onclick = requestNotifyPermission;
+  }
+
+  function updateBell() {
+    var who = S.teacherUnlocked() ? "teacher" : ((S.currentStudent() || {}).id || "student");
+    var n = S.unreadCount(who);
+    var el = document.getElementById("bell-count");
+    el.hidden = n === 0; el.textContent = n > 9 ? "9+" : n;
+  }
+  document.getElementById("bell").onclick = function () { location.hash = "#/notifications"; };
+
+  // ---------- Teacher ----------
+  function viewTeacher() {
+    if (!S.teacherUnlocked()) {
+      app.innerHTML = '<h1 class="hand">Teacher</h1>' +
+        (S.mode === "supabase"
+          ? '<section class="card"><p>Sign in with your teacher account.</p>' +
+            '<label for="t-email">Email</label><input id="t-email" type="email" autocomplete="username">' +
+            '<label for="t-pass">Password</label><input id="t-pass" type="password" autocomplete="current-password">' +
+            '<div class="btn-row"><button class="btn" id="t-login">Sign in</button></div>' +
+            '<p class="small" id="t-err"></p></section>'
+          : '<section class="card"><p class="mono">DEMO MODE — SYNC NOT CONNECTED YET</p>' +
+            '<p>Enter the teacher PIN from config.js. Connect Supabase (see README) for real sync across phones.</p>' +
+            '<label for="t-pin">Teacher PIN</label><input id="t-pin" type="password" inputmode="numeric">' +
+            '<div class="btn-row"><button class="btn" id="t-unlock">Unlock teacher view</button></div></section>');
+      var unlock = document.getElementById("t-unlock");
+      if (unlock) unlock.onclick = function () {
+        if (S.unlockTeacherDemo(document.getElementById("t-pin").value)) render();
+        else toast("That PIN is not right.");
+      };
+      var login = document.getElementById("t-login");
+      if (login) login.onclick = async function () {
+        var r = await S.teacherSignIn(document.getElementById("t-email").value, document.getElementById("t-pass").value);
+        if (r.error) document.getElementById("t-err").textContent = r.error.message;
+        else render();
+      };
+      return;
+    }
+
+    var date = viewTeacher._date || S.today();
+    var students = S.students().slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
+    var att = S.attendance().filter(function (a) { return a.date === date; });
+    var presentIds = {};
+    att.forEach(function (a) { if (a.status === "present") presentIds[a.student_id] = true; });
+    var topics = S.topics();
+    var progress = S.progress();
+    var recent = S.notifications().filter(function (n) { return n.audience === "teacher"; }).slice(0, 15);
+
+    function studentTotals(sid) {
+      var rows = progress.filter(function (p) { return p.student_id === sid; });
+      return { items: rows.length,
+        points: rows.reduce(function (a, p) { return a + p.score; }, 0),
+        stars: rows.reduce(function (a, p) { return a + p.stars; }, 0) };
+    }
+
+    app.innerHTML = '<h1 class="hand">Teacher Dashboard</h1>' +
+      '<p class="mono">' + (S.mode === "supabase" ? "SYNCED WITH SUPABASE · LIVE" : "DEMO MODE · THIS DEVICE ONLY") + '</p>' +
+      '<div class="btn-row"><button class="btn secondary small" id="t-refresh">Refresh data</button>' +
+      '<button class="btn secondary small" id="t-lock">Lock teacher view</button></div>' +
+
+      '<section class="card"><h2 class="hand">Finished stories</h2>' +
+      (recent.length ? recent.map(function (n) {
+        return '<p><strong>' + esc(n.title) + '</strong><br><span class="small">' + esc(n.body) + " · " +
+          esc(new Date(n.created_at).toLocaleString()) + "</span></p>";
+      }).join("") : "<p>No completions yet. When a student finishes, it appears here (live, when sync is connected).</p>") + "</section>" +
+
+      '<section class="card"><h2 class="hand">Attendance</h2>' +
+      '<label for="att-date">Date</label><input id="att-date" type="date" value="' + esc(date) + '">' +
+      '<p class="mono">' + Object.keys(presentIds).length + " HERE · " +
+      students.filter(function (s) { return !presentIds[s.id]; }).length + " NOT HERE</p>" +
+      '<div class="table-wrap"><table><thead><tr><th>Student</th><th>Status</th><th>Mark</th></tr></thead><tbody>' +
+      students.map(function (s) {
+        var here = !!presentIds[s.id];
+        return "<tr><td>" + esc(s.name) + "</td><td>" + (here ? "Here" : "Not here") + '</td>' +
+          '<td><button class="btn secondary small" data-att="' + s.id + '" data-status="' + (here ? "absent" : "present") + '">' +
+          (here ? "Mark away" : "Mark here") + "</button></td></tr>";
+      }).join("") + "</tbody></table></div>" +
+      (students.length ? "" : "<p>No students yet. Add your class below, or students appear when they type their name.</p>") +
+      '<label for="new-student">Add a student to the roster</label><input id="new-student" placeholder="Student name">' +
+      '<div class="btn-row"><button class="btn secondary" id="add-student">Add student</button></div></section>' +
+
+      '<section class="card"><h2 class="hand">Scores</h2><div class="table-wrap"><table>' +
+      '<thead><tr><th>Student</th><th>Stories</th><th>Points</th><th>Stars</th><th>Per topic</th></tr></thead><tbody>' +
+      students.map(function (s) {
+        var t = studentTotals(s.id);
+        var per = topics.map(function (topic) {
+          var rows = progress.filter(function (p) { return p.student_id === s.id && p.topic_id === topic.id; });
+          return rows.length ? esc(topic.title.split(" of ")[0]) + ": " + rows.length + "/" + topic.items.length +
+            " (" + rows.reduce(function (a, p) { return a + p.score; }, 0) + " pts)" : "";
+        }).filter(Boolean).join("<br>");
+        return "<tr><td>" + esc(s.name) + "</td><td>" + t.items + "</td><td>" + t.points + "</td><td>" + t.stars +
+          "</td><td>" + (per || "—") + "</td></tr>";
+      }).join("") + "</tbody></table></div></section>" +
+
+      '<section class="card"><h2 class="hand">Topics &amp; publishing</h2>' +
+      '<p>Publishing a topic alerts every student that new material is ready.</p>' +
+      topics.map(function (t) {
+        return '<div class="card" style="margin:8px 0"><h3>' + esc(t.title) + "</h3>" +
+          '<p class="mono">' + t.items.length + " STORIES · " + (t.published ? "PUBLISHED" : "DRAFT") +
+          (t.date ? " · " + esc(fmtDate(t.date)) : "") + "</p>" +
+          '<div class="btn-row"><button class="btn ' + (t.published ? "secondary" : "coral") + ' small" data-publish="' + t.id + '">' +
+          (t.published ? "Unpublish" : "Publish & alert students") + "</button>" +
+          '<a class="btn secondary small" href="#/topic/' + t.id + '">Preview</a></div></div>';
+      }).join("") + "</section>" +
+
+      '<section class="card"><h2 class="hand">Add next week\'s topic</h2>' +
+      '<p>Quick add: one story to start. For a full week (more stories/games), add the topic in data.js and redeploy — see README.</p>' +
+      '<label for="nt-title">Topic title</label><input id="nt-title" placeholder="e.g. Parables of Jesus">' +
+      '<label for="nt-date">Lesson date</label><input id="nt-date" type="date">' +
+      '<label for="nt-portion">Bible portion</label><input id="nt-portion" placeholder="e.g. Luke 15">' +
+      '<label for="nt-story-title">First story title</label><input id="nt-story-title" placeholder="e.g. The Lost Sheep">' +
+      '<label for="nt-story">Story (simple words, ages 8–12)</label><textarea id="nt-story"></textarea>' +
+      '<label for="nt-q">Question</label><input id="nt-q" placeholder="e.g. How many sheep were there?">' +
+      '<label for="nt-a">Correct answer</label><input id="nt-a">' +
+      '<label for="nt-w1">Wrong answer 1</label><input id="nt-w1">' +
+      '<label for="nt-w2">Wrong answer 2</label><input id="nt-w2">' +
+      '<label><input type="checkbox" id="nt-publish" style="width:auto;min-height:auto"> Publish now and alert students</label>' +
+      '<div class="btn-row"><button class="btn" id="nt-add">Add topic</button></div></section>';
+
+    document.getElementById("t-refresh").onclick = async function () { await S.refresh(); render(); };
+    document.getElementById("t-lock").onclick = function () { S.lockTeacher(); render(); };
+    document.getElementById("att-date").onchange = function (e) { viewTeacher._date = e.target.value; render(); };
+    app.querySelectorAll("[data-att]").forEach(function (b) {
+      b.onclick = async function () {
+        var s = students.filter(function (x) { return x.id === b.dataset.att; })[0];
+        await S.markAttendance(s, date, b.dataset.status); render();
+      };
+    });
+    document.getElementById("add-student").onclick = async function () {
+      var name = document.getElementById("new-student").value.trim();
+      if (!name) return;
+      var keep = S.currentStudent();
+      await S.addStudentByTeacher(name);
+      if (keep) S.setCurrentStudent(keep);
+      render();
+    };
+    app.querySelectorAll("[data-publish]").forEach(function (b) {
+      b.onclick = async function () {
+        var t = topics.filter(function (x) { return x.id === b.dataset.publish; })[0];
+        await S.setTopicPublished(t, !t.published, t.date || S.today());
+        toast(t.published ? "Unpublished." : "Published! Students have been alerted.");
+        render();
+      };
+    });
+    document.getElementById("nt-add").onclick = async function () {
+      var title = document.getElementById("nt-title").value.trim();
+      if (!title) { toast("Give the topic a title."); return; }
+      var id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + Date.now().toString(36);
+      var topic = {
+        id: id, title: title, subtitle: "", date: document.getElementById("nt-date").value,
+        portion: document.getElementById("nt-portion").value.trim(), scene: "hills", colour: "#2e5e4e",
+        verse: null, published: document.getElementById("nt-publish").checked,
+        items: [{
+          id: id + "-1", title: document.getElementById("nt-story-title").value.trim() || title,
+          scene: "hills", portion: document.getElementById("nt-portion").value.trim(),
+          story: document.getElementById("nt-story").value.trim(),
+          questions: [{ q: document.getElementById("nt-q").value.trim() || "What did you learn?",
+            options: [document.getElementById("nt-a").value.trim() || "God loves us",
+                      document.getElementById("nt-w1").value.trim() || "Nothing",
+                      document.getElementById("nt-w2").value.trim() || "Not sure"], answer: 0 }],
+          game: { type: "quiz", title: "Quick Quiz", questions: [{ q: "Did you enjoy this story?",
+            options: ["Yes!", "A little", "Not yet"], answer: 0 }] }
+        }]
+      };
+      await S.addTopic(topic);
+      toast(topic.published ? "Topic added and students alerted!" : "Topic saved as draft.");
+      render();
+    };
+  }
+
+  // ---------- Router / boot ----------
+  function render() {
+    var hash = location.hash || "#/home";
+    var parts = hash.replace(/^#\//, "").split("/");
+    var tab = parts[0] || "home";
+    document.querySelectorAll(".tabbar a").forEach(function (a) {
+      a.classList.toggle("active", a.dataset.tab === tab || (tab === "topic" && a.dataset.tab === "topics") || (tab === "item" && a.dataset.tab === "topics"));
+    });
+    if (tab === "topics") viewTopics();
+    else if (tab === "topic") viewTopic(parts[1]);
+    else if (tab === "item") viewItem(parts[1], parts[2]);
+    else if (tab === "lessons") viewLessons();
+    else if (tab === "teacher") viewTeacher();
+    else if (tab === "notifications") viewNotifications();
+    else viewHome();
+    updateBell();
+    window.scrollTo(0, 0);
+  }
+
+  window.addEventListener("hashchange", render);
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferredInstall = e; });
+
+  S.on(function (type, payload) {
+    updateBell();
+    if (type === "notification" && payload) {
+      var mine = S.teacherUnlocked() ? payload.audience === "teacher" : payload.audience === "students";
+      if (mine) { toast(payload.title); browserNotify(payload.title, payload.body); }
+    }
+    if (type === "progress" && S.teacherUnlocked() && payload && payload.student_name) {
+      toast(payload.student_name + " finished · " + payload.score + "/" + payload.max_score + " points");
+      browserNotify("Story finished", payload.student_name + " scored " + payload.score + "/" + payload.max_score + ".");
+    }
+    // Live refresh of teacher/topics screens when remote data changes.
+    if ((type === "refresh" || type === "topics") && /#\/(teacher|topics|home|lessons)/.test(location.hash || "#/home")) {
+      if (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+      render();
+    }
+  });
+
+  var badge = document.getElementById("sync-badge");
+  badge.textContent = S.mode === "supabase" ? "synced" : "demo";
+  badge.classList.toggle("live", S.mode === "supabase");
+
+  S.init().then(render);
+  render();
+
+  if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  }
+})();

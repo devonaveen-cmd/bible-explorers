@@ -1,0 +1,1 @@
+{"background_color": "#fdf6e3", "description": "Sunday school Bible topics, stories, questions and games for kids aged 8-12.", "display": "standalone", "icons": [{"purpose": "any", "sizes": "any", "src": "icons/icon.svg", "type": "image/svg+xml"}], "name": "Bible Explorers", "scope": "./", "short_name": "Explorers", "start_url": "./index.html", "theme_color": "#2e5e4e"}
