@@ -16,26 +16,26 @@
     "images/app-icon.jpg": "images/kid-celebration.jpg",
     "images/celebration.jpg": "images/kid-celebration.jpg",
     "images/rainbow-hero.jpg": "images/kid-rainbow-hero.jpg",
-    "images/rainbow-hills.jpg": "images/kid-lost-sheep.jpg",
+    "images/rainbow-hills.jpg": "images/kid-rainbow-hero.jpg",
     "images/synagogue-spirit.jpg": "images/kid-synagogue.jpg",
-    "images/scroll-lamp.jpg": "images/kid-withered-hand.jpg",
+    "images/scroll-lamp.jpg": "images/kid-storybook.jpg",
     "images/withered-hand.jpg": "images/kid-withered-hand.jpg",
-    "images/peters-house.jpg": "images/kid-peter-house.jpg",
+    "images/peters-house.jpg": "images/kid-bedside-home.jpg",
     "images/water-jars.jpg": "images/kid-banquet.jpg",
     "images/bethesda.jpg": "images/kid-bethesda.jpg",
-    "images/well.jpg": "images/kid-siloam.jpg",
-    "images/bent-woman.jpg": "images/kid-bent-tree.jpg",
+    "images/well.jpg": "images/kid-dinner-well.jpg",
+    "images/bent-woman.jpg": "images/kid-bent-woman.jpg",
     "images/dropsy-table.jpg": "images/kid-banquet.jpg",
-    "images/loaves-fish.jpg": "images/kid-father-house.jpg",
-    "images/siloam.jpg": "images/kid-siloam.jpg",
-    "images/olive-path.jpg": "images/kid-mustard-tree.jpg",
+    "images/loaves-fish.jpg": "images/kid-feast-robe.jpg",
+    "images/siloam.jpg": "images/kid-siloam-steps.jpg",
+    "images/olive-path.jpg": "images/kid-shepherd-fold.jpg",
     "images/garden-gate.jpg": "images/kid-father-house.jpg",
     "images/lost-coin.jpg": "images/kid-celebration.jpg",
-    "images/willow.jpg": "images/kid-lost-sheep.jpg",
+    "images/willow.jpg": "images/kid-lake-teaching.jpg",
     "images/vineyard.jpg": "images/kid-sower-field.jpg",
-    "images/vineyard-gate.jpg": "images/kid-samaritan-road.jpg",
-    "images/mustard-seed.jpg": "images/kid-mustard-tree.jpg",
-    "images/fig-tree.jpg": "images/kid-celebration.jpg"
+    "images/vineyard-gate.jpg": "images/kid-inn-door.jpg",
+    "images/mustard-seed.jpg": "images/kid-four-soils.jpg",
+    "images/fig-tree.jpg": "images/kid-bent-tree.jpg"
   };
   function asset(path){
     var p = KID_MAP[path] || path;
@@ -788,11 +788,11 @@
       };
       var topic = {
         id: id, title: title, subtitle: "", date: document.getElementById("nt-date").value,
-        portion: document.getElementById("nt-portion").value.trim(), scene: "hills", image: "images/kid-mustard-tree.jpg",
+        portion: document.getElementById("nt-portion").value.trim(), scene: "hills", image: "images/kid-storybook.jpg",
         verse: null, published: document.getElementById("nt-publish").checked,
         items: [{
           id: id + "-1", title: document.getElementById("nt-story-title").value.trim() || title,
-          scene: "hills", image: "images/kid-mustard-tree.jpg", portion: document.getElementById("nt-portion").value.trim(),
+          scene: "hills", image: "images/kid-storybook.jpg", portion: document.getElementById("nt-portion").value.trim(),
           story: document.getElementById("nt-story").value.trim(),
           questions: [quickQuestion()],
           game: { type: "quiz", title: "Quick Quiz", questions: [{ q: "Did you enjoy this story?",
@@ -1126,6 +1126,6 @@
   render();
 
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
-    navigator.serviceWorker.register("sw.js?v=34").catch(function () {});
+    navigator.serviceWorker.register("sw.js?v=35").catch(function () {});
   }
 })();
