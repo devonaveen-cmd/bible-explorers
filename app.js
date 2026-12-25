@@ -16,10 +16,11 @@
     toastEl.textContent = msg; toastEl.hidden = false;
     clearTimeout(toast._t); toast._t = setTimeout(function () { toastEl.hidden = true; }, 4200);
   }
+  var verseOffset = 0;
   function verseOfDay() {
     var v = window.BE_VERSES || [];
     var day = Math.floor(Date.now() / 86400000);
-    return v[day % v.length];
+    return v[(day + verseOffset) % v.length];
   }
   function fmtDate(d) {
     if (!d) return "";
@@ -40,6 +41,63 @@
     if(item.image) return item.image;
     var map={"m1-evil-spirit":"images/synagogue-spirit.jpg","m2-mother-in-law":"images/peters-house.jpg","m3-withered-hand":"images/withered-hand.jpg","m4-bethesda":"images/bethesda.jpg","m5-bent-woman":"images/bent-woman.jpg","m6-dropsy":"images/dropsy-table.jpg","m7-born-blind":"images/siloam.jpg"};
     return map[item.id] || topicImage(topic);
+  }
+
+  var PALETTE=["coral","mustard","turq","violet","spring","pink"];
+  function cyc(i){ return "c-"+PALETTE[Math.abs(i)%PALETTE.length]; }
+  var FACTS={
+    "m1-evil-spirit":"Capernaum was a fishing town by the Sea of Galilee. Tap the stars to explore!",
+    "m2-mother-in-law":"Peter's house was in Capernaum, close to the synagogue.",
+    "m3-withered-hand":"Jesus showed that doing good is always right, even on the Sabbath.",
+    "m4-bethesda":"Bethesda had five porches where sick people waited by the water.",
+    "m5-bent-woman":"Jesus called her a daughter of Abraham — a name of honour.",
+    "m6-dropsy":"Dropsy made the body swell with fluid. Jesus healed with kindness.",
+    "m7-born-blind":"Siloam means Sent. The man washed, and came home seeing!",
+    "p1-prodigal":"The father ran — in those days, important men did not run. Love ran first.",
+    "p2-good-samaritan":"The road from Jerusalem to Jericho was steep and rocky.",
+    "p3-sower":"Farmers scattered seed by hand, then ploughed it into the soil.",
+    "p4-lost-sheep":"A shepherd knew every sheep and counted them each night."};
+  function factFor(item,topic){ return FACTS[item.id] || (topic.verse ? topic.verse.text+" — "+topic.verse.ref : "Tap, read, and explore God's word!"); }
+  function sceneStrip(imgs){
+    return '<div class="scene-strip" role="group" aria-label="Tap a picture">'+imgs.map(function(src,i){
+      return '<button type="button" class="strip-btn '+cyc(i)+'" data-strip="'+i+'"><img src="'+esc(asset(src))+'" alt="Colourful Bible scene"></button>';
+    }).join("")+'</div>';
+  }
+  var STRIP_FACTS=["God made a colourful world — and saw that it was very good! (Genesis 1:31)",
+    "Your word is a lamp for my feet, a light on my path. (Psalm 119:105)",
+    "The heavens declare the glory of God. (Psalm 19:1)",
+    "Let all that you do be done in love. (1 Corinthians 16:14)",
+    "Be strong and courageous — God is with you. (Joshua 1:9)",
+    "Give thanks to the LORD, for he is good. (Psalm 107:1)"];
+  function wireStrip(){
+    app.querySelectorAll("[data-strip]").forEach(function(b){
+      b.onclick=function(){ sfx("tap"); toast(STRIP_FACTS[Number(b.dataset.strip)%STRIP_FACTS.length]); };
+    });
+  }
+  function banner(src,title,sub,cls){
+    return '<section class="hero banner '+(cls||"")+'">'+sceneImg(src,title,"hero-img")+
+      '<div class="hero-body"><h1 class="hand">'+esc(title)+'</h1>'+(sub?'<p>'+esc(sub)+'</p>':"")+'</div></section>';
+  }
+  function emptyState(src,msg){
+    return '<section class="card empty-card">'+sceneImg(src,"Colourful scene","empty-img")+'<p>'+esc(msg)+'</p></section>';
+  }
+  function starBurst(el){
+    if(!el) return;
+    var s=document.createElement("span"); s.className="star-burst"; s.textContent="★ ★ ★";
+    el.appendChild(s); setTimeout(function(){ s.remove(); },900);
+  }
+  function stickerBook(){
+    var items=[];
+    publishedTopics().forEach(function(t){ t.items.forEach(function(it){ items.push({topic:t,item:it,done:!!itemDone(t.id,it.id)}); }); });
+    if(!items.length) return "";
+    var got=items.filter(function(x){return x.done;}).length;
+    return '<section class="card sticker-card"><p class="mono">MY STICKER COLLECTION · '+got+'/'+items.length+'</p>'+
+      '<h2 class="hand">Stickers I earned</h2><div class="sticker-grid">'+
+      items.map(function(x,i){
+        return '<div class="sticker '+(x.done?cyc(i):"locked")+'" title="'+esc(x.item.title)+'">'+
+          '<img src="'+esc(asset(itemImage(x.topic,x.item)))+'" alt="">'+
+          '<span>'+(x.done?"★ "+esc(x.item.title):"Finish a story to unlock")+'</span></div>';
+      }).join("")+'</div></section>';
   }
 
   // --- Music (her tracks, alternating) + sound effects ---
@@ -113,10 +171,10 @@
     });
     var latest = topics.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); })[0];
     app.innerHTML =
-      '<section class="hero">' + sceneImg("images/hero.jpg","Gouache hills, willow and sun","hero-img") +
+      '<section class="hero">' + sceneImg("images/rainbow-hero.jpg","Rainbow over colourful hills","hero-img") +
       '<div class="hero-body"><p class="mono">SUNDAY SCHOOL · AGES 8–12</p>' +
       '<h1 class="hand">Bible Explorers</h1>' +
-      '<div class="verse"><p>“' + esc(v.text) + '”</p><p class="ref mono">' + esc(v.ref) + ' · VERSE OF THE DAY</p></div>' +
+      '<button type="button" class="verse verse-photo" id="verse-tap" style="background-image:linear-gradient(rgba(255,248,231,.88),rgba(255,248,231,.88)),url(' + asset("images/rainbow-hills.jpg") + ')"><p>“' + esc(v.text) + '”</p><p class="ref mono">' + esc(v.ref) + ' · VERSE OF THE DAY · TAP FOR ANOTHER</p></button>' +
       (me
         ? '<p>Hello, <strong>' + esc(me.name) + '</strong>! <span class="stars">' + "★".repeat(Math.min(totalStars(), 12)) + '</span></p>' +
           '<p class="mono">' + totalPoints() + ' POINTS · ' + totalStars() + ' STARS</p>' +
@@ -130,11 +188,16 @@
           '<div class="btn-row"><button class="btn coral" id="start">Start exploring</button></div>' +
           '<p class="small">Use the same name every week so your stars stay with you.</p>') +
       "</div></section>" +
-      (latest ? '<section class="card"><p class="mono">THIS WEEK</p><h2 class="hand">' + esc(latest.title) + '</h2>' +
+      (latest ? '<section class="card topic-feature c-coral">' + sceneImg(topicImage(latest), latest.title, "feature-img") + '<p class="mono">THIS WEEK</p><h2 class="hand">' + esc(latest.title) + '</h2>' +
         '<p>' + esc(latest.subtitle || "") + '</p><p class="mono">' + esc(latest.portion || "") +
         (latest.date ? " · " + esc(fmtDate(latest.date)) : "") + '</p>' +
         '<div class="btn-row"><a class="btn secondary" href="#/topic/' + latest.id + '">Open this topic</a></div></section>' : "") +
-      '<section class="card"><h2 class="hand">Put it on your phone</h2>' +
+      sceneStrip(["images/boat.jpg","images/well.jpg","images/market.jpg","images/oasis.jpg"]) +
+      stickerBook() +
+      '<section class="card flip-card c-violet"><p class="mono">MEMORY VERSE · TAP TO REVEAL</p>' +
+      '<button type="button" class="flip-btn" id="flip-verse"><span id="flip-front">Can you remember ' + esc(v.ref) + '? Tap to check!</span>' +
+      '<span id="flip-back" hidden>“' + esc(v.text) + '” — ' + esc(v.ref) + '</span></button></section>' +
+      '<section class="card c-turq"><h2 class="hand">Put it on your phone</h2>' +
       '<p><strong>iPhone:</strong> tap Share, then “Add to Home Screen”.</p>' +
       '<p><strong>Android:</strong> tap the three dots, then “Add to Home screen” or “Install app”.</p>' +
       '<div class="btn-row"><button class="btn secondary" id="install" ' + (deferredInstall ? "" : "disabled") + '>Install app</button>' +
@@ -156,6 +219,14 @@
     var inst = document.getElementById("install");
     if (inst) inst.onclick = function () { if (deferredInstall) deferredInstall.prompt(); };
     document.getElementById("notify-perm").onclick = requestNotifyPermission;
+    var vt=document.getElementById("verse-tap");
+    if(vt) vt.onclick=function(){ verseOffset++; sfx("tap"); render(); };
+    var fv=document.getElementById("flip-verse");
+    if(fv) fv.onclick=function(){
+      var back=document.getElementById("flip-back"), front=document.getElementById("flip-front");
+      var show=back.hidden; back.hidden=!show; front.hidden=show; sfx(show?"good":"tap");
+    };
+    wireStrip();
   }
 
   function requestNotifyPermission() {
@@ -174,19 +245,21 @@
   function viewTopics() {
     var teacher = S.teacherUnlocked();
     var topics = S.topics().filter(function (t) { return t.published || teacher; });
-    app.innerHTML = '<section class="hero banner">' + sceneImg("images/willow.jpg","Willow tree painting","hero-img") + '<div class="hero-body"><h1 class="hand">Topic Map</h1></div></section>' +
+    app.innerHTML = banner("images/rainbow-hills.jpg","Topic Map","Tap a puzzle piece. Finish stories to fill it with colour!","c-spring") +
+      sceneStrip(["images/tower-sea.jpg","images/olive-path.jpg","images/vineyard.jpg","images/garden-gate.jpg"]) +
       '<p>Each puzzle piece is one week of material. Finish a piece to collect its stars.</p>' +
       '<div class="grid topics">' + topics.map(function (t, i) {
         var st = topicStats(t);
-        return '<a class="topic-card" href="#/topic/' + t.id + '">' + sceneImg(topicImage(t), t.title) +
-          '<div class="pad"><span class="piece-num">' + (i + 1) + '</span><p class="mono">PUZZLE PIECE ' + (i + 1) + (t.date ? " · " + esc(fmtDate(t.date)) : "") + '</p>' +
+        return '<a class="topic-card ' + cyc(i) + '" href="#/topic/' + t.id + '">' + sceneImg(topicImage(t), t.title) +
+          '<div class="pad"><span class="piece-num" style="background:conic-gradient(#ff6b4a ' + st.pct + '%, #fff8e7 ' + st.pct + '%)">' + (i + 1) + '</span><p class="mono">PUZZLE PIECE ' + (i + 1) + (t.date ? " · " + esc(fmtDate(t.date)) : "") + '</p>' +
           '<h3>' + esc(t.title) + '</h3><p class="small">' + esc(t.subtitle || "") + '</p>' +
           (t.published ? "" : '<span class="chip draft">Draft — teacher only</span>') +
           '<span class="chip' + (st.done === st.total && st.total ? " done" : "") + '">' + st.done + "/" + st.total + ' done</span>' +
           '<span class="chip">' + st.points + ' points</span>' +
           '<div class="progress"><div style="width:' + st.pct + '%"></div></div></div></a>';
       }).join("") + "</div>" +
-      (topics.length ? "" : '<div class="notice">No topics are open yet. Your teacher will publish the first one soon.</div>');
+      (topics.length ? "" : emptyState("images/oasis.jpg","No topics are open yet. Your teacher will publish the first one soon."));
+    wireStrip();
   }
 
   function viewTopic(id) {
@@ -199,13 +272,13 @@
       '<section class="hero">' + sceneImg(topicImage(topic), topic.title,"hero-img") + '<div class="hero-body">' +
       '<p class="mono">' + esc(topic.portion || "") + (topic.date ? " · " + esc(fmtDate(topic.date)) : "") + '</p>' +
       '<h1 class="hand">' + esc(topic.title) + '</h1><p>' + esc(topic.subtitle || "") + '</p>' +
-      (topic.verse ? '<div class="verse"><p>“' + esc(topic.verse.text) + '”</p><p class="ref mono">' + esc(topic.verse.ref) + '</p></div>' : "") +
+      (topic.verse ? '<div class="verse verse-photo" style="background-image:linear-gradient(rgba(255,248,231,.9),rgba(255,248,231,.9)),url(' + asset(topic.id==="parables-of-jesus"?"images/vineyard.jpg":"images/oasis.jpg") + ')"><p>“' + esc(topic.verse.text) + '”</p><p class="ref mono">' + esc(topic.verse.ref) + '</p></div>' : "") +
       '<div class="progress"><div style="width:' + st.pct + '%"></div></div>' +
       '<p class="mono">' + st.done + "/" + st.total + ' DONE · ' + st.points + ' POINTS · ' + st.stars + ' STARS</p>' +
       "</div></section>" +
       '<div class="grid items">' + topic.items.map(function (it, i) {
         var p = itemDone(topic.id, it.id);
-        return '<a class="item-card" href="#/item/' + topic.id + '/' + it.id + '">' + sceneImg(itemImage(topic,it), it.title) +
+        return '<a class="item-card ' + cyc(i) + '" href="#/item/' + topic.id + '/' + it.id + '">' + sceneImg(itemImage(topic,it), it.title) +
           '<div class="pad"><p class="mono">STORY ' + (i + 1) + ' · ' + esc(it.portion) + '</p><h3>' + esc(it.title) + '</h3>' +
           (p ? '<span class="chip done">Done · ' + p.score + "/" + p.max_score + ' · ' + "★".repeat(p.stars) + '</span>'
              : '<span class="chip">Not done yet</span>') + "</div></a>";
@@ -225,7 +298,9 @@
     var qMax = item.questions.length * 10;
 
     app.innerHTML = '<p><a href="#/topic/' + topic.id + '">← ' + esc(topic.title) + '</a></p>' +
-      '<section class="hero">' + sceneImg(itemImage(topic,item), item.title,"hero-img") + '<div class="hero-body">' +
+      '<section class="hero"><div class="scene-wrap">' + sceneImg(itemImage(topic,item), item.title,"hero-img") +
+      [18,50,82].map(function(x,i){ return '<button type="button" class="hotspot '+cyc(i)+'" style="left:'+x+'%;top:'+(i===1?62:30)+'%" data-hotspot="'+i+'" aria-label="Tap for a fun fact">★</button>'; }).join("") +
+      '</div><p class="hotspot-fact" id="hotspot-fact" hidden></p><div class="hero-body">' +
       '<p class="mono">' + esc(item.portion) + '</p><h1 class="hand">' + esc(item.title) + '</h1>' +
       '<p>' + esc(item.story) + '</p></div></section>' +
       '<section class="card"><h2 class="hand">Questions</h2><div id="questions"></div></section>' +
@@ -256,7 +331,7 @@
           if (right) state.qScore += 10;
           b.classList.add(right ? "correct" : "wrong");
           wrap.querySelectorAll(".option")[q.answer].classList.add("correct");
-          sfx(right?"good":"try"); fb.textContent = right ? "Correct! +10 points" : "Good try. The green answer is right.";
+          sfx(right?"good":"try"); if(right) starBurst(b); fb.textContent = right ? "Correct! +10 points" : "Good try. The green answer is right.";
           fb.className = "feedback " + (right ? "good" : "try");
           maybeEnable();
         };
@@ -265,6 +340,12 @@
       wrap.appendChild(fb); qBox.appendChild(wrap);
     });
 
+    app.querySelectorAll("[data-hotspot]").forEach(function(b){
+      b.onclick=function(){
+        var f=document.getElementById("hotspot-fact");
+        f.hidden=false; f.textContent="★ "+factFor(item,topic); sfx("tap"); starBurst(b);
+      };
+    });
     renderGame(document.getElementById("game"), item.game, function (score, max) {
       state.gameScore = score; state.gameMax = max; maybeEnable();
     });
@@ -286,7 +367,7 @@
       toast("Well done! " + score + "/" + max + " points · " + "★".repeat(row.stars));
       var fc=document.getElementById("finish-card");
       fc.innerHTML='<img class="scene hero-img" src="' + asset("images/celebration.jpg") + '" alt="Celebration bunting painting">' +
-        '<h2 class="hand">Well done, explorer!</h2><p class="stars" style="font-size:22px">'+"★".repeat(row.stars)+'</p>' +
+        '<p class="confetti" aria-hidden="true">★ ● ★ ● ★ ● ★</p><h2 class="hand">Well done, explorer!</h2><p class="stars" style="font-size:22px">'+"★".repeat(row.stars)+'</p>' +
         '<p>'+score+'/'+max+' points. Your teacher can see your stars.</p>' +
         '<div class="btn-row"><a class="btn coral" href="#/topic/'+topic.id+'">Back to the topic</a></div>';
       fc.scrollIntoView();
@@ -319,6 +400,7 @@
           b.classList.add(oi === q.answer ? "correct" : "wrong");
           wrap.querySelectorAll(".option")[q.answer].classList.add("correct");
           fb.textContent = oi === q.answer ? "Correct! +10" : "Good try!";
+          sfx(oi === q.answer ? "good" : "try"); if (oi === q.answer) starBurst(b);
           if (answered === game.questions.length) done(score, game.questions.length * 10);
         };
         wrap.appendChild(b);
@@ -524,15 +606,18 @@
   // ---------- Lessons history ----------
   function viewLessons() {
     var topics = publishedTopics().slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
-    app.innerHTML = '<section class="hero banner">' + sceneImg("images/willow.jpg","Willow tree painting","hero-img") + '<div class="hero-body"><h1 class="hand">Lessons</h1><p>Every week we have explored, newest first.</p></div></section>' +
-      topics.map(function (t) {
+    app.innerHTML = banner("images/olive-path.jpg","Lessons","Every week we have explored, newest first.","c-mustard") +
+      sceneStrip(["images/market.jpg","images/boat.jpg","images/well.jpg","images/tower-sea.jpg"]) +
+      (topics.length ? "" : emptyState("images/well.jpg","No lessons yet. Your first adventure is coming soon!")) +
+      topics.map(function (t, ti) {
         var st = topicStats(t);
-        return '<section class="card"><p class="mono">' + (t.date ? esc(fmtDate(t.date)) : "DATE TO COME") + ' · ' + esc(t.portion || "") + '</p>' +
+        return '<section class="card lesson-card ' + cyc(ti) + '">' + sceneImg(topicImage(t), t.title, "feature-img") + '<p class="mono">' + (t.date ? esc(fmtDate(t.date)) : "DATE TO COME") + ' · ' + esc(t.portion || "") + '</p>' +
           '<h2 class="hand">' + esc(t.title) + '</h2><p>' + esc(t.subtitle || "") + '</p>' +
           '<span class="chip' + (st.done === st.total && st.total ? " done" : "") + '">' + st.done + "/" + st.total + ' stories done</span>' +
           '<span class="chip">' + st.points + ' points</span>' +
           '<div class="btn-row"><a class="btn secondary" href="#/topic/' + t.id + '">Open</a></div></section>';
       }).join("");
+    wireStrip();
   }
 
   // ---------- Notifications ----------
@@ -541,11 +626,12 @@
     var list = S.notifications().filter(function (n) {
       return teacher || n.audience === "students" || n.audience === "all";
     });
-    app.innerHTML = '<h1 class="hand">Alerts</h1>' +
-      (list.length ? list.map(function (n) {
-        return '<section class="card"><p class="mono">' + esc(new Date(n.created_at).toLocaleString()) +
+    app.innerHTML = banner("images/tower-sea.jpg","Alerts","New material and finished stories land here.","c-turq") +
+      sceneStrip(["images/rainbow-hills.jpg","images/garden-gate.jpg","images/oasis.jpg","images/boat.jpg"]) +
+      (list.length ? list.map(function (n, ni) {
+        return '<section class="card ' + cyc(ni) + '"><p class="mono">' + esc(new Date(n.created_at).toLocaleString()) +
           ' · FOR ' + esc(String(n.audience).toUpperCase()) + '</p><h3>' + esc(n.title) + '</h3><p>' + esc(n.body) + "</p></section>";
-      }).join("") : '<div class="notice">No alerts yet. New material and finished stories will appear here.</div>') +
+      }).join("") : emptyState("images/oasis.jpg","No alerts yet. New material and finished stories will appear here.")) +
       '<div class="btn-row"><button class="btn secondary" id="mark-read">Mark all as read</button>' +
       '<button class="btn secondary" id="notify-perm2">Turn on phone alerts</button></div>';
     document.getElementById("mark-read").onclick = function () {
@@ -553,6 +639,7 @@
       updateBell(); toast("All caught up.");
     };
     document.getElementById("notify-perm2").onclick = requestNotifyPermission;
+    wireStrip();
   }
 
   function updateBell() {
@@ -566,7 +653,7 @@
   // ---------- Teacher ----------
   function viewTeacher() {
     if (!S.teacherUnlocked()) {
-      app.innerHTML = '<h1 class="hand">Teacher</h1>' +
+      app.innerHTML = banner("images/market.jpg","Teacher","Welcome back, teacher.","c-violet") +
         (S.mode === "supabase"
           ? '<section class="card"><p>Sign in with your teacher account.</p>' +
             '<label for="t-email">Email</label><input id="t-email" type="email" autocomplete="username">' +
@@ -607,18 +694,19 @@
         stars: rows.reduce(function (a, p) { return a + p.stars; }, 0) };
     }
 
-    app.innerHTML = '<h1 class="hand">Teacher Dashboard</h1>' +
+    app.innerHTML = banner("images/market.jpg","Teacher Dashboard","","c-violet") +
+      sceneStrip(["images/rainbow-hero.jpg","images/vineyard.jpg","images/well.jpg","images/olive-path.jpg"]) +
       '<p class="mono">' + (S.mode === "supabase" ? "SYNCED WITH SUPABASE · LIVE" : "DEMO MODE · THIS DEVICE ONLY") + '</p>' +
       '<div class="btn-row"><button class="btn secondary small" id="t-refresh">Refresh data</button>' +
       '<button class="btn secondary small" id="t-lock">Lock teacher view</button></div>' +
 
-      '<section class="card"><h2 class="hand">Finished stories</h2>' +
+      '<section class="card c-coral"><h2 class="hand">Finished stories</h2>' +
       (recent.length ? recent.map(function (n) {
         return '<p><strong>' + esc(n.title) + '</strong><br><span class="small">' + esc(n.body) + " · " +
           esc(new Date(n.created_at).toLocaleString()) + "</span></p>";
       }).join("") : "<p>No completions yet. When a student finishes, it appears here (live, when sync is connected).</p>") + "</section>" +
 
-      '<section class="card"><h2 class="hand">Attendance</h2>' +
+      '<section class="card c-turq"><h2 class="hand">Attendance</h2>' +
       '<label for="att-date">Date</label><input id="att-date" type="date" value="' + esc(date) + '">' +
       '<p class="mono">' + Object.keys(presentIds).length + " HERE · " +
       students.filter(function (s) { return !presentIds[s.id]; }).length + " NOT HERE</p>" +
@@ -633,7 +721,7 @@
       '<label for="new-student">Add a student to the roster</label><input id="new-student" placeholder="Student name">' +
       '<div class="btn-row"><button class="btn secondary" id="add-student">Add student</button></div></section>' +
 
-      '<section class="card"><h2 class="hand">Scores</h2><div class="table-wrap"><table>' +
+      '<section class="card c-mustard"><h2 class="hand">Scores</h2><div class="table-wrap"><table>' +
       '<thead><tr><th>Student</th><th>Stories</th><th>Points</th><th>Stars</th><th>Per topic</th></tr></thead><tbody>' +
       students.map(function (s) {
         var t = studentTotals(s.id);
@@ -646,10 +734,10 @@
           "</td><td>" + (per || "—") + "</td></tr>";
       }).join("") + "</tbody></table></div></section>" +
 
-      '<section class="card"><h2 class="hand">Topics &amp; publishing</h2>' +
+      '<section class="card c-spring"><h2 class="hand">Topics &amp; publishing</h2>' +
       '<p>Publishing a topic alerts every student that new material is ready.</p>' +
       topics.map(function (t) {
-        return '<div class="card" style="margin:8px 0"><h3>' + esc(t.title) + "</h3>" +
+        return '<div class="card teacher-topic" style="margin:8px 0">' + sceneImg(topicImage(t), t.title, "thumb-img") + '<h3>' + esc(t.title) + "</h3>" +
           '<p class="mono">' + t.items.length + " STORIES · " + (t.published ? "PUBLISHED" : "DRAFT") +
           (t.date ? " · " + esc(fmtDate(t.date)) : "") + "</p>" +
           '<div class="btn-row"><button class="btn ' + (t.published ? "secondary" : "coral") + ' small" data-publish="' + t.id + '">' +
@@ -671,6 +759,7 @@
       '<label><input type="checkbox" id="nt-publish" style="width:auto;min-height:auto"> Publish now and alert students</label>' +
       '<div class="btn-row"><button class="btn" id="nt-add">Add topic</button></div></section>';
 
+    wireStrip();
     document.getElementById("t-refresh").onclick = async function () { await S.refresh(); render(); };
     document.getElementById("t-lock").onclick = function () { S.lockTeacher(); render(); };
     document.getElementById("att-date").onchange = function (e) { viewTeacher._date = e.target.value; render(); };
@@ -702,11 +791,11 @@
       var id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + Date.now().toString(36);
       var topic = {
         id: id, title: title, subtitle: "", date: document.getElementById("nt-date").value,
-        portion: document.getElementById("nt-portion").value.trim(), scene: "hills", image: "images/willow.jpg", colour: "#2e5e4e",
+        portion: document.getElementById("nt-portion").value.trim(), scene: "hills", image: "images/rainbow-hills.jpg", colour: "#ff6b4a",
         verse: null, published: document.getElementById("nt-publish").checked,
         items: [{
           id: id + "-1", title: document.getElementById("nt-story-title").value.trim() || title,
-          scene: "hills", image: "images/willow.jpg", portion: document.getElementById("nt-portion").value.trim(),
+          scene: "hills", image: "images/garden-gate.jpg", portion: document.getElementById("nt-portion").value.trim(),
           story: document.getElementById("nt-story").value.trim(),
           questions: [{ q: document.getElementById("nt-q").value.trim() || "What did you learn?",
             options: [document.getElementById("nt-a").value.trim() || "God loves us",

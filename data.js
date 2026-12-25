@@ -27,8 +27,8 @@ window.BE_TOPICS = [
     date: "2026-12-25",
     portion: "Mark 1, Luke 13-14, John 5 & 9",
     verse: { text: "The Sabbath was made for man, not man for the Sabbath.", ref: "Mark 2:27" },
-    scene: "hills", image: "images/hero.jpg",
-    colour: "#2e5e4e",
+    scene: "hills", image: "images/rainbow-hero.jpg",
+    colour: "#ff6b4a",
     published: true,
     items: [
       {
@@ -141,12 +141,12 @@ window.BE_TOPICS = [
     date: "",
     portion: "Luke 15, Luke 10, Matthew 13",
     verse: { text: "He who has ears, let him hear.", ref: "Matthew 13:9" },
-    scene: "hills", image: "images/willow.jpg",
+    scene: "hills", image: "images/rainbow-hills.jpg",
     colour: "#7a5ea8",
     published: false,
     items: [
       {
-        id: "p1-prodigal", image: "images/willow.jpg", title: "The Prodigal Son", scene: "hills", portion: "Luke 15:11-32",
+        id: "p1-prodigal", image: "images/garden-gate.jpg", title: "The Prodigal Son", scene: "hills", portion: "Luke 15:11-32",
         story: "A younger son asked for his share of his father's money and went to a far country, where he wasted it all. Hungry and sorry, he decided to go home and say, 'Father, I have sinned.' But while he was still far away, his father saw him, ran to him, hugged him, and threw a feast. God rejoices like that when we come back to Him.",
         questions: [
           { q: "What did the younger son waste?", options: ["His father's money", "His shoes", "His time only"], answer: 0 },
@@ -156,7 +156,7 @@ window.BE_TOPICS = [
         game: { type: "sequence", title: "Story Steps", steps: ["The son asked for his share", "He wasted it in a far country", "He decided to go home", "His father ran to hug him", "They celebrated with a feast"] }
       },
       {
-        id: "p2-good-samaritan", image: "images/hero.jpg", title: "The Good Samaritan", scene: "road", portion: "Luke 10:25-37",
+        id: "p2-good-samaritan", image: "images/olive-path.jpg", title: "The Good Samaritan", scene: "road", portion: "Luke 10:25-37",
         story: "A man was beaten by robbers and left half dead on the road. A priest and a Levite saw him and passed by. But a Samaritan stopped, cleaned and bandaged his wounds, put him on his own donkey, and paid an innkeeper to care for him. Jesus said, 'Go and do likewise.'",
         questions: [
           { q: "Who stopped to help?", options: ["A priest", "A Levite", "A Samaritan"], answer: 2 },
@@ -169,7 +169,7 @@ window.BE_TOPICS = [
         ]}
       },
       {
-        id: "p3-sower", image: "images/willow.jpg", title: "The Sower and the Seeds", scene: "field", portion: "Matthew 13:1-23",
+        id: "p3-sower", image: "images/vineyard.jpg", title: "The Sower and the Seeds", scene: "field", portion: "Matthew 13:1-23",
         story: "A farmer scattered seed. Some fell on the path and birds ate it. Some fell on rocky ground and withered. Some fell among thorns and was choked. But some fell on good soil and grew a big harvest. Jesus explained: the seed is God's word, and good soil is a heart that hears, understands, and grows.",
         questions: [
           { q: "What is the seed in this story?", options: ["Money", "God's word", "Wheat only"], answer: 1 },
@@ -183,7 +183,7 @@ window.BE_TOPICS = [
         ]}
       },
       {
-        id: "p4-lost-sheep", image: "images/hero.jpg", title: "The Lost Sheep", scene: "hills", portion: "Luke 15:1-7",
+        id: "p4-lost-sheep", image: "images/rainbow-hills.jpg", title: "The Lost Sheep", scene: "hills", portion: "Luke 15:1-7",
         story: "A shepherd had 100 sheep. One wandered away and was lost. He left the 99 in the open country and searched until he found it. Then he joyfully put it on his shoulders, came home, and called his friends to rejoice. Jesus said heaven rejoices over one sinner who repents.",
         questions: [
           { q: "How many sheep did the shepherd have?", options: ["10", "50", "100"], answer: 2 },
