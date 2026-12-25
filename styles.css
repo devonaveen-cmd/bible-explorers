@@ -2071,3 +2071,42 @@ body.bible-mode .toast{bottom:calc(var(--tab-h) + var(--chapter-h) + 12px
   .reader-bar-standard .seg-pill{flex:1 1 auto}
   .reader-bar-standard .aa-pill{flex:0 0 56px}
 }
+
+/* --- v37: Bible navigation only at the top ---
+   Book/chapter picker, prev/next, bookmark, Audio/Text and Aa all live
+   in the one black top bar. The bottom chapter bar is gone, so nothing
+   clashes with the app tab bar and verses scroll right down to it. */
+.reader-bar-standard{justify-content:flex-start;flex-wrap:wrap;width:100%;
+  box-sizing:border-box;background:#000;border-radius:16px;
+  padding:8px;gap:8px;align-items:stretch}
+.reader-bar-standard .reader-nav-arrow{flex:0 0 52px;width:52px;min-height:52px;
+  display:flex;align-items:center;justify-content:center;border-radius:12px;
+  background:var(--mustard);color:#1d1a12;text-decoration:none;
+  font-size:26px;font-weight:800;line-height:1}
+.reader-bar-standard .reader-nav-arrow.off{background:#241a12;color:#8a7a63}
+.reader-bar-standard .reader-nav-label{flex:1 1 170px;min-width:0;min-height:52px;
+  border:none;border-radius:12px;background:#241a12;color:#fff6e3;
+  font:inherit;font-weight:800;font-size:16px;cursor:pointer;padding:10px 14px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reader-bar-standard .reader-nav-bookmark{flex:0 0 52px;width:52px;min-height:52px;
+  display:flex;align-items:center;justify-content:center;border:none;
+  border-radius:12px;background:#241a12;color:#e8dcc4;cursor:pointer}
+.reader-bar-standard .reader-nav-bookmark.saved{background:var(--terra);color:#fff}
+.reader-bar-standard .seg-pill{flex:1 1 210px;min-width:0}
+.reader-bar-standard .aa-pill{flex:0 0 64px;min-height:52px}
+body.bible-mode .app{padding-bottom:16px}
+body.bible-mode .toast{bottom:calc(var(--tab-h) + 12px + env(safe-area-inset-bottom))}
+@media(max-width:640px){
+  /* Two clean rows: chapter nav first, Audio/Text + Aa second. */
+  .reader-bar-standard .reader-nav-label{flex:1 1 calc(100% - 196px)}
+  .reader-bar-standard .seg-pill{flex:1 1 calc(100% - 72px)}
+  .reader-bar-standard .aa-pill{flex:0 0 56px}
+}
+@media(max-width:430px){
+  .reader-bar-standard{gap:6px;padding:6px}
+  .reader-bar-standard .reader-nav-arrow,
+  .reader-bar-standard .reader-nav-bookmark{flex-basis:46px;width:46px;min-height:48px}
+  .reader-bar-standard .reader-nav-label{flex-basis:calc(100% - 158px);min-height:48px}
+  .reader-bar-standard .seg-pill{flex-basis:calc(100% - 62px)}
+  .reader-bar-standard .aa-pill{flex-basis:52px;min-height:48px}
+}

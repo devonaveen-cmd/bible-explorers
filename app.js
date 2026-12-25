@@ -882,6 +882,11 @@
     app.innerHTML =
       '<div class="bible-page standard">' +
       '<header class="reader-bar-standard">' +
+      (prevRef ? '<a class="pill-arrow reader-nav-arrow" href="' + refHref(prevRef) + '" aria-label="Previous chapter, ' + esc(prevRef[0]) + ' ' + prevRef[1] + '">\u2039</a>' : '<span class="off pill-arrow reader-nav-arrow" aria-hidden="true">\u2039</span>') +
+      '<button type="button" class="chapter-pill-label reader-nav-label" id="pill-books" aria-haspopup="dialog">' + esc(book) + ' ' + chapter + ' <span aria-hidden="true">\u25be</span></button>' +
+      '<button type="button" class="bookmark-btn reader-nav-bookmark' + (bookmarked ? " saved" : "") + '" id="bookmark-btn" aria-pressed="' + bookmarked + '" aria-label="Bookmark this chapter">' +
+      '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 4h10v16l-5-3.6L7 20z" fill="' + (bookmarked ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>' +
+      (nextRef ? '<a class="pill-arrow reader-nav-arrow" href="' + refHref(nextRef) + '" aria-label="Next chapter, ' + esc(nextRef[0]) + ' ' + nextRef[1] + '">\u203a</a>' : '<span class="off pill-arrow reader-nav-arrow" aria-hidden="true">\u203a</span>') +
       '<span class="seg-pill" role="group" aria-label="Reading mode">' +
       '<button type="button" class="seg-btn" id="seg-audio">Audio</button>' +
       '<button type="button" class="seg-btn on" id="seg-text" aria-pressed="true">Text</button></span>' +
@@ -902,13 +907,6 @@
       '<h1 class="reader-title">Chapter ' + chapter + '</h1>' +
       '<div id="bible-text" class="bible-text" style="font-size:' + (18 + fontStep * 2) + 'px"><p class="small">Loading ' +
       esc(book) + ' ' + chapter + '\u2026</p></div></section>' +
-      '<div class="chapter-pill standard-pill">' +
-      (prevRef ? '<a class="pill-arrow" href="' + refHref(prevRef) + '" aria-label="Previous chapter, ' + esc(prevRef[0]) + ' ' + prevRef[1] + '">\u2039</a>' : '<span class="off pill-arrow">\u2039</span>') +
-      '<button type="button" class="chapter-pill-label" id="pill-books" aria-haspopup="dialog">' + esc(book) + ' ' + chapter + ' <span aria-hidden="true">\u25be</span></button>' +
-      '<button type="button" class="bookmark-btn' + (bookmarked ? " saved" : "") + '" id="bookmark-btn" aria-pressed="' + bookmarked + '" aria-label="Bookmark this chapter">' +
-      '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 4h10v16l-5-3.6L7 20z" fill="' + (bookmarked ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>' +
-      (nextRef ? '<a class="pill-arrow" href="' + refHref(nextRef) + '" aria-label="Next chapter, ' + esc(nextRef[0]) + ' ' + nextRef[1] + '">\u203a</a>' : '<span class="off pill-arrow">\u203a</span>') +
-      '</div>' +
       '<form id="bible-jump" class="jump-row compact standard-jump"><input id="bible-ref" placeholder="Go to\u2026 try John 5" autocomplete="off" aria-label="Go to a Bible reference">' +
       '<button class="btn" type="submit">Go</button></form></div>' +
       '<div class="sheet-backdrop" id="sheet-backdrop" hidden></div>' +
@@ -1121,6 +1119,6 @@
   render();
 
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
-    navigator.serviceWorker.register("sw.js?v=36").catch(function () {});
+    navigator.serviceWorker.register("sw.js?v=37").catch(function () {});
   }
 })();
