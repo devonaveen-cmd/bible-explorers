@@ -315,3 +315,82 @@ body.sheet-open{overflow:hidden}
 .sheet-chapters{margin-top:14px}
 .sheet-chapters .chapter-btn{min-height:54px;font:inherit;cursor:pointer}
 @media (min-width:700px){.sheet{bottom:24px;border-radius:24px;border-bottom:1px solid #333f56;max-height:78dvh}}
+
+/* --- Editorial magazine layout + Funday Press puzzle page (2026-12-25) ---
+   Smaller, sharper images; magazine hierarchy; cream paper puzzles. */
+
+/* Home hero: capped height so it never balloons/blur on desktop */
+.hero-card{min-height:clamp(320px,52vw,460px);max-height:480px}
+.hero-card img.hero-bg{object-position:center 38%}
+
+/* Editorial head: copy beside a capped portrait image */
+.ed-head{display:grid;grid-template-columns:1fr;gap:18px;margin:10px 0 8px;padding:clamp(18px,3.5vw,30px);background:linear-gradient(160deg,#1c1c1c,#151515);border:1px solid #333;border-radius:24px}
+.ed-folio{color:#e8c87a;margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid #3d3d3d}
+.ed-title{font-family:"Playfair Display",Georgia,serif;font-weight:800;font-size:clamp(30px,6vw,46px);line-height:1.08;margin:0 0 10px;color:#fff}
+.ed-standfirst{font-size:clamp(15.5px,2.2vw,17.5px);color:#d8d8d8;margin:0 0 14px;max-width:42ch}
+.ed-figure{margin:0;max-width:400px}
+.ed-figure img.ed-img,.ed-img{width:100%;max-width:400px;aspect-ratio:4/5;object-fit:cover;display:block;border-radius:6px;background:#222}
+.ed-caption{font-size:12.5px;color:#c6c6c6;margin-top:8px;padding-top:7px;border-top:1px solid #3d3d3d;line-height:1.45}
+.ed-pullquote{margin:16px 0;padding:4px 0 4px 16px;border-left:3px solid #e8c87a}
+.ed-pullquote p{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:clamp(18px,2.8vw,22px);line-height:1.4;color:#fff;margin:0 0 6px}
+.ed-pullquote cite{font-style:normal;color:#e8c87a}
+@container (min-width:680px){
+  .ed-head{grid-template-columns:minmax(0,1.35fr) minmax(240px,400px);align-items:start}
+  .ed-figure{justify-self:end;width:100%}
+}
+
+/* Story body: magazine column, drop cap, small second image */
+.ed-story{margin:14px 0;padding:clamp(18px,3.5vw,30px);background:#181818;border:1px solid #333;border-radius:24px}
+.ed-columns{max-width:64ch}
+.story-text.dropcap::first-letter{font-family:"Playfair Display",Georgia,serif;font-weight:800;font-size:3.1em;line-height:.85;float:left;padding:4px 10px 0 0;color:#e8c87a}
+.story-figure.small-fig{max-width:340px;margin:18px 0 6px}
+.story-figure.small-fig img.story-img{aspect-ratio:4/5}
+.ed-step .card-title{font-family:"Playfair Display",Georgia,serif;font-size:clamp(21px,3vw,25px)}
+.q-block{padding:14px 0;border-top:1px dashed #4a4a4a}
+.q-block:first-of-type{border-top:none}
+.q-num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#e8c87a;color:#1c1c1c;font-size:15px;font-weight:800;vertical-align:-6px;margin-right:4px}
+img.finish-img{max-width:340px;aspect-ratio:4/5;margin:0 auto 12px;border-radius:6px}
+
+/* Funday Press puzzle page: cream paper inside the dark app */
+.puzzle-card{position:relative;background:#fdf6e3;color:#1d1a12;border-radius:10px;padding:clamp(18px,3.5vw,28px);margin:14px 0;box-shadow:0 10px 30px rgba(0,0,0,.45);border:2px solid #1d1a12}
+.puzzle-masthead{position:relative;border-bottom:3px double #1d1a12;padding-bottom:12px;margin-bottom:14px}
+.puzzle-kicker{color:#8e4a04;margin:0 0 4px}
+.puzzle-title{font-family:"Playfair Display",Georgia,serif;font-weight:800;font-size:clamp(26px,5vw,36px);line-height:1.05;color:#1d1a12;margin:0;padding-right:76px}
+.starburst{position:absolute;right:0;top:-6px;width:68px;height:68px;display:flex;align-items:center;justify-content:center;background:#c23a1e;color:#fff;font-family:"Bebas Neue",sans-serif;font-size:17px;letter-spacing:.06em;transform:rotate(12deg);clip-path:polygon(50% 0,61% 12%,76% 6%,79% 21%,94% 20%,91% 35%,100% 46%,90% 55%,97% 69%,84% 73%,86% 88%,72% 86%,66% 100%,54% 90%,41% 99%,36% 86%,21% 90%,19% 75%,4% 72%,11% 59%,0 47%,12% 39%,7% 24%,21% 22%,24% 7%,37% 14%)}
+.puzzle-card p,.puzzle-card h3{color:#1d1a12}
+.puzzle-card .small{color:#4d4636}
+.puzzle-card .feedback{color:#4d4636}
+.puzzle-card .feedback.good{color:#2e6b1e}
+.puzzle-card .feedback.try{color:#a32c14}
+.puzzle-card .mono{color:#6b5a33}
+.puzzle-card .option{background:#fffdf4;color:#1d1a12;border:2px solid #1d1a12;border-radius:8px;box-shadow:2px 2px 0 #1d1a12}
+.puzzle-card .option:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #1d1a12}
+.puzzle-card .option.correct{background:#dcecc8;border-color:#2e6b1e;box-shadow:2px 2px 0 #2e6b1e}
+.puzzle-card .option.wrong{background:#f6d3c8;border-color:#a32c14;box-shadow:2px 2px 0 #a32c14}
+.puzzle-card input{background:#fffdf4;color:#1d1a12;border:2px solid #1d1a12;border-radius:8px}
+.puzzle-card input::placeholder{color:#7a715c}
+.puzzle-card .btn{background:#1d1a12;color:#fdf6e3;border-color:#1d1a12}
+.puzzle-card .btn.secondary{background:#f4d8a8;color:#1d1a12;border:2px solid #1d1a12;box-shadow:2px 2px 0 #1d1a12}
+.puzzle-card .chip{background:#fffdf4;color:#1d1a12;border:1.5px dashed #8e4a04}
+.puzzle-card .chip.done{background:#dcecc8;border-style:solid;border-color:#2e6b1e;color:#2e6b1e}
+.puzzle-card .q-num{background:#1d1a12;color:#fdf6e3}
+.clue-block{padding:14px 0;border-top:1.5px dashed #b8a888}
+.clue-block:first-of-type{border-top:none}
+.clue-label{font-weight:700}
+.scrambled{font-family:"Bebas Neue",sans-serif;font-size:30px;letter-spacing:6px;margin:.2em 0;color:#1d1a12}
+.puzzle-verse{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:clamp(18px,3vw,22px);line-height:1.45;border:1.5px dashed #8e4a04;border-radius:8px;padding:14px 16px;background:#fff8e6}
+.letter-boxes{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+.letter-boxes span{width:30px;height:36px;border:2px solid #1d1a12;background:#fffdf4;border-radius:3px;display:block}
+/* Newspaper word-search grid */
+.puzzle-card .ws-grid{max-width:400px;gap:0;border:2.5px solid #1d1a12;background:#fffdf4}
+.puzzle-card .ws-cell{min-height:42px;border:1px solid #d8cdb2;border-radius:0;background:#fffdf4;color:#1d1a12;font-family:"Bebas Neue",sans-serif;font-size:19px;letter-spacing:.04em}
+.puzzle-card .ws-cell.sel{background:#f4d8a8;color:#1d1a12}
+.puzzle-card .ws-cell.found{background:#dcecc8;color:#2e6b1e}
+.puzzle-card .seq-num{background:#e64f35;color:#fff}
+.puzzle-card .star-burst{color:#b86523}
+@container (max-width:380px){
+  .ed-figure,.story-figure.small-fig{max-width:300px}
+  .puzzle-title{padding-right:64px}
+  .starburst{width:58px;height:58px;font-size:15px}
+  .puzzle-card .ws-cell{min-height:38px;font-size:17px}
+}

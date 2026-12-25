@@ -212,16 +212,17 @@
     var st = topicStats(topic);
     var nextItem = topic.items.filter(function (it) { return !itemDone(topic.id, it.id); })[0];
     app.innerHTML = '<p><a class="back" href="#/topics">← Topics</a></p>' +
-      '<section class="hero-card">' + sceneImg(topicImage(topic), topic.title, "hero-bg") + '<div class="hero-overlay">' +
-      '<p class="mono eyebrow">' + esc(topic.portion || "") + (topic.date ? " · " + esc(fmtDate(topic.date)) : "") + '</p>' +
-      '<h1 class="hero-title">' + esc(topic.title) + '</h1><p class="hero-sub">' + esc(topic.subtitle || "") + '</p>' +
-      (topic.verse ? '<div class="verse"><p>“' + esc(topic.verse.text) + '”</p><p class="ref mono">' + esc(topic.verse.ref) + '</p></div>' : "") +
+      '<article class="ed-head"><div class="ed-copy">' +
+      '<p class="ed-folio mono">' + esc(topic.portion || "") + (topic.date ? " · " + esc(fmtDate(topic.date)) : "") + '</p>' +
+      '<h1 class="ed-title">' + esc(topic.title) + '</h1><p class="ed-standfirst">' + esc(topic.subtitle || "") + '</p>' +
+      (topic.verse ? '<blockquote class="ed-pullquote"><p>“' + esc(topic.verse.text) + '”</p><cite class="mono">' + esc(topic.verse.ref) + '</cite></blockquote>' : "") +
       '<div class="progress"><div style="width:' + st.pct + '%"></div></div>' +
       '<p class="mono">' + st.done + " OF " + st.total + ' STORIES DONE · ' + st.points + ' POINTS · ' + st.stars + ' STARS</p>' +
       (nextItem ? '<div class="btn-row"><a class="btn big" href="#/item/' + topic.id + '/' + nextItem.id + '">' +
         (st.done ? "Continue: " : "Start: ") + esc(nextItem.title) + ' →</a></div>'
         : '<p class="feedback good">✓ You finished this topic. Well done!</p>') +
-      "</div></section>" +
+      '</div><figure class="ed-figure">' + sceneImg(topicImage(topic), topic.title, "ed-img") +
+      '<figcaption class="ed-caption">' + esc(topic.title) + (topic.portion ? ' · ' + esc(topic.portion) : '') + '</figcaption></figure></article>' +
       '<h2 class="section-head">The Stories</h2>' +
       '<div class="list-card tinted-list">' + topic.items.map(function (it, i) {
         var p = itemDone(topic.id, it.id);
@@ -245,16 +246,24 @@
     var state = { qScore: 0, qAnswered: 0, gameScore: null, gameMax: 0 };
     var qMax = item.questions.length * 10;
 
+    var storyNo = topic.items.indexOf(item) + 1;
     app.innerHTML = '<p><a class="back" href="#/topic/' + topic.id + '">← ' + esc(topic.title) + '</a></p>' +
-      '<section class="hero-card">' + sceneImg(itemImage(topic,item), item.title,"hero-bg") + '<div class="hero-overlay">' +
-      '<p class="hero-eyebrow">STEP 1 · READ THE STORY · ' + esc(item.portion).toUpperCase() + '</p><h1 class="hero-title">' + esc(item.title) + '</h1></div></section><section class="card tint-1">' +
-      '<p class="story-text">' + esc(item.story) + '</p>' +
-      (item.image2 ? '<figure class="story-figure">' + sceneImg(item.image2, item.image2Caption || item.title, "story-img") +
-        (item.image2Caption ? '<figcaption class="small">' + esc(item.image2Caption) + '</figcaption>' : "") + '</figure>' : "") +
+      '<article class="ed-head"><div class="ed-copy">' +
+      '<p class="ed-folio mono">STORY ' + storyNo + ' · STEP 1 · READ · ' + esc(item.portion).toUpperCase() + '</p>' +
+      '<h1 class="ed-title">' + esc(item.title) + '</h1>' +
+      '<p class="ed-standfirst">' + esc(topic.title) + '</p></div>' +
+      '<figure class="ed-figure">' + sceneImg(itemImage(topic,item), item.title, "ed-img") +
+      '<figcaption class="ed-caption">' + esc(item.title) + ' · ' + esc(item.portion) + '</figcaption></figure></article>' +
+      '<section class="ed-story"><div class="ed-columns"><p class="story-text dropcap">' + esc(item.story) + '</p>' +
+      (topic.verse ? '<blockquote class="ed-pullquote"><p>“' + esc(topic.verse.text) + '”</p><cite class="mono">' + esc(topic.verse.ref) + '</cite></blockquote>' : "") +
+      '</div>' +
+      (item.image2 ? '<figure class="story-figure ed-figure small-fig">' + sceneImg(item.image2, item.image2Caption || item.title, "story-img ed-img") +
+        (item.image2Caption ? '<figcaption class="ed-caption">' + esc(item.image2Caption) + '</figcaption>' : "") + '</figure>' : "") +
       '<div class="btn-row">' + readPortionBtn(item.portion) + '</div></section>' +
-      '<section class="card tint-3"><p class="mono eyebrow">STEP 2</p><h2 class="card-title">Questions</h2><p class="small">Tap one answer for each question.</p><div id="questions"></div></section>' +
-      '<section class="card tint-4"><p class="mono eyebrow">STEP 3 · PLAY</p><h2 class="card-title">' + esc(item.game.title) + '</h2><div id="game"></div></section>' +
-      '<section class="card tint-2" id="finish-card"><p class="mono eyebrow">STEP 4</p><h2 class="card-title">Finish</h2>' +
+      '<section class="card tint-3 ed-step"><p class="mono eyebrow">STEP 2</p><h2 class="card-title">Questions</h2><p class="small">Tap one answer for each question.</p><div id="questions"></div></section>' +
+      '<section class="puzzle-card"><div class="puzzle-masthead"><p class="puzzle-kicker mono">STEP 3 · PLAY · THE PUZZLE PAGE</p>' +
+      '<h2 class="puzzle-title">' + esc(item.game.title) + '</h2><span class="starburst" aria-hidden="true">PLAY!</span></div><div id="game"></div></section>' +
+      '<section class="card tint-2 ed-step" id="finish-card"><p class="mono eyebrow">STEP 4</p><h2 class="card-title">Finish</h2>' +
       '<p id="finish-text">Answer the questions and play the game, then tap Finish.</p>' +
       '<div class="btn-row"><button class="btn big" id="finish" disabled>Finish and collect stars</button></div></section>';
 
@@ -269,7 +278,7 @@
     var qBox = document.getElementById("questions");
     item.questions.forEach(function (q, qi) {
       var wrap = document.createElement("div");
-      wrap.innerHTML = "<h3>" + (qi + 1) + ". " + esc(q.q) + "</h3>";
+      wrap.className = "q-block"; wrap.innerHTML = "<h3><span class=\"q-num\">" + (qi + 1) + "</span> " + esc(q.q) + "</h3>";
       var fb = document.createElement("p"); fb.className = "feedback";
       q.options.forEach(function (opt, oi) {
         var b = document.createElement("button");
@@ -309,7 +318,7 @@
       sfx("good");
       toast("Well done! " + score + "/" + max + " points · " + "★".repeat(row.stars));
       var fc=document.getElementById("finish-card");
-      fc.innerHTML='<img class="scene hero-img" src="' + asset("images/celebration.jpg") + '" alt="Celebration bunting painting">' +
+      fc.innerHTML='<img class="scene ed-img finish-img" src="' + asset("images/celebration.jpg") + '" alt="Celebration bunting painting">' +
         '<p class="confetti" aria-hidden="true">★ ● ★ ● ★ ● ★</p><h2 class="card-title">Well done, explorer!</h2><p class="stars" style="font-size:22px">'+"★".repeat(row.stars)+'</p>' +
         '<p>'+score+'/'+max+' points. Your teacher can see your stars.</p>' +
         '<div class="btn-row"><a class="btn" href="#/topic/'+topic.id+'">Back to the topic</a></div>';
@@ -333,7 +342,7 @@
     var score = 0, answered = 0;
     game.questions.forEach(function (q, qi) {
       var wrap = document.createElement("div");
-      wrap.innerHTML = "<h3>" + (qi + 1) + ". " + esc(q.q) + "</h3>";
+      wrap.className = "q-block"; wrap.innerHTML = "<h3><span class=\"q-num\">" + (qi + 1) + "</span> " + esc(q.q) + "</h3>";
       var fb = document.createElement("p"); fb.className = "feedback";
       q.options.forEach(function (opt, oi) {
         var b = document.createElement("button"); b.type = "button"; b.className = "option"; b.textContent = opt;
@@ -357,7 +366,7 @@
     box.innerHTML = "<p>Unscramble each word. Use the clue!</p>";
     game.words.forEach(function (w) {
       var wrap = document.createElement("div");
-      wrap.innerHTML = '<h3 class="mono" style="font-size:20px;letter-spacing:4px">' + esc(w.scrambled) + '</h3><p class="small">' + esc(w.hint) + "</p>";
+      wrap.className = "clue-block"; wrap.innerHTML = '<h3 class="scrambled">' + esc(w.scrambled) + '</h3><p class="small">' + esc(w.hint) + "</p>";
       var input = document.createElement("input"); input.setAttribute("aria-label", "Your answer");
       input.autocapitalize = "characters";
       var fb = document.createElement("p"); fb.className = "feedback";
@@ -435,10 +444,10 @@
 
   function gameFillBlank(box, game, done) {
     var score = 0, answered = 0;
-    box.innerHTML = "<h3>" + esc(game.verse) + "</h3><p>Tap the right word for each blank.</p>";
+    box.innerHTML = '<p class="puzzle-verse">"' + esc(game.verse) + '"</p><p>Tap the right word for each blank.</p>';
     game.blanks.forEach(function (blank, bi) {
       var wrap = document.createElement("div");
-      wrap.innerHTML = "<p><strong>Blank " + (bi + 1) + "</strong></p>";
+      wrap.className = "clue-block"; wrap.innerHTML = "<p class=\"clue-label\"><span class=\"q-num\">" + (bi + 1) + "</span> Blank " + (bi + 1) + "</p>";
       var fb = document.createElement("p"); fb.className = "feedback";
       blank.options.forEach(function (opt) {
         var b = document.createElement("button"); b.type = "button"; b.className = "option"; b.textContent = opt;
@@ -461,7 +470,7 @@
     box.innerHTML = "<p>Read each clue and type the word. The boxes show how many letters.</p>";
     game.clues.forEach(function (clue) {
       var wrap = document.createElement("div");
-      wrap.innerHTML = "<h3>" + esc(clue.clue) + '</h3><p class="mono" style="letter-spacing:6px">' + "_ ".repeat(clue.answer.length) + "</p>";
+      wrap.className = "clue-block"; wrap.innerHTML = "<h3>" + esc(clue.clue) + '</h3><p class="letter-boxes" aria-hidden="true">' + "<span></span>".repeat(clue.answer.length) + "</p>";
       var input = document.createElement("input"); input.autocapitalize = "characters"; input.setAttribute("aria-label", "Your answer");
       var fb = document.createElement("p"); fb.className = "feedback";
       var b = document.createElement("button"); b.type = "button"; b.className = "btn secondary small"; b.textContent = "Check";
