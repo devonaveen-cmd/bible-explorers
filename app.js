@@ -819,24 +819,33 @@
     var prevRef = chapter > 1 ? [book, chapter-1] : (bookIdx > 0 ? [BOOKS[bookIdx-1][0], BOOKS[bookIdx-1][1]] : null);
     var nextRef = chapter < maxCh ? [book, chapter+1] : (bookIdx < BOOKS.length-1 ? [BOOKS[bookIdx+1][0], 1] : null);
     function refHref(r){ return "#/bible/" + encodeURIComponent(r[0]) + "/" + r[1]; }
+    var bookmarked = false;
+    try { bookmarked = localStorage.getItem("be:bookmark") === book + ":" + chapter; } catch (e) {}
     app.innerHTML =
-      '<div class="bible-page">' +
-      '<div class="reader-bar">' +
-      '<button type="button" class="selector-btn" id="open-books" aria-haspopup="dialog"><span>' + esc(book) + '</span><span class="chev" aria-hidden="true">▾</span></button>' +
-      '<button type="button" class="selector-btn narrow" id="open-chapters" aria-haspopup="dialog"><span>Ch ' + chapter + '</span><span class="chev" aria-hidden="true">▾</span></button>' +
-      '<span class="reader-pills">' +
-      '<button type="button" class="reader-pill" id="font-up" aria-label="Text size">Tt</button>' +
-      '<span class="reader-pill static">WEB</span></span></div>' +
+      '<div class="bible-page duomo">' +
+      '<header class="reader-pill-header">' +
+      '<a class="reader-back" href="#/home" aria-label="Back to home">\u2039</a>' +
+      '<span class="scripture-badge">Scripture</span>' +
+      '<button type="button" class="reader-head-title" id="open-books" aria-haspopup="dialog">' + esc(book) + ' <span class="chev" aria-hidden="true">\u25be</span></button>' +
+      '<button type="button" class="reader-head-ch" id="open-chapters" aria-haspopup="dialog">Ch ' + chapter + ' <span class="chev" aria-hidden="true">\u25be</span></button>' +
+      '<span class="reader-pill static web-pill">WEB</span>' +
+      '<button type="button" class="reader-pill aa-pill" id="font-up" aria-label="Text size (Tt)">Aa</button>' +
+      '</header>' +
+      '<figure class="bible-image-card">' + sceneImg("images/willow.jpg", "Willow tree over green hills, watercolor painting", "bible-hero-img") +
+      '<figcaption><span>' + esc(book) + ' ' + chapter + '</span><span>World English Bible</span></figcaption></figure>' +
       '<section class="reader"><button type="button" class="reader-title-btn" id="title-books" aria-haspopup="dialog">' +
+      '<span class="reader-eyebrow">Now reading</span>' +
       '<h1 class="reader-title">' + esc(book) + ' ' + chapter + '</h1></button>' +
       '<div id="bible-text" class="bible-text" style="font-size:' + (18 + fontStep * 2) + 'px"><p class="small">Loading ' +
-      esc(book) + ' ' + chapter + '…</p></div></section>' +
-      '<div class="chapter-pill">' +
-      (prevRef ? '<a href="' + refHref(prevRef) + '" aria-label="Previous chapter, ' + esc(prevRef[0]) + ' ' + prevRef[1] + '">‹</a>' : '<span class="off">‹</span>') +
-      '<button type="button" class="chapter-pill-label" id="pill-books" aria-haspopup="dialog">' + esc(book) + ' ' + chapter + ' <span aria-hidden="true">▾</span></button>' +
-      (nextRef ? '<a href="' + refHref(nextRef) + '" aria-label="Next chapter, ' + esc(nextRef[0]) + ' ' + nextRef[1] + '">›</a>' : '<span class="off">›</span>') +
+      esc(book) + ' ' + chapter + '\u2026</p></div></section>' +
+      '<div class="chapter-pill duomo-pill">' +
+      (prevRef ? '<a href="' + refHref(prevRef) + '" aria-label="Previous chapter, ' + esc(prevRef[0]) + ' ' + prevRef[1] + '">\u2039</a>' : '<span class="off">\u2039</span>') +
+      '<button type="button" class="chapter-pill-label" id="pill-books" aria-haspopup="dialog">' + esc(book) + ' ' + chapter + ' <span aria-hidden="true">\u25be</span></button>' +
+      '<button type="button" class="bookmark-btn' + (bookmarked ? " saved" : "") + '" id="bookmark-btn" aria-pressed="' + bookmarked + '" aria-label="Bookmark this chapter">' +
+      '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 4h10v16l-5-3.6L7 20z" fill="' + (bookmarked ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>' +
+      (nextRef ? '<a href="' + refHref(nextRef) + '" aria-label="Next chapter, ' + esc(nextRef[0]) + ' ' + nextRef[1] + '">\u203a</a>' : '<span class="off">\u203a</span>') +
       '</div>' +
-      '<form id="bible-jump" class="jump-row compact"><input id="bible-ref" placeholder="Go to… try John 5" autocomplete="off" aria-label="Go to a Bible reference">' +
+      '<form id="bible-jump" class="jump-row compact"><input id="bible-ref" placeholder="Go to\u2026 try John 5" autocomplete="off" aria-label="Go to a Bible reference">' +
       '<button class="btn" type="submit">Go</button></form></div>' +
       '<div class="sheet-backdrop" id="sheet-backdrop" hidden></div>' +
       '<div class="sheet" id="bible-sheet" role="dialog" aria-modal="true" aria-label="Choose a book and chapter" hidden>' +
@@ -932,11 +941,22 @@
       document.getElementById("bible-text").style.fontSize = (18 + fontStep * 2) + "px";
     };
 
+    document.getElementById("bookmark-btn").onclick = function () {
+      var btn = this, now = btn.getAttribute("aria-pressed") !== "true";
+      btn.setAttribute("aria-pressed", String(now));
+      btn.classList.toggle("saved", now);
+      btn.querySelector("path").setAttribute("fill", now ? "currentColor" : "none");
+      try { if (now) localStorage.setItem("be:bookmark", book + ":" + chapter); else localStorage.removeItem("be:bookmark"); } catch (e) {}
+      toast(now ? "Bookmarked " + book + " " + chapter + "." : "Bookmark removed.");
+    };
     var box = document.getElementById("bible-text");
     var cacheKey = "be:bible:" + book + ":" + chapter;
     function showVerses(verses, note) {
-      box.innerHTML = (note ? '<p class="small">' + esc(note) + '</p>' : "") +
-        verses.map(function (v) {
+      var first = verses[0];
+      box.innerHTML = (note ? '<p class="small offline-note">' + esc(note) + '</p>' : "") +
+        (first ? '<aside class="verse-highlight"><p class="verse-highlight-ref">' + esc(book) + ' ' + chapter + ':' + first.verse + '</p>' +
+          '<p class="verse-highlight-text">' + esc(String(first.text).trim()) + '</p></aside>' : "") +
+        verses.slice(1).map(function (v) {
           return '<p class="verse-line"><sup class="verse-num">' + v.verse + '</sup> ' + esc(String(v.text).trim()) + '</p>';
         }).join("");
     }

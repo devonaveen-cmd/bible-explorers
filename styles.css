@@ -394,3 +394,51 @@ img.finish-img{max-width:340px;aspect-ratio:4/5;margin:0 auto 12px;border-radius
   .starburst{width:58px;height:58px;font-size:15px}
   .puzzle-card .ws-cell{min-height:38px;font-size:17px}
 }
+
+/* --- Bible reader: Duomo-inspired sage/mint, adapted to dark app --- */
+.bible-page.duomo{max-width:760px;margin-inline:auto;padding-bottom:8px}
+.reader-pill-header{position:sticky;top:10px;z-index:30;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  background:rgba(24,34,30,.92);backdrop-filter:blur(14px);border:1px solid #35544a;border-radius:999px;
+  padding:8px 10px;margin:6px 0 18px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.reader-back{width:46px;height:46px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:#dcefe4;color:#14342a;text-decoration:none;font-size:28px;line-height:1;font-weight:700}
+.scripture-badge{flex:none;background:linear-gradient(120deg,#b9dcc8,#8fc7ae);color:#123528;border-radius:999px;
+  padding:8px 14px;font-family:"Bebas Neue","Montserrat",sans-serif;letter-spacing:.14em;font-size:14px}
+.reader-head-title,.reader-head-ch{min-height:46px;border:none;cursor:pointer;font:inherit;color:#f4fbf7;background:transparent;border-radius:999px;padding:8px 10px}
+.reader-head-title{font-family:"Playfair Display",Georgia,serif;font-size:20px;font-weight:700}
+.reader-head-ch{background:#243a33;font-weight:700;font-size:14.5px;padding:8px 14px}
+.reader-head-title .chev,.reader-head-ch .chev{color:#a9d8c0;font-size:13px}
+.reader-pill-header .web-pill{margin-left:auto;background:#243a33;color:#dcefe4;min-height:40px;padding:7px 14px}
+.reader-pill-header .aa-pill{background:#dcefe4;color:#14342a;min-height:44px;padding:8px 16px;border-radius:999px;font-weight:800}
+.bible-image-card{margin:0 0 18px;border-radius:32px;overflow:hidden;border:1px solid #35544a;background:#1a2a25;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.bible-image-card img.bible-hero-img{display:block;width:100%;aspect-ratio:16/8;object-fit:cover;object-position:center 42%}
+.bible-image-card figcaption{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px;
+  color:#dcefe4;font-weight:700;font-size:14.5px;background:linear-gradient(120deg,#1d332b,#17302f)}
+.bible-image-card figcaption span:last-child{color:#a9d8c0;font-weight:600}
+.bible-page.duomo .reader{background:linear-gradient(165deg,#18241f,#121a17);border:1px solid #2e4a40;border-radius:32px;
+  padding:clamp(26px,5vw,44px);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.reader-eyebrow{display:block;font-family:"Bebas Neue","Montserrat",sans-serif;letter-spacing:.16em;font-size:14px;color:#a9d8c0;margin-bottom:6px}
+.bible-page.duomo .reader-title{margin-bottom:20px}
+.bible-page.duomo .bible-text{line-height:1.9;color:#f6fbf7}
+.bible-page.duomo .verse-num{color:#a9d8c0}
+.verse-highlight{border-radius:26px;padding:22px 24px;margin:0 0 24px;color:#102a20;
+  background:linear-gradient(130deg,#cfe8d8 0%,#9fd0b8 55%,#6fb3a0 100%);box-shadow:0 12px 28px rgba(0,0,0,.3)}
+.verse-highlight-ref{margin:0 0 8px;font-family:"Bebas Neue","Montserrat",sans-serif;letter-spacing:.16em;font-size:14px;color:#1d4a38}
+.verse-highlight-text{margin:0;font-family:"Source Serif 4",Georgia,serif;font-size:1.12em;line-height:1.65;font-weight:600;color:#102a20}
+.offline-note{background:#243a33;color:#dcefe4;border-radius:16px;padding:12px 16px}
+.chapter-pill.duomo-pill{max-width:420px;background:rgba(24,38,33,.95);border:1px solid #35544a;padding:7px 9px;gap:4px}
+.chapter-pill.duomo-pill a{background:#dcefe4;color:#14342a;font-weight:700}
+.chapter-pill.duomo-pill .off{background:#243a33;color:#8aa79a}
+.bookmark-btn{width:46px;height:46px;flex:none;border-radius:50%;border:none;background:#243a33;color:#dcefe4;
+  display:flex;align-items:center;justify-content:center;cursor:pointer}
+.bookmark-btn.saved{background:#b9dcc8;color:#123528}
+.bible-page.duomo .jump-row.compact input{border-radius:999px;border-color:#35544a;background:#16211d;color:#f4fbf7;padding-inline:20px}
+.bible-page.duomo .jump-row.compact .btn{border-radius:999px;background:#dcefe4;color:#14342a;border-color:#dcefe4}
+@container (max-width:480px){
+  .scripture-badge{display:none}
+  .reader-head-title{font-size:18px;padding-inline:4px}
+  .bible-image-card{border-radius:26px}
+  .bible-image-card img.bible-hero-img{aspect-ratio:16/10}
+  .bible-page.duomo .reader{border-radius:26px;padding:24px 20px}
+  .verse-highlight{border-radius:22px;padding:18px}
+}
