@@ -1160,3 +1160,31 @@ body[data-bible-theme="cream"] .reader-selector .chev{color:var(--terra)}
   .reader-bar-standard{border-radius:26px}
   .seg-btn{padding:8px 12px}
 }
+
+/* --- v27: fixed-zone fixes (live-verified) ---
+   Root cause: the v22 layer set .topbar,.app,.tabbar{position:relative},
+   which silently un-fixed the tab bar. Restore fixed positioning with
+   explicit height/safe-area/box-sizing so it is never half-clipped.
+   Bible: chapter pill + tab bar sit in a solid reserved strip at the
+   viewport bottom; verses scroll behind that strip, never visibly
+   under the pill/nav, and page bottom padding clears the whole zone.
+   Header: full-width solid band in Bible mode, no floating edges. */
+.tabbar{position:fixed;left:50%;right:auto;transform:translateX(-50%);
+  bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;
+  width:min(520px,calc(100% - 24px));box-sizing:border-box;
+  padding:6px 8px;margin:0}
+.tabbar a{min-height:54px;box-sizing:border-box;line-height:1.15;
+  padding:6px 2px 8px;align-content:center}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+body.bible-mode .topbar{max-width:none;width:100%;margin-inline:0;
+  background:#b4552d;border-bottom:none;backdrop-filter:none;z-index:35}
+body.bible-mode[data-bible-theme="cocoa"] .topbar{background:#5b3a22}
+body.bible-mode[data-bible-theme="cream"] .topbar{background:#fdf6e3}
+body.bible-mode::after{content:"";position:fixed;left:0;right:0;bottom:0;
+  height:calc(172px + env(safe-area-inset-bottom));z-index:28;
+  background:#b4552d;pointer-events:none}
+body.bible-mode[data-bible-theme="cocoa"]::after{background:#5b3a22}
+body.bible-mode[data-bible-theme="cream"]::after{background:#fdf6e3}
+body.bible-mode .app{padding-bottom:calc(216px + env(safe-area-inset-bottom))}
+.chapter-pill.standard-pill{z-index:39;
+  bottom:calc(92px + env(safe-area-inset-bottom))}

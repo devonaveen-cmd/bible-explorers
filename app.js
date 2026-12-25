@@ -196,7 +196,7 @@
 
     if (!me) {
       app.innerHTML =
-        '<section class="hero-card">' + sceneImg("images/app-icon.jpg", "Jesus and children, seen from behind", "hero-bg") +
+        '<section class="hero-card">' + sceneImg("images/app-icon.jpg", "Rainbow over green hills with sheep", "hero-bg") +
         '<div class="hero-overlay"><h1 class="hero-title">Bible<br>Explorers</h1>' +
         '<p class="hero-sub">Stories from the Bible, questions, and games — a new adventure every week.</p></div></section>' +
         '<div class="dots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>' +
@@ -1150,6 +1150,6 @@
   render();
 
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
-    navigator.serviceWorker.register("sw.js").catch(function () {});
+    navigator.serviceWorker.register("sw.js?v=27").catch(function () {});
   }
 })();
