@@ -14,7 +14,7 @@ window.BE_TOPICS = [
     published: true,
     items: [
       {
-        id: "m1-evil-spirit", image: "images/kid-synagogue.jpg", image2: "images/kid-synagogue-light.jpg", image2Caption: "Inside the synagogue, where Jesus taught on the Sabbath.", title: "The Evil Spirit in the Synagogue", scene: "synagogue",
+        id: "m1-evil-spirit", image: "images/kid-synagogue.jpg", image2: "images/kid-storybook.jpg", image2Caption: "Jesus taught in the synagogue in Capernaum on the Sabbath (Mark 1:21).", title: "The Evil Spirit in the Synagogue", scene: "synagogue",
         portion: "Mark 1:21-28; Luke 4:31-37",
         story: "On the Sabbath, Jesus was teaching in the synagogue in Capernaum. The people were amazed, because He taught with authority. Suddenly a man with an evil spirit cried out. Jesus spoke firmly: 'Be quiet! Come out of him!' The spirit shook the man and came out with a shriek. Everyone was amazed and asked, 'What is this? Even the evil spirits obey Him!'",
         questions: [
@@ -29,7 +29,7 @@ window.BE_TOPICS = [
         ]}
       },
       {
-        id: "m2-mother-in-law", image: "images/kid-bedside-home.jpg", image2: "images/kid-peter-house.jpg", image2Caption: "Peter's house, where she got up and began to serve them.", title: "Peter's Mother-in-Law Healed", scene: "house",
+        id: "m2-mother-in-law", image: "images/kid-bedside-home.jpg", image2: "images/kid-peter-house.jpg", image2Caption: "Peter's house in Capernaum, where she got up and served them (Mark 1:31).", title: "Peter's Mother-in-Law Healed", scene: "house",
         portion: "Matthew 8:14-15; Mark 1:29-31; Luke 4:38-39",
         story: "After the synagogue, Jesus went to Simon Peter's house. Peter's mother-in-law was in bed with a high fever. Jesus took her by the hand and helped her up. The fever left her at once, and she began to serve them. That evening, many sick people were brought to Jesus, and He healed them.",
         questions: [
@@ -44,7 +44,7 @@ window.BE_TOPICS = [
         ]}
       },
       {
-        id: "m3-withered-hand", image: "images/kid-withered-hand.jpg", image2: "images/kid-storybook.jpg", image2Caption: "God's Law was read in the synagogue on the Sabbath.", title: "The Man with the Withered Hand", scene: "synagogue",
+        id: "m3-withered-hand", image: "images/kid-withered-hand.jpg", image2: "images/kid-synagogue-light.jpg", image2Caption: "In the synagogue on the Sabbath, Jesus said, 'Stretch out your hand' (Mark 3:5).", title: "The Man with the Withered Hand", scene: "synagogue",
         portion: "Matthew 12:9-13; Mark 3:1-6; Luke 6:6-11",
         story: "On another Sabbath, a man with a shrivelled hand was in the synagogue. Some leaders watched Jesus closely, hoping to accuse Him. Jesus asked, 'Is it lawful on the Sabbath to do good or to do evil, to save life or to kill?' Then He said to the man, 'Stretch out your hand.' The man stretched it out, and it was completely restored.",
         questions: [
@@ -67,7 +67,7 @@ window.BE_TOPICS = [
           blanks: [ { options: ["mat", "book", "cup"], answer: "mat" }, { options: ["sleep", "walk", "wait"], answer: "walk" } ] }
       },
       {
-        id: "m5-bent-woman", image: "images/kid-bent-woman.jpg", image2: "images/kid-bent-tree.jpg", image2Caption: "Like this tree reaching for the sun, she straightened up and praised God.", title: "The Woman Bent Over for 18 Years", scene: "doors",
+        id: "m5-bent-woman", image: "images/kid-bent-woman.jpg", image2: "images/kid-bent-tree.jpg", image2Caption: "She straightened up and praised God (Luke 13:13).", title: "The Woman Bent Over for 18 Years", scene: "doors",
         portion: "Luke 13:10-17",
         story: "Jesus was teaching in a synagogue on the Sabbath. A woman there had been bent over for 18 years and could not straighten up at all. Jesus called her forward and said, 'Woman, you are set free from your infirmity.' He placed His hands on her, and immediately she straightened up and praised God.",
         questions: [
@@ -127,7 +127,7 @@ window.BE_TOPICS = [
     published: false,
     items: [
       {
-        id: "p1-prodigal", image: "images/kid-father-house.jpg", image2: "images/kid-feast-robe.jpg", image2Caption: "The best robe, a ring, and a feast for the son who came home.", title: "The Prodigal Son", scene: "hills", portion: "Luke 15:11-32",
+        id: "p1-prodigal", image: "images/kid-father-house.jpg", image2: "images/kid-feast-robe.jpg", image2Caption: "The best robe, a ring, sandals, and a feast (Luke 15:22-23).", title: "The Prodigal Son", scene: "hills", portion: "Luke 15:11-32",
         story: "A younger son asked for his share of his father's money and went to a far country, where he wasted it all. Hungry and sorry, he decided to go home and say, 'Father, I have sinned.' But while he was still far away, his father saw him, ran to him, hugged him, and threw a feast. God rejoices like that when we come back to Him.",
         questions: [
           { q: "What did the younger son waste?", options: ["His father's money", "His shoes", "His time only"], answer: 0 },
@@ -150,7 +150,7 @@ window.BE_TOPICS = [
         ]}
       },
       {
-        id: "p3-sower", image: "images/kid-four-soils.jpg", image2: "images/kid-sower-field.jpg", image2Caption: "Seed scattered across the field — only the good soil grew a harvest.", title: "The Sower and the Seeds", scene: "field", portion: "Matthew 13:1-23",
+        id: "p3-sower", image: "images/kid-four-soils.jpg", image2: "images/kid-sower-field.jpg", image2Caption: "Seed on good soil grew and produced a harvest (Matthew 13:8).", title: "The Sower and the Seeds", scene: "field", portion: "Matthew 13:1-23",
         story: "A farmer scattered seed. Some fell on the path and birds ate it. Some fell on rocky ground and withered. Some fell among thorns and was choked. But some fell on good soil and grew a big harvest. Jesus explained: the seed is God's word, and good soil is a heart that hears, understands, and grows.",
         questions: [
           { q: "What is the seed in this story?", options: ["Money", "God's word", "Wheat only"], answer: 1 },
@@ -164,7 +164,7 @@ window.BE_TOPICS = [
         ]}
       },
       {
-        id: "p4-lost-sheep", image: "images/kid-lost-sheep.jpg", image2: "images/kid-shepherd-fold.jpg", image2Caption: "The shepherd searched until he found the one lost sheep.", title: "The Lost Sheep", scene: "hills", portion: "Luke 15:1-7",
+        id: "p4-lost-sheep", image: "images/kid-lost-sheep.jpg", image2: "images/kid-shepherd-fold.jpg", image2Caption: "He left the ninety-nine and searched for the one that was lost (Luke 15:4).", title: "The Lost Sheep", scene: "hills", portion: "Luke 15:1-7",
         story: "A shepherd had 100 sheep. One wandered away and was lost. He left the 99 in the open country and searched until he found it. Then he joyfully put it on his shoulders, came home, and called his friends to rejoice. Jesus said heaven rejoices over one sinner who repents.",
         questions: [
           { q: "How many sheep did the shepherd have?", options: ["10", "50", "100"], answer: 2 },

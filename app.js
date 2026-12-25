@@ -908,8 +908,7 @@
       '<h1 class="reader-title">Chapter ' + chapter + '</h1>' +
       '<div id="bible-text" class="bible-text" style="font-size:' + (18 + fontStep * 2) + 'px"><p class="small">Loading ' +
       esc(book) + ' ' + chapter + '\u2026</p></div></section>' +
-      '<form id="bible-jump" class="jump-row compact standard-jump"><input id="bible-ref" placeholder="Go to\u2026 try John 5" autocomplete="off" aria-label="Go to a Bible reference">' +
-      '<button class="btn" type="submit">Go</button></form></div>' +
+      '</div>' +
       '<div class="sheet-backdrop" id="sheet-backdrop" hidden></div>' +
       '<div class="sheet" id="bible-sheet" role="dialog" aria-modal="true" aria-label="Choose a book and chapter" hidden>' +
       '<div class="sheet-handle" aria-hidden="true"></div>' +
@@ -987,14 +986,6 @@
     searchInput.oninput = function () { renderBooks(searchInput.value); };
     document.onkeydown = function (e) { if (e.key === "Escape" && !sheet.hidden) closeSheet(); };
 
-    document.getElementById("bible-jump").onsubmit = function (e) {
-      e.preventDefault();
-      var v = document.getElementById("bible-ref").value.trim();
-      var m = v.match(/^([1-3]?\s?[A-Za-z ]+?)\s*(\d+)?(?::\d+)?$/);
-      var bk = m && canonicalBook(m[1]);
-      if (!bk) { toast("Try a book and chapter, like John 5."); return; }
-      location.hash = "#/bible/" + encodeURIComponent(bk) + "/" + (m[2] || 1);
-    };
     var settingsPanel = document.getElementById("reader-settings");
     document.getElementById("font-up").onclick = function () {
       settingsPanel.hidden = !settingsPanel.hidden;
@@ -1120,6 +1111,6 @@
   render();
 
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
-    navigator.serviceWorker.register("sw.js?v=38").catch(function () {});
+    navigator.serviceWorker.register("sw.js?v=39").catch(function () {});
   }
 })();

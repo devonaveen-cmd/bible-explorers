@@ -2110,3 +2110,9 @@ body.bible-mode .toast{bottom:calc(var(--tab-h) + 12px + env(safe-area-inset-bot
   .reader-bar-standard .seg-pill{flex-basis:calc(100% - 62px)}
   .reader-bar-standard .aa-pill{flex-basis:52px;min-height:48px}
 }
+
+/* v39 clean Bible bottom: no jump row, hidden overlays stay hidden */
+.sheet[hidden],.sheet-backdrop[hidden],.toast[hidden],.reader-settings[hidden]{display:none!important}
+body.bible-mode .app{padding-bottom:calc(var(--tab-h,68px) + env(safe-area-inset-bottom))}
+body.bible-mode .bible-page{padding-bottom:8px}
+.jump-row{display:none!important}
