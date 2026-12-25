@@ -7,9 +7,10 @@
   var toastEl = document.getElementById("toast");
   var deferredInstall = null;
 
-  function asset(path){ return (window.BE_ASSETS && window.BE_ASSETS[path]) || path; }
+  var KID_MAP = {"images/hero.jpg":"images/kid-rainbow-hero.jpg","images/app-icon.jpg":"images/kid-rainbow-hero.jpg","images/celebration.jpg":"images/kid-rainbow-hero.jpg","images/synagogue-spirit.jpg":"images/kid-synagogue.jpg","images/peters-house.jpg":"images/kid-peter-house.jpg","images/withered-hand.jpg":"images/kid-synagogue.jpg","images/bethesda.jpg":"images/kid-bethesda.jpg","images/bent-woman.jpg":"images/kid-bent-tree.jpg","images/dropsy-table.jpg":"images/kid-banquet.jpg","images/siloam.jpg":"images/kid-siloam.jpg","images/olive-path.jpg":"images/kid-samaritan-road.jpg","images/garden-gate.jpg":"images/kid-father-house.jpg","images/vineyard.jpg":"images/kid-sower-field.jpg","images/willow.jpg":"images/kid-lost-sheep.jpg","images/scroll-lamp.jpg":"images/kid-synagogue.jpg","images/water-jars.jpg":"images/kid-siloam.jpg","images/well.jpg":"images/kid-bethesda.jpg","images/loaves-fish.jpg":"images/kid-banquet.jpg","images/lost-coin.jpg":"images/kid-lost-sheep.jpg","images/mustard-seed.jpg":"images/kid-mustard-tree.jpg","images/rainbow-hero.jpg":"images/kid-rainbow-hero.jpg","images/rainbow-hills.jpg":"images/kid-rainbow-hero.jpg","images/garden-gate.jpg":"images/kid-father-house.jpg"};
+  function asset(path){ path = KID_MAP[path] || path; return (window.BE_ASSETS && window.BE_ASSETS[path]) || path; }
   function sceneImg(path,alt,cls){ if(!path) return ""; return '<img class="'+(cls||"scene-img")+'" src="'+asset(path)+'" alt="'+esc(alt||"")+'" loading="lazy">'; }
-  function topicImage(t){ return (t&&t.image)||"images/hero.jpg"; }
+  function topicImage(t){ return (t&&t.image)||"images/kid-rainbow-hero.jpg"; }
   function itemImage(t,it){ return (it&&it.image)||topicImage(t); }
   function fmtDate(d){ if(!d) return ""; var x=new Date(d+"T00:00:00"); return isNaN(x)?String(d):x.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"}); }
   function esc(s) {
@@ -160,7 +161,7 @@
 
     if (!me) {
       app.innerHTML =
-        '<section class="hero-card">' + sceneImg("images/app-icon.jpg", "Jesus and children, seen from behind", "hero-bg") +
+        '<section class="hero-card">' + sceneImg("images/kid-rainbow-hero.jpg", "A rainbow over green hills", "hero-bg") +
         '<div class="hero-overlay"><h1 class="hero-title">Bible<br>Explorers</h1>' +
         '<p class="hero-sub">Stories from the Bible, questions, and games — a new adventure every week.</p></div></section>' +
         '<div class="dots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>' +
@@ -204,7 +205,7 @@
           }).join("") + '</div>'
         : '<section class="card next-step tint-1"><h2>All done!</h2><p>You finished every story that is open. Well done, explorer!</p>' +
           '<div class="btn-row"><a class="btn big" href="#/bible">Read the Bible</a></div></section>') +
-      '<h2 class="section-head">Topics</h2>' +
+      '<div class="kid-chips"><span class="kid-chip on">All</span><span class="kid-chip">Miracles</span><span class="kid-chip">Parables</span><span class="kid-chip">Games</span></div><h2 class="section-head">Story Adventures</h2>' +
       (topics.length ? '<div class="list-card tinted-list">' + topics.map(function (tp, ti) {
         var st = topicStats(tp);
         return '<a class="list-row tint-' + (ti % 6) + '" href="#/topic/' + tp.id + '">' + sceneImg(topicImage(tp), tp.title, "row-thumb") +
@@ -236,7 +237,7 @@
     var teacher = S.teacherUnlocked();
     var topics = S.topics().filter(function (t) { return t.published || teacher; })
       .slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
-    app.innerHTML = '<h1 class="page-title">Topics</h1><p class="lede">Tap a topic. Read its stories, one by one.</p>' +
+    app.innerHTML = '<h1 class="page-title">Story Adventures</h1><p class="lede">Pick a story world and start exploring!</p><div class="kid-chips"><span class="kid-chip on">All</span><span class="kid-chip">Miracles</span><span class="kid-chip">Parables</span><span class="kid-chip">Games</span></div>' +
       (topics.length ? '<div class="list-card tinted-list">' + topics.map(function (tp, ti) {
         var st = topicStats(tp);
         return '<a class="list-row tint-' + (ti % 6) + '" href="#/topic/' + tp.id + '">' + sceneImg(topicImage(tp), tp.title, "row-thumb") +
@@ -364,7 +365,7 @@
       sfx("good");
       toast("Well done! " + score + "/" + max + " points · " + "★".repeat(row.stars));
       var fc=document.getElementById("finish-card");
-      fc.innerHTML='<img class="scene ed-img finish-img" src="' + asset("images/celebration.jpg") + '" alt="Celebration bunting painting">' +
+      fc.innerHTML='<img class="scene ed-img finish-img" src="' + asset("images/kid-rainbow-hero.jpg") + '" alt="Celebration bunting painting">' +
         '<p class="confetti" aria-hidden="true">★ ● ★ ● ★ ● ★</p><h2 class="card-title">Well done, explorer!</h2><p class="stars" style="font-size:22px">'+"★".repeat(row.stars)+'</p>' +
         '<p>'+score+'/'+max+' points. Your teacher can see your stars.</p>' +
         '<div class="btn-row"><a class="btn" href="#/topic/'+topic.id+'">Back to the topic</a></div>';
@@ -778,11 +779,11 @@
       };
       var topic = {
         id: id, title: title, subtitle: "", date: document.getElementById("nt-date").value,
-        portion: document.getElementById("nt-portion").value.trim(), scene: "hills", image: "images/scroll-lamp.jpg",
+        portion: document.getElementById("nt-portion").value.trim(), scene: "hills", image: "images/kid-mustard-tree.jpg",
         verse: null, published: document.getElementById("nt-publish").checked,
         items: [{
           id: id + "-1", title: document.getElementById("nt-story-title").value.trim() || title,
-          scene: "hills", image: "images/scroll-lamp.jpg", portion: document.getElementById("nt-portion").value.trim(),
+          scene: "hills", image: "images/kid-mustard-tree.jpg", portion: document.getElementById("nt-portion").value.trim(),
           story: document.getElementById("nt-story").value.trim(),
           questions: [quickQuestion()],
           game: { type: "quiz", title: "Quick Quiz", questions: [{ q: "Did you enjoy this story?",
@@ -873,11 +874,21 @@
       '<button type="button" class="reader-selector reader-selector-book" id="open-books" aria-haspopup="dialog">' + esc(book) + ' <span class="chev" aria-hidden="true">\u25be</span></button>' +
       '<button type="button" class="reader-selector" id="open-chapters" aria-haspopup="dialog">Ch ' + chapter + ' <span class="chev" aria-hidden="true">\u25be</span></button>' +
       '<span class="reader-bar-spacer"></span>' +
-      '<button type="button" class="reader-pill aa-pill" id="font-up" aria-label="Text size (Tt)">Aa</button>' +
-      '<span class="reader-pill static web-pill" aria-label="World English Bible">WEB</span>' +
+      '<span class="seg-pill"><button type="button" id="seg-audio">Audio</button><button type="button" class="on" id="seg-text">Text</button></span>' +
+      '<button type="button" class="reader-pill aa-pill" id="font-up" aria-label="Reading settings">Aa</button>' +
       '</header>' +
+      '<div class="reader-settings" id="reader-settings" hidden>' +
+      '<p class="rs-label">Page colour</p><div class="rs-swatches">' +
+      '<button type="button" class="rs-swatch sw-1" data-theme="terra" aria-label="Terracotta page"></button>' +
+      '<button type="button" class="rs-swatch sw-2" data-theme="cocoa" aria-label="Cocoa page"></button>' +
+      '<button type="button" class="rs-swatch sw-3" data-theme="cream" aria-label="Cream page"></button></div>' +
+      '<p class="rs-label">Text size</p><div class="rs-size">' +
+      '<button type="button" id="font-down" aria-label="Smaller text">\u2212</button>' +
+      '<span id="font-size-num">' + (18 + fontStep * 2) + '</span>' +
+      '<button type="button" id="font-up2" aria-label="Bigger text">+</button></div>' +
+      '<p class="rs-note">World English Bible (WEB)</p></div>' +
       '<section class="reader standard-reader">' +
-      '<h1 class="reader-title">' + esc(book) + ' ' + chapter + '</h1>' +
+      '<p class="reader-book">' + esc(book) + '</p><h1 class="reader-title">Chapter ' + chapter + '</h1>' +
       '<div id="bible-text" class="bible-text" style="font-size:' + (18 + fontStep * 2) + 'px"><p class="small">Loading ' +
       esc(book) + ' ' + chapter + '\u2026</p></div></section>' +
       '<div class="chapter-pill standard-pill">' +
@@ -976,11 +987,26 @@
       if (!bk) { toast("Try a book and chapter, like John 5."); return; }
       location.hash = "#/bible/" + encodeURIComponent(bk) + "/" + (m[2] || 1);
     };
-    document.getElementById("font-up").onclick = function () {
-      fontStep = fontStep >= 3 ? -1 : fontStep + 1;
+    function applyFont() {
+      fontStep = Math.max(-1, Math.min(3, fontStep));
       localStorage.setItem("be:bibleFont", String(fontStep));
       document.getElementById("bible-text").style.fontSize = (18 + fontStep * 2) + "px";
+      var n = document.getElementById("font-size-num"); if (n) n.textContent = 18 + fontStep * 2;
+    }
+    document.getElementById("font-up").onclick = function () {
+      var p = document.getElementById("reader-settings"); p.hidden = !p.hidden;
     };
+    document.getElementById("font-up2").onclick = function () { fontStep++; applyFont(); };
+    document.getElementById("font-down").onclick = function () { fontStep--; applyFont(); };
+    document.querySelectorAll(".rs-swatch").forEach(function (b) {
+      b.onclick = function () {
+        document.querySelector(".bible-page").dataset.theme = b.dataset.theme;
+        try { localStorage.setItem("be:bibleTheme", b.dataset.theme); } catch (e) {}
+      };
+    });
+    try { var th = localStorage.getItem("be:bibleTheme"); if (th) document.querySelector(".bible-page").dataset.theme = th; } catch (e) {}
+    document.getElementById("seg-audio").onclick = function () { startMusic(); toast("Music on. Read along!"); };
+    document.getElementById("seg-text").onclick = function () { toast("You are reading the text."); };
 
     document.getElementById("bookmark-btn").onclick = function () {
       var btn = this, now = btn.getAttribute("aria-pressed") !== "true";
@@ -995,7 +1021,7 @@
     function showVerses(verses, note) {
       box.innerHTML = (note ? '<p class="small offline-note">' + esc(note) + '</p>' : "") +
         verses.map(function (v) {
-          return '<p class="verse-line"><sup class="verse-num">' + v.verse + '</sup> ' + esc(String(v.text).trim()) + '</p>';
+          return '<p class="verse-line"><sup class="verse-num">' + v.verse + '</sup><span class="verse-txt">' + esc(String(v.text).trim()) + '</span></p>';
         }).join("");
     }
     fetch("https://bible-api.com/" + encodeURIComponent(book) + "+" + chapter + "?translation=web")

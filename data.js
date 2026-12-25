@@ -10,11 +10,11 @@ window.BE_TOPICS = [
     date: "2026-12-25",
     portion: "Mark 1, Luke 13-14, John 5 & 9",
     verse: { text: "The Sabbath was made for man, not man for the Sabbath.", ref: "Mark 2:27" },
-    scene: "synagogue", image: "images/hero.jpg",
+    scene: "synagogue", image: "images/kid-rainbow-hero.jpg",
     published: true,
     items: [
       {
-        id: "m1-evil-spirit", image: "images/synagogue-spirit.jpg", image2: "images/scroll-lamp.jpg", image2Caption: "A scroll and lamp, like those in the synagogue where Jesus taught.", title: "The Evil Spirit in the Synagogue", scene: "synagogue",
+        id: "m1-evil-spirit", image: "images/kid-synagogue.jpg", image2: "images/kid-synagogue.jpg", image2Caption: "A scroll and lamp, like those in the synagogue where Jesus taught.", title: "The Evil Spirit in the Synagogue", scene: "synagogue",
         portion: "Mark 1:21-28; Luke 4:31-37",
         story: "On the Sabbath, Jesus was teaching in the synagogue in Capernaum. The people were amazed, because He taught with authority. Suddenly a man with an evil spirit cried out. Jesus spoke firmly: 'Be quiet! Come out of him!' The spirit shook the man and came out with a shriek. Everyone was amazed and asked, 'What is this? Even the evil spirits obey Him!'",
         questions: [
@@ -29,7 +29,7 @@ window.BE_TOPICS = [
         ]}
       },
       {
-        id: "m2-mother-in-law", image: "images/peters-house.jpg", image2: "images/water-jars.jpg", image2Caption: "Clay jars in a home like Peter's house.", title: "Peter's Mother-in-Law Healed", scene: "house",
+        id: "m2-mother-in-law", image: "images/kid-peter-house.jpg", image2: "images/kid-siloam.jpg", image2Caption: "Clay jars in a home like Peter's house.", title: "Peter's Mother-in-Law Healed", scene: "house",
         portion: "Matthew 8:14-15; Mark 1:29-31; Luke 4:38-39",
         story: "After the synagogue, Jesus went to Simon Peter's house. Peter's mother-in-law was in bed with a high fever. Jesus took her by the hand and helped her up. The fever left her at once, and she began to serve them. That evening, many sick people were brought to Jesus, and He healed them.",
         questions: [
@@ -44,7 +44,7 @@ window.BE_TOPICS = [
         ]}
       },
       {
-        id: "m3-withered-hand", image: "images/withered-hand.jpg", image2: "images/scroll-lamp.jpg", image2Caption: "The scrolls of the Law, read aloud in the synagogue on the Sabbath.", title: "The Man with the Withered Hand", scene: "synagogue",
+        id: "m3-withered-hand", image: "images/kid-synagogue.jpg", image2: "images/kid-synagogue.jpg", image2Caption: "The scrolls of the Law, read aloud in the synagogue on the Sabbath.", title: "The Man with the Withered Hand", scene: "synagogue",
         portion: "Matthew 12:9-13; Mark 3:1-6; Luke 6:6-11",
         story: "On another Sabbath, a man with a shrivelled hand was in the synagogue. Some leaders watched Jesus closely, hoping to accuse Him. Jesus asked, 'Is it lawful on the Sabbath to do good or to do evil, to save life or to kill?' Then He said to the man, 'Stretch out your hand.' The man stretched it out, and it was completely restored.",
         questions: [
@@ -55,7 +55,7 @@ window.BE_TOPICS = [
         game: { type: "wordsearch", title: "Word Search", words: ["SABBATH", "HEALED", "HAND", "GOOD", "JESUS"] }
       },
       {
-        id: "m4-bethesda", image: "images/bethesda.jpg", image2: "images/well.jpg", image2Caption: "Water, where the sick waited by the pool of Bethesda.", title: "The Man at the Pool of Bethesda", scene: "pool",
+        id: "m4-bethesda", image: "images/kid-bethesda.jpg", image2: "images/kid-bethesda.jpg", image2Caption: "Water, where the sick waited by the pool of Bethesda.", title: "The Man at the Pool of Bethesda", scene: "pool",
         portion: "John 5:1-18",
         story: "By the Sheep Gate in Jerusalem was a pool called Bethesda, where many sick people waited. One man had been ill for 38 years. Jesus asked him, 'Do you want to get well?' Then Jesus said, 'Get up! Pick up your mat and walk.' At once the man was cured; he picked up his mat and walked — even though it was the Sabbath.",
         questions: [
@@ -67,7 +67,7 @@ window.BE_TOPICS = [
           blanks: [ { options: ["mat", "book", "cup"], answer: "mat" }, { options: ["sleep", "walk", "wait"], answer: "walk" } ] }
       },
       {
-        id: "m5-bent-woman", image: "images/bent-woman.jpg", image2: "images/scroll-lamp.jpg", image2Caption: "In the synagogue on the Sabbath, Jesus saw her and called her forward.", title: "The Woman Bent Over for 18 Years", scene: "doors",
+        id: "m5-bent-woman", image: "images/kid-bent-tree.jpg", image2: "images/kid-synagogue.jpg", image2Caption: "In the synagogue on the Sabbath, Jesus saw her and called her forward.", title: "The Woman Bent Over for 18 Years", scene: "doors",
         portion: "Luke 13:10-17",
         story: "Jesus was teaching in a synagogue on the Sabbath. A woman there had been bent over for 18 years and could not straighten up at all. Jesus called her forward and said, 'Woman, you are set free from your infirmity.' He placed His hands on her, and immediately she straightened up and praised God.",
         questions: [
@@ -82,7 +82,7 @@ window.BE_TOPICS = [
         ]}
       },
       {
-        id: "m6-dropsy", image: "images/dropsy-table.jpg", image2: "images/loaves-fish.jpg", image2Caption: "A meal table, like the Sabbath dinner at the Pharisee's house.", title: "The Man with Dropsy at Dinner", scene: "table",
+        id: "m6-dropsy", image: "images/kid-banquet.jpg", image2: "images/kid-banquet.jpg", image2Caption: "A meal table, like the Sabbath dinner at the Pharisee's house.", title: "The Man with Dropsy at Dinner", scene: "table",
         portion: "Luke 14:1-6",
         story: "One Sabbath, Jesus went to eat at the house of a prominent Pharisee. A man suffering from dropsy — his body swollen with fluid — was there. Jesus asked the experts, 'Is it lawful to heal on the Sabbath or not?' They stayed silent. So Jesus took hold of the man, healed him, and sent him on his way.",
         questions: [
@@ -98,7 +98,7 @@ window.BE_TOPICS = [
         ]}
       },
       {
-        id: "m7-born-blind", image: "images/siloam.jpg", image2: "images/water-jars.jpg", image2Caption: "Water for washing, as at the Pool of Siloam.", title: "Sight for the Man Born Blind", scene: "pool",
+        id: "m7-born-blind", image: "images/kid-siloam.jpg", image2: "images/kid-siloam.jpg", image2Caption: "Water for washing, as at the Pool of Siloam.", title: "Sight for the Man Born Blind", scene: "pool",
         portion: "John 9:1-16",
         story: "Jesus saw a man who had been blind from birth. He made mud with saliva, put it on the man's eyes, and said, 'Go, wash in the Pool of Siloam.' The man went and washed, and came home seeing! It was a Sabbath day. Neighbours asked how his eyes were opened, and he told them about Jesus.",
         questions: [
@@ -123,11 +123,11 @@ window.BE_TOPICS = [
     date: "",
     portion: "Luke 15, Luke 10, Matthew 13",
     verse: { text: "He who has ears, let him hear.", ref: "Matthew 13:9" },
-    scene: "road", image: "images/olive-path.jpg",
+    scene: "road", image: "images/kid-samaritan-road.jpg",
     published: false,
     items: [
       {
-        id: "p1-prodigal", image: "images/garden-gate.jpg", image2: "images/lost-coin.jpg", image2Caption: "Jesus told of lost things found — a son, a sheep, a coin (Luke 15).", title: "The Prodigal Son", scene: "hills", portion: "Luke 15:11-32",
+        id: "p1-prodigal", image: "images/kid-father-house.jpg", image2: "images/kid-lost-sheep.jpg", image2Caption: "Jesus told of lost things found — a son, a sheep, a coin (Luke 15).", title: "The Prodigal Son", scene: "hills", portion: "Luke 15:11-32",
         story: "A younger son asked for his share of his father's money and went to a far country, where he wasted it all. Hungry and sorry, he decided to go home and say, 'Father, I have sinned.' But while he was still far away, his father saw him, ran to him, hugged him, and threw a feast. God rejoices like that when we come back to Him.",
         questions: [
           { q: "What did the younger son waste?", options: ["His father's money", "His shoes", "His time only"], answer: 0 },
@@ -137,7 +137,7 @@ window.BE_TOPICS = [
         game: { type: "sequence", title: "Story Steps", steps: ["The son asked for his share", "He wasted it in a far country", "He decided to go home", "His father ran to hug him", "They celebrated with a feast"] }
       },
       {
-        id: "p2-good-samaritan", image: "images/olive-path.jpg", image2: "images/water-jars.jpg", image2Caption: "Jars like those that held the oil and wine poured on his wounds.", title: "The Good Samaritan", scene: "road", portion: "Luke 10:25-37",
+        id: "p2-good-samaritan", image: "images/kid-samaritan-road.jpg", image2: "images/kid-siloam.jpg", image2Caption: "Jars like those that held the oil and wine poured on his wounds.", title: "The Good Samaritan", scene: "road", portion: "Luke 10:25-37",
         story: "A man was beaten by robbers and left half dead on the road. A priest and a Levite saw him and passed by. But a Samaritan stopped, cleaned and bandaged his wounds, put him on his own donkey, and paid an innkeeper to care for him. Jesus said, 'Go and do likewise.'",
         questions: [
           { q: "Who stopped to help?", options: ["A priest", "A Levite", "A Samaritan"], answer: 2 },
@@ -150,7 +150,7 @@ window.BE_TOPICS = [
         ]}
       },
       {
-        id: "p3-sower", image: "images/vineyard.jpg", image2: "images/mustard-seed.jpg", image2Caption: "Jesus also spoke of a tiny mustard seed that grows big (Matthew 13:31-32).", title: "The Sower and the Seeds", scene: "field", portion: "Matthew 13:1-23",
+        id: "p3-sower", image: "images/kid-sower-field.jpg", image2: "images/kid-mustard-tree.jpg", image2Caption: "Jesus also spoke of a tiny mustard seed that grows big (Matthew 13:31-32).", title: "The Sower and the Seeds", scene: "field", portion: "Matthew 13:1-23",
         story: "A farmer scattered seed. Some fell on the path and birds ate it. Some fell on rocky ground and withered. Some fell among thorns and was choked. But some fell on good soil and grew a big harvest. Jesus explained: the seed is God's word, and good soil is a heart that hears, understands, and grows.",
         questions: [
           { q: "What is the seed in this story?", options: ["Money", "God's word", "Wheat only"], answer: 1 },
@@ -164,7 +164,7 @@ window.BE_TOPICS = [
         ]}
       },
       {
-        id: "p4-lost-sheep", image: "images/willow.jpg", image2: "images/lost-coin.jpg", image2Caption: "The lost sheep and the lost coin: heaven rejoices when the lost are found.", title: "The Lost Sheep", scene: "hills", portion: "Luke 15:1-7",
+        id: "p4-lost-sheep", image: "images/kid-lost-sheep.jpg", image2: "images/kid-lost-sheep.jpg", image2Caption: "The lost sheep and the lost coin: heaven rejoices when the lost are found.", title: "The Lost Sheep", scene: "hills", portion: "Luke 15:1-7",
         story: "A shepherd had 100 sheep. One wandered away and was lost. He left the 99 in the open country and searched until he found it. Then he joyfully put it on his shoulders, came home, and called his friends to rejoice. Jesus said heaven rejoices over one sinner who repents.",
         questions: [
           { q: "How many sheep did the shepherd have?", options: ["10", "50", "100"], answer: 2 },
