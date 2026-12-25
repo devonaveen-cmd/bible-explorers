@@ -1,5 +1,5 @@
-// Bible Explorers UI. Hash routes: #/home #/topics #/topic/<id>
-// #/item/<topicId>/<itemId> #/lessons #/teacher #/notifications
+// Bible Explorers UI. Hash routes: #/home #/topics #/topic/<id> #/item/<topicId>/<itemId>
+// #/bible[/<book>/<chapter>] #/teacher #/notifications
 (function () {
   "use strict";
   var S = window.BEStore;
@@ -16,90 +16,26 @@
     toastEl.textContent = msg; toastEl.hidden = false;
     clearTimeout(toast._t); toast._t = setTimeout(function () { toastEl.hidden = true; }, 4200);
   }
-  var verseOffset = 0;
-  function verseOfDay() {
-    var v = window.BE_VERSES || [];
-    var day = Math.floor(Date.now() / 86400000);
-    return v[(day + verseOffset) % v.length];
+  function pageHead(eyebrow,title,sub){
+    return '<section class="page-head"><p class="mono eyebrow">'+esc(eyebrow)+'</p><h1 class="hand">'+esc(title)+'</h1>'+(sub?'<p class="lede">'+esc(sub)+'</p>':"")+'</section>';
   }
-  function fmtDate(d) {
-    if (!d) return "";
-    var dt = new Date(d + "T00:00:00");
-    return isNaN(dt) ? d : dt.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
-  }
-
-  // Embedded assets (assets.js data URIs); fall back to relative path.
-  function asset(path){ return (window.BE_ASSETS && window.BE_ASSETS[path]) || path; }
-
-  // Scene-only gouache paintings (no people, no faces, no movement).
-  function sceneImg(src, label, cls) {
-    return '<img class="scene ' + (cls||"") + '" src="' + esc(asset(src || "images/willow.jpg")) +
-      '" alt="' + esc(label || "Story scene") + '" loading="lazy">';
-  }
-  function topicImage(topic){ return topic.image || (topic.id==="seven-miracles-sabbath" ? "images/hero.jpg" : "images/willow.jpg"); }
-  function itemImage(topic,item){
-    if(item.image) return item.image;
-    var map={"m1-evil-spirit":"images/synagogue-spirit.jpg","m2-mother-in-law":"images/peters-house.jpg","m3-withered-hand":"images/withered-hand.jpg","m4-bethesda":"images/bethesda.jpg","m5-bent-woman":"images/bent-woman.jpg","m6-dropsy":"images/dropsy-table.jpg","m7-born-blind":"images/siloam.jpg"};
-    return map[item.id] || topicImage(topic);
-  }
-
-  var PALETTE=["coral","mustard","turq","violet","spring","pink"];
-  function cyc(i){ return "c-"+PALETTE[Math.abs(i)%PALETTE.length]; }
-  var FACTS={
-    "m1-evil-spirit":"Capernaum was a fishing town by the Sea of Galilee. Tap the stars to explore!",
-    "m2-mother-in-law":"Peter's house was in Capernaum, close to the synagogue.",
-    "m3-withered-hand":"Jesus showed that doing good is always right, even on the Sabbath.",
-    "m4-bethesda":"Bethesda had five porches where sick people waited by the water.",
-    "m5-bent-woman":"Jesus called her a daughter of Abraham — a name of honour.",
-    "m6-dropsy":"Dropsy made the body swell with fluid. Jesus healed with kindness.",
-    "m7-born-blind":"Siloam means Sent. The man washed, and came home seeing!",
-    "p1-prodigal":"The father ran — in those days, important men did not run. Love ran first.",
-    "p2-good-samaritan":"The road from Jerusalem to Jericho was steep and rocky.",
-    "p3-sower":"Farmers scattered seed by hand, then ploughed it into the soil.",
-    "p4-lost-sheep":"A shepherd knew every sheep and counted them each night."};
-  function factFor(item,topic){ return FACTS[item.id] || (topic.verse ? topic.verse.text+" — "+topic.verse.ref : "Tap, read, and explore God's word!"); }
-  function sceneStrip(imgs){
-    return '<div class="scene-strip" role="group" aria-label="Tap a picture">'+imgs.map(function(src,i){
-      return '<button type="button" class="strip-btn '+cyc(i)+'" data-strip="'+i+'"><img src="'+esc(asset(src))+'" alt="Colourful Bible scene"></button>';
-    }).join("")+'</div>';
-  }
-  var STRIP_FACTS=["God made a colourful world — and saw that it was very good! (Genesis 1:31)",
-    "Your word is a lamp for my feet, a light on my path. (Psalm 119:105)",
-    "The heavens declare the glory of God. (Psalm 19:1)",
-    "Let all that you do be done in love. (1 Corinthians 16:14)",
-    "Be strong and courageous — God is with you. (Joshua 1:9)",
-    "Give thanks to the LORD, for he is good. (Psalm 107:1)"];
-  function wireStrip(){
-    app.querySelectorAll("[data-strip]").forEach(function(b){
-      b.onclick=function(){ sfx("tap"); toast(STRIP_FACTS[Number(b.dataset.strip)%STRIP_FACTS.length]); };
-    });
-  }
-  function banner(src,title,sub,cls){
-    return '<section class="hero banner '+(cls||"")+'">'+sceneImg(src,title,"hero-img")+
-      '<div class="hero-body"><h1 class="hand">'+esc(title)+'</h1>'+(sub?'<p>'+esc(sub)+'</p>':"")+'</div></section>';
-  }
-  function emptyState(src,msg){
-    return '<section class="card empty-card">'+sceneImg(src,"Colourful scene","empty-img")+'<p>'+esc(msg)+'</p></section>';
+  function emptyState(msg){
+    return '<section class="card empty-card"><p>'+esc(msg)+'</p></section>';
   }
   function starBurst(el){
     if(!el) return;
     var s=document.createElement("span"); s.className="star-burst"; s.textContent="★ ★ ★";
     el.appendChild(s); setTimeout(function(){ s.remove(); },900);
   }
-  function stickerBook(){
-    var items=[];
-    publishedTopics().forEach(function(t){ t.items.forEach(function(it){ items.push({topic:t,item:it,done:!!itemDone(t.id,it.id)}); }); });
-    if(!items.length) return "";
-    var got=items.filter(function(x){return x.done;}).length;
-    return '<section class="card sticker-card"><p class="mono">MY STICKER COLLECTION · '+got+'/'+items.length+'</p>'+
-      '<h2 class="hand">Stickers I earned</h2><div class="sticker-grid">'+
-      items.map(function(x,i){
-        return '<div class="sticker '+(x.done?cyc(i):"locked")+'" title="'+esc(x.item.title)+'">'+
-          '<img src="'+esc(asset(itemImage(x.topic,x.item)))+'" alt="">'+
-          '<span>'+(x.done?"★ "+esc(x.item.title):"Finish a story to unlock")+'</span></div>';
-      }).join("")+'</div></section>';
+  // Parse "Mark 1:21-28; Luke 4:31-37" -> {book:"Mark",chapter:1}
+  function portionRef(portion){
+    var m=String(portion||"").match(/([1-3]?\s?[A-Za-z]+)\s+(\d+)/);
+    return m?{book:m[1].trim(),chapter:Number(m[2])}:null;
   }
-
+  function readPortionBtn(portion,label){
+    var r=portionRef(portion); if(!r) return "";
+    return '<a class="btn secondary" href="#/bible/'+encodeURIComponent(r.book)+'/'+r.chapter+'">'+esc(label||("Read "+r.book+" "+r.chapter+" in the Bible"))+'</a>';
+  }
   // --- Music (her tracks, alternating) + sound effects ---
   var musicOn = localStorage.getItem("be-music") !== "off";
   var soundOn = localStorage.getItem("be-sound") !== "off";
@@ -159,10 +95,9 @@
   }
   function publishedTopics() { return S.topics().filter(function (t) { return t.published; }); }
 
-  // ---------- Home ----------
+  // ---------- Home: one clear next step ----------
   function viewHome() {
     var me = S.currentStudent();
-    var v = verseOfDay();
     var topics = publishedTopics();
     var next = null;
     topics.forEach(function (t) {
@@ -170,63 +105,53 @@
       t.items.forEach(function (it) { if (!next && !itemDone(t.id, it.id)) next = { topic: t, item: it }; });
     });
     var latest = topics.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); })[0];
-    app.innerHTML =
-      '<section class="hero">' + sceneImg("images/rainbow-hero.jpg","Rainbow over colourful hills","hero-img") +
-      '<div class="hero-body"><p class="mono">SUNDAY SCHOOL · AGES 8–12</p>' +
-      '<h1 class="hand">Bible Explorers</h1>' +
-      '<button type="button" class="verse verse-photo" id="verse-tap" style="background-image:linear-gradient(rgba(255,248,231,.88),rgba(255,248,231,.88)),url(' + asset("images/rainbow-hills.jpg") + ')"><p>“' + esc(v.text) + '”</p><p class="ref mono">' + esc(v.ref) + ' · VERSE OF THE DAY · TAP FOR ANOTHER</p></button>' +
-      (me
-        ? '<p>Hello, <strong>' + esc(me.name) + '</strong>! <span class="stars">' + "★".repeat(Math.min(totalStars(), 12)) + '</span></p>' +
-          '<p class="mono">' + totalPoints() + ' POINTS · ' + totalStars() + ' STARS</p>' +
-          (checkedInToday()
-            ? '<p class="feedback good">You are checked in for today. Well done!</p>'
-            : '<div class="btn-row"><button class="btn coral" id="checkin">I\'m here today</button></div>') +
-          (next ? '<div class="btn-row"><a class="btn" href="#/item/' + next.topic.id + '/' + next.item.id + '">Continue: ' + esc(next.item.title) + '</a></div>'
-                : '<p class="feedback good">You finished everything open right now. Great exploring!</p>')
-        : '<label for="name">What is your name?</label>' +
-          '<input id="name" autocomplete="name" placeholder="Type your name">' +
-          '<div class="btn-row"><button class="btn coral" id="start">Start exploring</button></div>' +
-          '<p class="small">Use the same name every week so your stars stay with you.</p>') +
-      "</div></section>" +
-      (latest ? '<section class="card topic-feature c-coral">' + sceneImg(topicImage(latest), latest.title, "feature-img") + '<p class="mono">THIS WEEK</p><h2 class="hand">' + esc(latest.title) + '</h2>' +
-        '<p>' + esc(latest.subtitle || "") + '</p><p class="mono">' + esc(latest.portion || "") +
-        (latest.date ? " · " + esc(fmtDate(latest.date)) : "") + '</p>' +
-        '<div class="btn-row"><a class="btn secondary" href="#/topic/' + latest.id + '">Open this topic</a></div></section>' : "") +
-      sceneStrip(["images/boat.jpg","images/well.jpg","images/market.jpg","images/oasis.jpg"]) +
-      stickerBook() +
-      '<section class="card flip-card c-violet"><p class="mono">MEMORY VERSE · TAP TO REVEAL</p>' +
-      '<button type="button" class="flip-btn" id="flip-verse"><span id="flip-front">Can you remember ' + esc(v.ref) + '? Tap to check!</span>' +
-      '<span id="flip-back" hidden>“' + esc(v.text) + '” — ' + esc(v.ref) + '</span></button></section>' +
-      '<section class="card c-turq"><h2 class="hand">Put it on your phone</h2>' +
-      '<p><strong>iPhone:</strong> tap Share, then “Add to Home Screen”.</p>' +
-      '<p><strong>Android:</strong> tap the three dots, then “Add to Home screen” or “Install app”.</p>' +
+
+    if (!me) {
+      app.innerHTML = pageHead("SUNDAY SCHOOL · AGES 8–12", "Bible Explorers", "Stories from the Bible, questions, and games.") +
+        '<section class="card welcome">' + sceneImg("images/app-icon.jpg", "Jesus and children, seen from behind", "welcome-img") +
+        '<h2 class="hand">Hello, explorer!</h2><p>First, tell us your name. Use the same name every week so your stars stay with you.</p>' +
+        '<label for="name">Your name</label><input id="name" autocomplete="name" placeholder="Type your name">' +
+        '<div class="btn-row"><button class="btn big" id="start">Start</button></div></section>';
+      document.getElementById("start").onclick = async function () {
+        var name = document.getElementById("name").value;
+        if (!name.trim()) { toast("Type your name first."); return; }
+        await S.ensureStudent(name);
+        await S.checkIn(S.currentStudent());
+        toast("Welcome, " + name.trim() + "! You are checked in.");
+        render();
+      };
+      return;
+    }
+
+    app.innerHTML = pageHead("HELLO, " + me.name.toUpperCase(), "Ready to explore?",
+      totalPoints() + " points · " + totalStars() + " stars so far") +
+      (checkedInToday()
+        ? '<p class="feedback good">✓ You are checked in for today.</p>'
+        : '<section class="card next-step"><h2 class="hand">First step</h2><p>Tell your teacher you are here today.</p>' +
+          '<div class="btn-row"><button class="btn big" id="checkin">I\'m here today</button></div></section>') +
+      (next
+        ? '<section class="card next-step">' + sceneImg(itemImage(next.topic, next.item), next.item.title, "feature-img") +
+          '<p class="mono eyebrow">YOUR NEXT STORY · ' + esc(next.topic.title.toUpperCase()) + '</p>' +
+          '<h2 class="hand">' + esc(next.item.title) + '</h2><p class="mono">' + esc(next.item.portion) + '</p>' +
+          '<div class="btn-row"><a class="btn big" href="#/item/' + next.topic.id + '/' + next.item.id + '">Read this story →</a></div></section>'
+        : '<section class="card next-step"><h2 class="hand">All done!</h2><p>You finished every story that is open. Well done, explorer!</p>' +
+          '<div class="btn-row"><a class="btn big" href="#/bible">Read the Bible →</a></div></section>') +
+      (latest && (!next || latest.id !== next.topic.id)
+        ? '<section class="card"><p class="mono eyebrow">THIS WEEK' + (latest.date ? " · " + esc(fmtDate(latest.date)).toUpperCase() : "") + '</p>' +
+          '<h2 class="hand">' + esc(latest.title) + '</h2><p>' + esc(latest.subtitle || "") + '</p>' +
+          '<div class="btn-row"><a class="btn secondary" href="#/topic/' + latest.id + '">See the stories</a></div></section>' : "") +
+      '<section class="card quiet"><h2 class="hand">On your phone</h2>' +
+      '<p><strong>iPhone:</strong> tap Share, then “Add to Home Screen”. <strong>Android:</strong> tap the three dots, then “Install app”.</p>' +
       '<div class="btn-row"><button class="btn secondary" id="install" ' + (deferredInstall ? "" : "disabled") + '>Install app</button>' +
       '<button class="btn secondary" id="notify-perm">Turn on alerts</button></div>' +
       '<p class="small">Alerts tell you when new material is ready. ' +
-      (S.mode === "supabase" ? "Your progress syncs to your teacher." : "Demo mode: progress is saved on this phone only until your teacher connects sync.") + '</p></section>';
+      (S.mode === "supabase" ? "Your progress syncs to your teacher." : "Demo mode: progress is saved on this phone only.") + '</p></section>';
 
-    var start = document.getElementById("start");
-    if (start) start.onclick = async function () {
-      var name = document.getElementById("name").value;
-      if (!name.trim()) { toast("Type your name first."); return; }
-      await S.ensureStudent(name);
-      await S.checkIn(S.currentStudent());
-      toast("Welcome, " + name.trim() + "! You are checked in.");
-      render();
-    };
     var ci = document.getElementById("checkin");
     if (ci) ci.onclick = async function () { await S.checkIn(me); toast("Checked in for today!"); render(); };
     var inst = document.getElementById("install");
     if (inst) inst.onclick = function () { if (deferredInstall) deferredInstall.prompt(); };
     document.getElementById("notify-perm").onclick = requestNotifyPermission;
-    var vt=document.getElementById("verse-tap");
-    if(vt) vt.onclick=function(){ verseOffset++; sfx("tap"); render(); };
-    var fv=document.getElementById("flip-verse");
-    if(fv) fv.onclick=function(){
-      var back=document.getElementById("flip-back"), front=document.getElementById("flip-front");
-      var show=back.hidden; back.hidden=!show; front.hidden=show; sfx(show?"good":"tap");
-    };
-    wireStrip();
   }
 
   function requestNotifyPermission() {
@@ -241,46 +166,48 @@
     }
   }
 
-  // ---------- Topics puzzle map ----------
+  // ---------- Topics (includes lesson dates) ----------
   function viewTopics() {
     var teacher = S.teacherUnlocked();
-    var topics = S.topics().filter(function (t) { return t.published || teacher; });
-    app.innerHTML = banner("images/rainbow-hills.jpg","Topic Map","Tap a puzzle piece. Finish stories to fill it with colour!","c-spring") +
-      sceneStrip(["images/tower-sea.jpg","images/olive-path.jpg","images/vineyard.jpg","images/garden-gate.jpg"]) +
-      '<p>Each puzzle piece is one week of material. Finish a piece to collect its stars.</p>' +
-      '<div class="grid topics">' + topics.map(function (t, i) {
+    var topics = S.topics().filter(function (t) { return t.published || teacher; })
+      .slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    app.innerHTML = pageHead("OUR LESSONS", "Topics", "Tap a topic. Read its stories, one by one.") +
+      (topics.length ? '<div class="grid topics">' + topics.map(function (t, i) {
         var st = topicStats(t);
-        return '<a class="topic-card ' + cyc(i) + '" href="#/topic/' + t.id + '">' + sceneImg(topicImage(t), t.title) +
-          '<div class="pad"><span class="piece-num" style="background:conic-gradient(#ff6b4a ' + st.pct + '%, #fff8e7 ' + st.pct + '%)">' + (i + 1) + '</span><p class="mono">PUZZLE PIECE ' + (i + 1) + (t.date ? " · " + esc(fmtDate(t.date)) : "") + '</p>' +
+        return '<a class="topic-card" href="#/topic/' + t.id + '">' + sceneImg(topicImage(t), t.title) +
+          '<div class="pad"><p class="mono eyebrow">' + (t.date ? esc(fmtDate(t.date)).toUpperCase() : "COMING SOON") + ' · ' + esc(t.portion || "") + '</p>' +
           '<h3>' + esc(t.title) + '</h3><p class="small">' + esc(t.subtitle || "") + '</p>' +
           (t.published ? "" : '<span class="chip draft">Draft — teacher only</span>') +
-          '<span class="chip' + (st.done === st.total && st.total ? " done" : "") + '">' + st.done + "/" + st.total + ' done</span>' +
-          '<span class="chip">' + st.points + ' points</span>' +
+          '<span class="chip' + (st.done === st.total && st.total ? " done" : "") + '">' + st.done + " of " + st.total + ' stories done</span>' +
           '<div class="progress"><div style="width:' + st.pct + '%"></div></div></div></a>';
-      }).join("") + "</div>" +
-      (topics.length ? "" : emptyState("images/oasis.jpg","No topics are open yet. Your teacher will publish the first one soon."));
-    wireStrip();
+      }).join("") + "</div>"
+      : emptyState("No topics are open yet. Your teacher will publish the first one soon."));
   }
 
   function viewTopic(id) {
     var topic = S.topics().filter(function (t) { return t.id === id; })[0];
     if (!topic || (!topic.published && !S.teacherUnlocked())) {
-      app.innerHTML = '<div class="notice warn">This topic is not open yet.</div><p><a href="#/topics">Back to topics</a></p>'; return;
+      app.innerHTML = '<div class="notice warn">This topic is not open yet.</div><p><a href="#/topics">← Back to topics</a></p>'; return;
     }
     var st = topicStats(topic);
-    app.innerHTML = '<p><a href="#/topics">← Topic map</a></p>' +
-      '<section class="hero">' + sceneImg(topicImage(topic), topic.title,"hero-img") + '<div class="hero-body">' +
-      '<p class="mono">' + esc(topic.portion || "") + (topic.date ? " · " + esc(fmtDate(topic.date)) : "") + '</p>' +
+    var nextItem = topic.items.filter(function (it) { return !itemDone(topic.id, it.id); })[0];
+    app.innerHTML = '<p><a class="back" href="#/topics">← Topics</a></p>' +
+      '<section class="hero">' + sceneImg(topicImage(topic), topic.title, "hero-img") + '<div class="hero-body">' +
+      '<p class="mono eyebrow">' + esc(topic.portion || "") + (topic.date ? " · " + esc(fmtDate(topic.date)) : "") + '</p>' +
       '<h1 class="hand">' + esc(topic.title) + '</h1><p>' + esc(topic.subtitle || "") + '</p>' +
-      (topic.verse ? '<div class="verse verse-photo" style="background-image:linear-gradient(rgba(255,248,231,.9),rgba(255,248,231,.9)),url(' + asset(topic.id==="parables-of-jesus"?"images/vineyard.jpg":"images/oasis.jpg") + ')"><p>“' + esc(topic.verse.text) + '”</p><p class="ref mono">' + esc(topic.verse.ref) + '</p></div>' : "") +
+      (topic.verse ? '<div class="verse"><p>“' + esc(topic.verse.text) + '”</p><p class="ref mono">' + esc(topic.verse.ref) + '</p></div>' : "") +
       '<div class="progress"><div style="width:' + st.pct + '%"></div></div>' +
-      '<p class="mono">' + st.done + "/" + st.total + ' DONE · ' + st.points + ' POINTS · ' + st.stars + ' STARS</p>' +
+      '<p class="mono">' + st.done + " OF " + st.total + ' STORIES DONE · ' + st.points + ' POINTS · ' + st.stars + ' STARS</p>' +
+      (nextItem ? '<div class="btn-row"><a class="btn big" href="#/item/' + topic.id + '/' + nextItem.id + '">' +
+        (st.done ? "Continue: " : "Start: ") + esc(nextItem.title) + ' →</a></div>'
+        : '<p class="feedback good">✓ You finished this topic. Well done!</p>') +
       "</div></section>" +
+      '<h2 class="hand section-title">The stories</h2>' +
       '<div class="grid items">' + topic.items.map(function (it, i) {
         var p = itemDone(topic.id, it.id);
-        return '<a class="item-card ' + cyc(i) + '" href="#/item/' + topic.id + '/' + it.id + '">' + sceneImg(itemImage(topic,it), it.title) +
-          '<div class="pad"><p class="mono">STORY ' + (i + 1) + ' · ' + esc(it.portion) + '</p><h3>' + esc(it.title) + '</h3>' +
-          (p ? '<span class="chip done">Done · ' + p.score + "/" + p.max_score + ' · ' + "★".repeat(p.stars) + '</span>'
+        return '<a class="item-card" href="#/item/' + topic.id + '/' + it.id + '">' + sceneImg(itemImage(topic, it), it.title) +
+          '<div class="pad"><p class="mono eyebrow">STORY ' + (i + 1) + ' · ' + esc(it.portion) + '</p><h3>' + esc(it.title) + '</h3>' +
+          (p ? '<span class="chip done">✓ Done · ' + p.score + "/" + p.max_score + ' · ' + "★".repeat(p.stars) + '</span>'
              : '<span class="chip">Not done yet</span>') + "</div></a>";
       }).join("") + "</div>";
   }
@@ -297,17 +224,18 @@
     var state = { qScore: 0, qAnswered: 0, gameScore: null, gameMax: 0 };
     var qMax = item.questions.length * 10;
 
-    app.innerHTML = '<p><a href="#/topic/' + topic.id + '">← ' + esc(topic.title) + '</a></p>' +
-      '<section class="hero"><div class="scene-wrap">' + sceneImg(itemImage(topic,item), item.title,"hero-img") +
-      [18,50,82].map(function(x,i){ return '<button type="button" class="hotspot '+cyc(i)+'" style="left:'+x+'%;top:'+(i===1?62:30)+'%" data-hotspot="'+i+'" aria-label="Tap for a fun fact">★</button>'; }).join("") +
-      '</div><p class="hotspot-fact" id="hotspot-fact" hidden></p><div class="hero-body">' +
-      '<p class="mono">' + esc(item.portion) + '</p><h1 class="hand">' + esc(item.title) + '</h1>' +
-      '<p>' + esc(item.story) + '</p></div></section>' +
-      '<section class="card"><h2 class="hand">Questions</h2><div id="questions"></div></section>' +
-      '<section class="card"><h2 class="hand">' + esc(item.game.title) + '</h2><div id="game"></div></section>' +
-      '<section class="card" id="finish-card"><h2 class="hand">Finish</h2>' +
+    app.innerHTML = '<p><a class="back" href="#/topic/' + topic.id + '">← ' + esc(topic.title) + '</a></p>' +
+      '<section class="hero">' + sceneImg(itemImage(topic,item), item.title,"hero-img") + '<div class="hero-body">' +
+      '<p class="mono eyebrow">STEP 1 · READ THE STORY · ' + esc(item.portion) + '</p><h1 class="hand">' + esc(item.title) + '</h1>' +
+      '<p class="story-text">' + esc(item.story) + '</p>' +
+      (item.image2 ? '<figure class="story-figure">' + sceneImg(item.image2, item.image2Caption || item.title, "story-img") +
+        (item.image2Caption ? '<figcaption class="small">' + esc(item.image2Caption) + '</figcaption>' : "") + '</figure>' : "") +
+      '<div class="btn-row">' + readPortionBtn(item.portion) + '</div></div></section>' +
+      '<section class="card"><p class="mono eyebrow">STEP 2</p><h2 class="hand">Questions</h2><p class="small">Tap one answer for each question.</p><div id="questions"></div></section>' +
+      '<section class="card"><p class="mono eyebrow">STEP 3 · PLAY</p><h2 class="hand">' + esc(item.game.title) + '</h2><div id="game"></div></section>' +
+      '<section class="card" id="finish-card"><p class="mono eyebrow">STEP 4</p><h2 class="hand">Finish</h2>' +
       '<p id="finish-text">Answer the questions and play the game, then tap Finish.</p>' +
-      '<div class="btn-row"><button class="btn coral" id="finish" disabled>Finish and collect stars</button></div></section>';
+      '<div class="btn-row"><button class="btn big" id="finish" disabled>Finish and collect stars</button></div></section>';
 
     function maybeEnable() {
       var done = state.qAnswered === item.questions.length && state.gameScore !== null;
@@ -340,12 +268,6 @@
       wrap.appendChild(fb); qBox.appendChild(wrap);
     });
 
-    app.querySelectorAll("[data-hotspot]").forEach(function(b){
-      b.onclick=function(){
-        var f=document.getElementById("hotspot-fact");
-        f.hidden=false; f.textContent="★ "+factFor(item,topic); sfx("tap"); starBurst(b);
-      };
-    });
     renderGame(document.getElementById("game"), item.game, function (score, max) {
       state.gameScore = score; state.gameMax = max; maybeEnable();
     });
@@ -369,7 +291,7 @@
       fc.innerHTML='<img class="scene hero-img" src="' + asset("images/celebration.jpg") + '" alt="Celebration bunting painting">' +
         '<p class="confetti" aria-hidden="true">★ ● ★ ● ★ ● ★</p><h2 class="hand">Well done, explorer!</h2><p class="stars" style="font-size:22px">'+"★".repeat(row.stars)+'</p>' +
         '<p>'+score+'/'+max+' points. Your teacher can see your stars.</p>' +
-        '<div class="btn-row"><a class="btn coral" href="#/topic/'+topic.id+'">Back to the topic</a></div>';
+        '<div class="btn-row"><a class="btn" href="#/topic/'+topic.id+'">Back to the topic</a></div>';
       fc.scrollIntoView();
     };
   }
@@ -603,22 +525,7 @@
     box.appendChild(fb);
   }
 
-  // ---------- Lessons history ----------
-  function viewLessons() {
-    var topics = publishedTopics().slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
-    app.innerHTML = banner("images/olive-path.jpg","Lessons","Every week we have explored, newest first.","c-mustard") +
-      sceneStrip(["images/market.jpg","images/boat.jpg","images/well.jpg","images/tower-sea.jpg"]) +
-      (topics.length ? "" : emptyState("images/well.jpg","No lessons yet. Your first adventure is coming soon!")) +
-      topics.map(function (t, ti) {
-        var st = topicStats(t);
-        return '<section class="card lesson-card ' + cyc(ti) + '">' + sceneImg(topicImage(t), t.title, "feature-img") + '<p class="mono">' + (t.date ? esc(fmtDate(t.date)) : "DATE TO COME") + ' · ' + esc(t.portion || "") + '</p>' +
-          '<h2 class="hand">' + esc(t.title) + '</h2><p>' + esc(t.subtitle || "") + '</p>' +
-          '<span class="chip' + (st.done === st.total && st.total ? " done" : "") + '">' + st.done + "/" + st.total + ' stories done</span>' +
-          '<span class="chip">' + st.points + ' points</span>' +
-          '<div class="btn-row"><a class="btn secondary" href="#/topic/' + t.id + '">Open</a></div></section>';
-      }).join("");
-    wireStrip();
-  }
+  function viewLessons(){ location.hash="#/topics"; }
 
   // ---------- Notifications ----------
   function viewNotifications() {
@@ -626,12 +533,11 @@
     var list = S.notifications().filter(function (n) {
       return teacher || n.audience === "students" || n.audience === "all";
     });
-    app.innerHTML = banner("images/tower-sea.jpg","Alerts","New material and finished stories land here.","c-turq") +
-      sceneStrip(["images/rainbow-hills.jpg","images/garden-gate.jpg","images/oasis.jpg","images/boat.jpg"]) +
-      (list.length ? list.map(function (n, ni) {
-        return '<section class="card ' + cyc(ni) + '"><p class="mono">' + esc(new Date(n.created_at).toLocaleString()) +
+    app.innerHTML = pageHead("ALERTS", "Alerts", "New material and finished stories land here.") +
+      (list.length ? list.map(function (n) {
+        return '<section class="card"><p class="mono eyebrow">' + esc(new Date(n.created_at).toLocaleString()) +
           ' · FOR ' + esc(String(n.audience).toUpperCase()) + '</p><h3>' + esc(n.title) + '</h3><p>' + esc(n.body) + "</p></section>";
-      }).join("") : emptyState("images/oasis.jpg","No alerts yet. New material and finished stories will appear here.")) +
+      }).join("") : emptyState("No alerts yet. New material will appear here.")) +
       '<div class="btn-row"><button class="btn secondary" id="mark-read">Mark all as read</button>' +
       '<button class="btn secondary" id="notify-perm2">Turn on phone alerts</button></div>';
     document.getElementById("mark-read").onclick = function () {
@@ -639,7 +545,6 @@
       updateBell(); toast("All caught up.");
     };
     document.getElementById("notify-perm2").onclick = requestNotifyPermission;
-    wireStrip();
   }
 
   function updateBell() {
@@ -653,7 +558,7 @@
   // ---------- Teacher ----------
   function viewTeacher() {
     if (!S.teacherUnlocked()) {
-      app.innerHTML = banner("images/market.jpg","Teacher","Welcome back, teacher.","c-violet") +
+      app.innerHTML = pageHead("TEACHER", "Teacher", "Welcome back, teacher.") +
         (S.mode === "supabase"
           ? '<section class="card"><p>Sign in with your teacher account.</p>' +
             '<label for="t-email">Email</label><input id="t-email" type="email" autocomplete="username">' +
@@ -694,19 +599,18 @@
         stars: rows.reduce(function (a, p) { return a + p.stars; }, 0) };
     }
 
-    app.innerHTML = banner("images/market.jpg","Teacher Dashboard","","c-violet") +
-      sceneStrip(["images/rainbow-hero.jpg","images/vineyard.jpg","images/well.jpg","images/olive-path.jpg"]) +
+    app.innerHTML = pageHead("TEACHER", "Teacher Dashboard", "") +
       '<p class="mono">' + (S.mode === "supabase" ? "SYNCED WITH SUPABASE · LIVE" : "DEMO MODE · THIS DEVICE ONLY") + '</p>' +
       '<div class="btn-row"><button class="btn secondary small" id="t-refresh">Refresh data</button>' +
       '<button class="btn secondary small" id="t-lock">Lock teacher view</button></div>' +
 
-      '<section class="card c-coral"><h2 class="hand">Finished stories</h2>' +
+      '<section class="card"><h2 class="hand">Finished stories</h2>' +
       (recent.length ? recent.map(function (n) {
         return '<p><strong>' + esc(n.title) + '</strong><br><span class="small">' + esc(n.body) + " · " +
           esc(new Date(n.created_at).toLocaleString()) + "</span></p>";
       }).join("") : "<p>No completions yet. When a student finishes, it appears here (live, when sync is connected).</p>") + "</section>" +
 
-      '<section class="card c-turq"><h2 class="hand">Attendance</h2>' +
+      '<section class="card"><h2 class="hand">Attendance</h2>' +
       '<label for="att-date">Date</label><input id="att-date" type="date" value="' + esc(date) + '">' +
       '<p class="mono">' + Object.keys(presentIds).length + " HERE · " +
       students.filter(function (s) { return !presentIds[s.id]; }).length + " NOT HERE</p>" +
@@ -721,7 +625,7 @@
       '<label for="new-student">Add a student to the roster</label><input id="new-student" placeholder="Student name">' +
       '<div class="btn-row"><button class="btn secondary" id="add-student">Add student</button></div></section>' +
 
-      '<section class="card c-mustard"><h2 class="hand">Scores</h2><div class="table-wrap"><table>' +
+      '<section class="card"><h2 class="hand">Scores</h2><div class="table-wrap"><table>' +
       '<thead><tr><th>Student</th><th>Stories</th><th>Points</th><th>Stars</th><th>Per topic</th></tr></thead><tbody>' +
       students.map(function (s) {
         var t = studentTotals(s.id);
@@ -734,13 +638,13 @@
           "</td><td>" + (per || "—") + "</td></tr>";
       }).join("") + "</tbody></table></div></section>" +
 
-      '<section class="card c-spring"><h2 class="hand">Topics &amp; publishing</h2>' +
+      '<section class="card"><h2 class="hand">Topics &amp; publishing</h2>' +
       '<p>Publishing a topic alerts every student that new material is ready.</p>' +
       topics.map(function (t) {
         return '<div class="card teacher-topic" style="margin:8px 0">' + sceneImg(topicImage(t), t.title, "thumb-img") + '<h3>' + esc(t.title) + "</h3>" +
           '<p class="mono">' + t.items.length + " STORIES · " + (t.published ? "PUBLISHED" : "DRAFT") +
           (t.date ? " · " + esc(fmtDate(t.date)) : "") + "</p>" +
-          '<div class="btn-row"><button class="btn ' + (t.published ? "secondary" : "coral") + ' small" data-publish="' + t.id + '">' +
+          '<div class="btn-row"><button class="btn ' + (t.published ? "secondary" : "") + ' small" data-publish="' + t.id + '">' +
           (t.published ? "Unpublish" : "Publish & alert students") + "</button>" +
           '<a class="btn secondary small" href="#/topic/' + t.id + '">Preview</a></div></div>';
       }).join("") + "</section>" +
@@ -759,7 +663,6 @@
       '<label><input type="checkbox" id="nt-publish" style="width:auto;min-height:auto"> Publish now and alert students</label>' +
       '<div class="btn-row"><button class="btn" id="nt-add">Add topic</button></div></section>';
 
-    wireStrip();
     document.getElementById("t-refresh").onclick = async function () { await S.refresh(); render(); };
     document.getElementById("t-lock").onclick = function () { S.lockTeacher(); render(); };
     document.getElementById("att-date").onchange = function (e) { viewTeacher._date = e.target.value; render(); };
@@ -791,11 +694,11 @@
       var id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + Date.now().toString(36);
       var topic = {
         id: id, title: title, subtitle: "", date: document.getElementById("nt-date").value,
-        portion: document.getElementById("nt-portion").value.trim(), scene: "hills", image: "images/rainbow-hills.jpg", colour: "#ff6b4a",
+        portion: document.getElementById("nt-portion").value.trim(), scene: "hills", image: "images/scroll-lamp.jpg",
         verse: null, published: document.getElementById("nt-publish").checked,
         items: [{
           id: id + "-1", title: document.getElementById("nt-story-title").value.trim() || title,
-          scene: "hills", image: "images/garden-gate.jpg", portion: document.getElementById("nt-portion").value.trim(),
+          scene: "hills", image: "images/scroll-lamp.jpg", portion: document.getElementById("nt-portion").value.trim(),
           story: document.getElementById("nt-story").value.trim(),
           questions: [{ q: document.getElementById("nt-q").value.trim() || "What did you learn?",
             options: [document.getElementById("nt-a").value.trim() || "God loves us",
@@ -811,18 +714,125 @@
     };
   }
 
+  // ---------- Bible reader (World English Bible via bible-api.com) ----------
+  var BOOKS = [
+    ["Genesis",50],["Exodus",40],["Leviticus",27],["Numbers",36],["Deuteronomy",34],["Joshua",24],["Judges",21],["Ruth",4],
+    ["1 Samuel",31],["2 Samuel",24],["1 Kings",22],["2 Kings",25],["1 Chronicles",29],["2 Chronicles",36],["Ezra",10],
+    ["Nehemiah",13],["Esther",10],["Job",42],["Psalms",150],["Proverbs",31],["Ecclesiastes",12],["Song of Solomon",8],
+    ["Isaiah",66],["Jeremiah",52],["Lamentations",5],["Ezekiel",48],["Daniel",12],["Hosea",14],["Joel",3],["Amos",9],
+    ["Obadiah",1],["Jonah",4],["Micah",7],["Nahum",3],["Habakkuk",3],["Zephaniah",3],["Haggai",2],["Zechariah",14],["Malachi",4],
+    ["Matthew",28],["Mark",16],["Luke",24],["John",21],["Acts",28],["Romans",16],["1 Corinthians",16],["2 Corinthians",13],
+    ["Galatians",6],["Ephesians",6],["Philippians",4],["Colossians",4],["1 Thessalonians",5],["2 Thessalonians",3],
+    ["1 Timothy",6],["2 Timothy",4],["Titus",3],["Philemon",1],["Hebrews",13],["James",5],["1 Peter",5],["2 Peter",3],
+    ["1 John",5],["2 John",1],["3 John",1],["Jude",1],["Revelation",22]
+  ];
+  function bookChapters(name) {
+    var b = BOOKS.filter(function (x) { return x[0].toLowerCase() === String(name).toLowerCase(); })[0];
+    return b ? b[1] : 0;
+  }
+  function canonicalBook(name) {
+    var n = String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
+    if (n === "psalm") n = "psalms";
+    var b = BOOKS.filter(function (x) { return x[0].toLowerCase() === n; })[0];
+    return b ? b[0] : null;
+  }
+
+  function viewBible(bookParam, chapterParam) {
+    var last = null;
+    try { last = JSON.parse(localStorage.getItem("be:lastRead") || "null"); } catch (e) {}
+    var book = canonicalBook(bookParam ? decodeURIComponent(bookParam) : (last && last.book)) || "John";
+    var maxCh = bookChapters(book);
+    var chapter = Math.min(Math.max(1, Number(chapterParam) || (last && last.book === book ? last.chapter : 1) || 1), maxCh || 1);
+    var fontStep = Number(localStorage.getItem("be:bibleFont") || 0);
+
+    app.innerHTML = pageHead("READ GOD'S WORD", "The Bible", "Pick a book and a chapter. Take your time.") +
+      '<section class="card bible-tools">' +
+      '<form id="bible-jump"><label for="bible-ref">Go to a place in the Bible</label>' +
+      '<div class="jump-row"><input id="bible-ref" placeholder="Try: John 5" autocomplete="off">' +
+      '<button class="btn" type="submit">Go</button></div></form>' +
+      '<label for="bible-book">Book</label><select id="bible-book">' +
+      '<optgroup label="Start here">' + ["Genesis","Psalms","Matthew","Mark","Luke","John","Acts"].map(function (b) {
+        return '<option' + (b === book ? " selected" : "") + '>' + b + '</option>'; }).join("") + '</optgroup>' +
+      '<optgroup label="All books">' + BOOKS.map(function (b) {
+        return '<option' + (b[0] === book ? " selected" : "") + '>' + b[0] + '</option>'; }).join("") + '</optgroup></select>' +
+      '<p class="mono eyebrow" style="margin-top:14px">CHAPTER</p><div class="chapter-grid" id="chapter-grid">' +
+      Array.from({ length: maxCh }, function (_, i) {
+        return '<a class="chapter-btn' + (i + 1 === chapter ? " current" : "") + '" href="#/bible/' +
+          encodeURIComponent(book) + '/' + (i + 1) + '">' + (i + 1) + '</a>';
+      }).join("") + '</div></section>' +
+      '<section class="card bible-page">' +
+      '<div class="bible-head"><h2 class="hand">' + esc(book) + ' ' + chapter + '</h2>' +
+      '<div class="font-tools" role="group" aria-label="Text size">' +
+      '<button type="button" class="btn secondary small" id="font-down" aria-label="Smaller text">A−</button>' +
+      '<button type="button" class="btn secondary small" id="font-up" aria-label="Bigger text">A+</button></div></div>' +
+      '<p class="mono eyebrow">WORLD ENGLISH BIBLE</p>' +
+      '<div id="bible-text" class="bible-text" style="font-size:' + (17 + fontStep * 2) + 'px"><p class="small">Loading ' +
+      esc(book) + ' ' + chapter + '…</p></div>' +
+      '<div class="btn-row bible-nav">' +
+      (chapter > 1 ? '<a class="btn secondary" href="#/bible/' + encodeURIComponent(book) + '/' + (chapter - 1) + '">← Chapter ' + (chapter - 1) + '</a>' : "") +
+      (chapter < maxCh ? '<a class="btn" href="#/bible/' + encodeURIComponent(book) + '/' + (chapter + 1) + '">Chapter ' + (chapter + 1) + ' →</a>' : "") +
+      '</div></section>';
+
+    document.getElementById("bible-book").onchange = function (e) {
+      location.hash = "#/bible/" + encodeURIComponent(e.target.value) + "/1";
+    };
+    document.getElementById("bible-jump").onsubmit = function (e) {
+      e.preventDefault();
+      var v = document.getElementById("bible-ref").value.trim();
+      var m = v.match(/^([1-3]?\s?[A-Za-z ]+?)\s*(\d+)?(?::\d+)?$/);
+      var bk = m && canonicalBook(m[1]);
+      if (!bk) { toast("Try a book and chapter, like John 5."); return; }
+      location.hash = "#/bible/" + encodeURIComponent(bk) + "/" + (m[2] || 1);
+    };
+    function setFont(d) {
+      fontStep = Math.min(3, Math.max(-1, fontStep + d));
+      localStorage.setItem("be:bibleFont", String(fontStep));
+      document.getElementById("bible-text").style.fontSize = (17 + fontStep * 2) + "px";
+    }
+    document.getElementById("font-up").onclick = function () { setFont(1); };
+    document.getElementById("font-down").onclick = function () { setFont(-1); };
+
+    var box = document.getElementById("bible-text");
+    var cacheKey = "be:bible:" + book + ":" + chapter;
+    function showVerses(verses, note) {
+      box.innerHTML = (note ? '<p class="small">' + esc(note) + '</p>' : "") +
+        verses.map(function (v) {
+          return '<p class="verse-line"><sup class="verse-num">' + v.verse + '</sup> ' + esc(String(v.text).trim()) + '</p>';
+        }).join("");
+    }
+    fetch("https://bible-api.com/" + encodeURIComponent(book) + "+" + chapter + "?translation=web")
+      .then(function (r) { if (!r.ok) throw new Error("bad response"); return r.json(); })
+      .then(function (data) {
+        if (!data.verses || !data.verses.length) throw new Error("empty");
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify(data.verses));
+          localStorage.setItem("be:lastRead", JSON.stringify({ book: book, chapter: chapter }));
+        } catch (e) {}
+        if (document.getElementById("bible-text") === box) showVerses(data.verses);
+      })
+      .catch(function () {
+        var cached = null;
+        try { cached = JSON.parse(localStorage.getItem(cacheKey) || "null"); } catch (e) {}
+        if (document.getElementById("bible-text") !== box) return;
+        if (cached) showVerses(cached, "You are offline. This is the copy saved on this phone.");
+        else box.innerHTML = '<p><strong>We could not load this chapter.</strong></p>' +
+          '<p>Check your internet, then tap the chapter number again. Chapters you have read before can open offline.</p>';
+      });
+  }
+
   // ---------- Router / boot ----------
   function render() {
     var hash = location.hash || "#/home";
     var parts = hash.replace(/^#\//, "").split("/");
     var tab = parts[0] || "home";
     document.querySelectorAll(".tabbar a").forEach(function (a) {
-      a.classList.toggle("active", a.dataset.tab === tab || (tab === "topic" && a.dataset.tab === "topics") || (tab === "item" && a.dataset.tab === "topics"));
+      a.classList.toggle("active", a.dataset.tab === tab || ((tab === "topic" || tab === "item" || tab === "lessons") && a.dataset.tab === "topics"));
     });
     if (tab === "topics") viewTopics();
     else if (tab === "topic") viewTopic(parts[1]);
     else if (tab === "item") viewItem(parts[1], parts[2]);
-    else if (tab === "lessons") viewLessons();
+    else if (tab === "lessons") viewTopics();
+    else if (tab === "bible") viewBible(parts[1], parts[2]);
     else if (tab === "teacher") viewTeacher();
     else if (tab === "notifications") viewNotifications();
     else viewHome();
@@ -844,7 +854,7 @@
       browserNotify("Story finished", payload.student_name + " scored " + payload.score + "/" + payload.max_score + ".");
     }
     // Live refresh of teacher/topics screens when remote data changes.
-    if ((type === "refresh" || type === "topics") && /#\/(teacher|topics|home|lessons)/.test(location.hash || "#/home")) {
+    if ((type === "refresh" || type === "topics") && /#\/(teacher|topics|home)/.test(location.hash || "#/home")) {
       if (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
       render();
     }

@@ -1,6 +1,6 @@
 // Bible Explorers service worker: cache the app shell so it installs
 // and opens offline. Bump CACHE when you deploy new material in data.js.
-const CACHE = "bible-explorers-v6";
+const CACHE = "bible-explorers-v7";
 const SHELL = [
   "./", "./index.html", "./styles.css", "./config.js", "./data.js",
   "./store.js", "./assets.js", "./app.js", "./manifest.webmanifest", "./icons/icon.svg"
@@ -22,6 +22,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   // Never cache Supabase API/Realtime or auth traffic.
   if (url.hostname.endsWith("supabase.co")) return;
+  if (url.hostname === "bible-api.com") return; // Bible text: live, cached in localStorage by app
   if (event.request.method !== "GET") return;
   event.respondWith(
     fetch(event.request)
