@@ -280,3 +280,38 @@ body{font-family:"Montserrat",system-ui,-apple-system,sans-serif;font-size:clamp
 
 /* Homemade Apple kept as small accent headings only */
 .section-head{font-family:"Homemade Apple",cursive;font-weight:400;font-size:clamp(17px,2.6vw,21px);line-height:1.55;letter-spacing:0}
+
+/* --- Bible navigation: selector bar + bottom sheet picker --- */
+.reader-bar{display:flex;align-items:center;gap:8px;margin:4px 0 14px;flex-wrap:wrap}
+.reader-bar .reader-pills{margin-left:auto}
+.selector-btn{min-height:48px;padding:10px 18px;border-radius:999px;border:1px solid #3d4a63;background:#2b3345;color:#fff;font:inherit;font-weight:700;font-size:15.5px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.selector-btn.narrow{padding:10px 14px}
+.selector-btn .chev{color:#e8c87a;font-size:13px}
+.selector-btn:active,.reader-pill:active{transform:scale(.97)}
+.reader-title-btn{background:none;border:none;padding:0;margin:0;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.chapter-pill-label{background:none;border:none;color:#fff;font:inherit;font-weight:700;font-size:15.5px;cursor:pointer;min-height:48px;padding:8px 14px;border-radius:999px}
+.jump-row.compact{max-width:420px;margin:14px auto 4px}
+body.sheet-open{overflow:hidden}
+.sheet-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:60;opacity:0;transition:opacity .22s}
+.sheet-backdrop.show{opacity:1}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:640px;margin-inline:auto;background:#171c28;border:1px solid #333f56;border-bottom:none;border-radius:24px 24px 0 0;max-height:82dvh;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .24s ease;box-shadow:0 -12px 40px rgba(0,0,0,.55);padding-bottom:env(safe-area-inset-bottom)}
+.sheet.show{transform:translateY(0)}
+.sheet-handle{width:44px;height:5px;border-radius:999px;background:#4a5872;margin:10px auto 2px;flex:none}
+.sheet-head{display:flex;align-items:center;gap:10px;padding:10px 18px 6px;flex:none}
+.sheet-title{font-family:"Playfair Display",Georgia,serif;font-size:23px;margin:0;flex:1;color:#fff}
+.sheet-back{min-height:48px;padding:8px 14px;border-radius:999px;border:1px solid #3d4a63;background:#2b3345;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.sheet-close{width:48px;height:48px;border-radius:50%;border:none;background:#2b3345;color:#fff;font-size:17px;cursor:pointer;flex:none}
+.sheet-search{padding:8px 18px 4px;flex:none}
+.sheet-search input{width:100%;min-height:52px;border-radius:14px;border:1px solid #3d4a63;background:#0f141f;color:#fff;padding:12px 16px;font:inherit;font-size:16px}
+.sheet-search input::placeholder{color:#b5b5b5}
+.sheet-body{overflow-y:auto;padding:6px 18px 26px;-webkit-overflow-scrolling:touch}
+.sheet-body .group-label{margin:20px 0 6px}
+.sheet-book-list{display:flex;flex-direction:column}
+.sheet-book{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:12px 6px;background:none;border:none;border-bottom:1px solid #2a3247;color:#fff;font:inherit;font-size:18px;font-weight:600;text-align:left;cursor:pointer}
+.sheet-book-meta{color:#c6c6c6;font-size:13.5px;font-weight:600;flex:none}
+.sheet-book.current{color:#e8c87a}
+.sheet-book:active{background:#232b3d}
+.sheet-empty{padding:24px 4px;font-size:16px}
+.sheet-chapters{margin-top:14px}
+.sheet-chapters .chapter-btn{min-height:54px;font:inherit;cursor:pointer}
+@media (min-width:700px){.sheet{bottom:24px;border-radius:24px;border-bottom:1px solid #333f56;max-height:78dvh}}

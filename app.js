@@ -806,32 +806,108 @@
     var GROUPS = [["Start Here",["Genesis","Psalms","Matthew","Mark","Luke","John","Acts"]],
       ["Old Testament",BOOKS.slice(0,39).map(function(b){return b[0];})],
       ["New Testament",BOOKS.slice(39).map(function(b){return b[0];})]];
+    var bookIdx = BOOKS.map(function(b){return b[0];}).indexOf(book);
+    var prevRef = chapter > 1 ? [book, chapter-1] : (bookIdx > 0 ? [BOOKS[bookIdx-1][0], BOOKS[bookIdx-1][1]] : null);
+    var nextRef = chapter < maxCh ? [book, chapter+1] : (bookIdx < BOOKS.length-1 ? [BOOKS[bookIdx+1][0], 1] : null);
+    function refHref(r){ return "#/bible/" + encodeURIComponent(r[0]) + "/" + r[1]; }
     app.innerHTML =
-      '<div class="bible-page"><div class="reader-top"><span class="reader-pills">' +
+      '<div class="bible-page">' +
+      '<div class="reader-bar">' +
+      '<button type="button" class="selector-btn" id="open-books" aria-haspopup="dialog"><span>' + esc(book) + '</span><span class="chev" aria-hidden="true">▾</span></button>' +
+      '<button type="button" class="selector-btn narrow" id="open-chapters" aria-haspopup="dialog"><span>Ch ' + chapter + '</span><span class="chev" aria-hidden="true">▾</span></button>' +
+      '<span class="reader-pills">' +
       '<button type="button" class="reader-pill" id="font-up" aria-label="Text size">Tt</button>' +
       '<span class="reader-pill static">WEB</span></span></div>' +
-      '<section class="reader"><h1 class="reader-title">' + esc(book) + ' ' + chapter + '</h1>' +
+      '<section class="reader"><button type="button" class="reader-title-btn" id="title-books" aria-haspopup="dialog">' +
+      '<h1 class="reader-title">' + esc(book) + ' ' + chapter + '</h1></button>' +
       '<div id="bible-text" class="bible-text" style="font-size:' + (18 + fontStep * 2) + 'px"><p class="small">Loading ' +
       esc(book) + ' ' + chapter + '…</p></div></section>' +
       '<div class="chapter-pill">' +
-      (chapter > 1 ? '<a href="#/bible/' + encodeURIComponent(book) + '/' + (chapter - 1) + '" aria-label="Previous chapter">‹</a>' : '<span class="off">‹</span>') +
-      '<span class="chapter-pill-label">' + esc(book) + ' ' + chapter + '</span>' +
-      (chapter < maxCh ? '<a href="#/bible/' + encodeURIComponent(book) + '/' + (chapter + 1) + '" aria-label="Next chapter">›</a>' : '<span class="off">›</span>') +
-      '</div></div>' +
-      '<section class="bible-picker"><h2 class="section-head">Books</h2>' +
-      '<form id="bible-jump" class="jump-row"><input id="bible-ref" placeholder="Go to… try John 5" autocomplete="off">' +
-      '<button class="btn" type="submit">Go</button></form>' +
-      GROUPS.map(function (g) {
-        return '<p class="group-label">' + g[0].toUpperCase() + '</p><div class="book-list">' +
-          g[1].map(function (b) {
-            return '<a class="book-row' + (b === book ? " current" : "") + '" href="#/bible/' + encodeURIComponent(b) + '/1">' + esc(b) + '</a>';
+      (prevRef ? '<a href="' + refHref(prevRef) + '" aria-label="Previous chapter, ' + esc(prevRef[0]) + ' ' + prevRef[1] + '">‹</a>' : '<span class="off">‹</span>') +
+      '<button type="button" class="chapter-pill-label" id="pill-books" aria-haspopup="dialog">' + esc(book) + ' ' + chapter + ' <span aria-hidden="true">▾</span></button>' +
+      (nextRef ? '<a href="' + refHref(nextRef) + '" aria-label="Next chapter, ' + esc(nextRef[0]) + ' ' + nextRef[1] + '">›</a>' : '<span class="off">›</span>') +
+      '</div>' +
+      '<form id="bible-jump" class="jump-row compact"><input id="bible-ref" placeholder="Go to… try John 5" autocomplete="off" aria-label="Go to a Bible reference">' +
+      '<button class="btn" type="submit">Go</button></form></div>' +
+      '<div class="sheet-backdrop" id="sheet-backdrop" hidden></div>' +
+      '<div class="sheet" id="bible-sheet" role="dialog" aria-modal="true" aria-label="Choose a book and chapter" hidden>' +
+      '<div class="sheet-handle" aria-hidden="true"></div>' +
+      '<div class="sheet-head"><button type="button" class="sheet-back" id="sheet-back" hidden>‹ Books</button>' +
+      '<h2 class="sheet-title" id="sheet-title">Choose a book</h2>' +
+      '<button type="button" class="sheet-close" id="sheet-close" aria-label="Close">✕</button></div>' +
+      '<div class="sheet-search" id="sheet-search-wrap"><input id="sheet-search" type="search" placeholder="Search books…" autocomplete="off" aria-label="Search books"></div>' +
+      '<div class="sheet-body" id="sheet-body"></div></div>';
+
+    // ----- Bottom-sheet book/chapter picker -----
+    var sheet = document.getElementById("bible-sheet");
+    var backdrop = document.getElementById("sheet-backdrop");
+    var sheetBody = document.getElementById("sheet-body");
+    var sheetTitle = document.getElementById("sheet-title");
+    var sheetBack = document.getElementById("sheet-back");
+    var searchWrap = document.getElementById("sheet-search-wrap");
+    var searchInput = document.getElementById("sheet-search");
+    var lastFocus = null;
+    function renderBooks(filter) {
+      sheetTitle.textContent = "Choose a book";
+      sheetBack.hidden = true; searchWrap.hidden = false;
+      var q = String(filter || "").trim().toLowerCase();
+      var html = (q ? GROUPS.slice(1) : GROUPS).map(function (g) {
+        var rows = g[1].filter(function (b) { return !q || b.toLowerCase().indexOf(q) !== -1; });
+        if (!rows.length) return "";
+        return '<p class="group-label">' + g[0].toUpperCase() + '</p><div class="sheet-book-list">' +
+          rows.map(function (b) {
+            return '<button type="button" class="sheet-book' + (b === book ? " current" : "") + '" data-book="' + esc(b) + '">' +
+              '<span>' + esc(b) + '</span><span class="sheet-book-meta">' + bookChapters(b) + ' ch ›</span></button>';
           }).join("") + '</div>';
-      }).join("") +
-      '<h2 class="section-head">' + esc(book) + ' — Chapters</h2><div class="chapter-grid">' +
-      Array.from({ length: maxCh }, function (_, i) {
-        return '<a class="chapter-btn' + (i + 1 === chapter ? " current" : "") + '" href="#/bible/' +
-          encodeURIComponent(book) + '/' + (i + 1) + '">' + (i + 1) + '</a>';
-      }).join("") + '</div></section>';
+      }).join("");
+      sheetBody.innerHTML = html || '<p class="small sheet-empty">No book matches “' + esc(filter) + '”. Try another name.</p>';
+      sheetBody.querySelectorAll(".sheet-book").forEach(function (btn) {
+        btn.onclick = function () { renderChapters(btn.dataset.book); };
+      });
+      sheetBody.scrollTop = 0;
+    }
+    function renderChapters(bk) {
+      sheetTitle.textContent = bk + " — chapter";
+      sheetBack.hidden = false; searchWrap.hidden = true;
+      var n = bookChapters(bk);
+      sheetBody.innerHTML = '<div class="chapter-grid sheet-chapters">' +
+        Array.from({ length: n }, function (_, i) {
+          var cur = bk === book && i + 1 === chapter;
+          return '<button type="button" class="chapter-btn' + (cur ? " current" : "") + '" data-ch="' + (i + 1) + '"' +
+            (cur ? ' aria-current="true"' : "") + '>' + (i + 1) + '</button>';
+        }).join("") + '</div>';
+      sheetBody.querySelectorAll(".chapter-btn").forEach(function (btn) {
+        btn.onclick = function () {
+          closeSheet();
+          location.hash = "#/bible/" + encodeURIComponent(bk) + "/" + btn.dataset.ch;
+        };
+      });
+      sheetBody.scrollTop = 0;
+    }
+    function openSheet(mode) {
+      lastFocus = document.activeElement;
+      backdrop.hidden = false; sheet.hidden = false;
+      document.body.classList.add("sheet-open");
+      requestAnimationFrame(function () { backdrop.classList.add("show"); sheet.classList.add("show"); });
+      if (mode === "chapters") renderChapters(book);
+      else { searchInput.value = ""; renderBooks(""); }
+      document.getElementById("sheet-close").focus();
+    }
+    function closeSheet() {
+      backdrop.classList.remove("show"); sheet.classList.remove("show");
+      document.body.classList.remove("sheet-open");
+      setTimeout(function () { backdrop.hidden = true; sheet.hidden = true; }, 220);
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+    document.getElementById("open-books").onclick = function () { openSheet("books"); };
+    document.getElementById("open-chapters").onclick = function () { openSheet("chapters"); };
+    document.getElementById("title-books").onclick = function () { openSheet("books"); };
+    document.getElementById("pill-books").onclick = function () { openSheet("books"); };
+    document.getElementById("sheet-close").onclick = closeSheet;
+    backdrop.onclick = closeSheet;
+    sheetBack.onclick = function () { renderBooks(searchInput.value); };
+    searchInput.oninput = function () { renderBooks(searchInput.value); };
+    document.onkeydown = function (e) { if (e.key === "Escape" && !sheet.hidden) closeSheet(); };
 
     document.getElementById("bible-jump").onsubmit = function (e) {
       e.preventDefault();
