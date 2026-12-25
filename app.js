@@ -183,76 +183,50 @@
   }
   function publishedTopics() { return S.topics().filter(function (t) { return t.published; }); }
 
-  // ---------- Home: one clear next step ----------
+  // ---------- Home: full-screen cover for the current module ----------
   function viewHome() {
     var me = S.currentStudent();
     var topics = publishedTopics();
-    var next = null;
-    topics.forEach(function (t) {
-      if (next) return;
-      t.items.forEach(function (it) { if (!next && !itemDone(t.id, it.id)) next = { topic: t, item: it }; });
-    });
-    var latest = topics.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); })[0];
+    // Current module in session = latest published material.
+    var current = topics.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); })[0] || null;
+    var title = current ? current.title : "Bible Explorers";
+    var img = current ? topicImage(current) : "images/app-icon.jpg";
+    var href = current ? "#/topic/" + current.id : "#/topics";
+    var started = current ? topicStats(current).done > 0 : false;
+
+    app.innerHTML =
+      '<section class="home-cover">' + sceneImg(img, title, "home-cover-img") +
+      '<div class="home-cover-shade" aria-hidden="true"></div>' +
+      '<div class="home-cover-copy">' +
+      '<h1 class="home-cover-title">' + esc(title) + '</h1>' +
+      (me
+        ? '<a class="home-cover-btn" id="home-enter" href="' + href + '">' + (started ? "Continue" : "Start exploring") + ' \u2192</a>'
+        : '<div class="home-name-card"><label for="name">Hello, explorer! What is your name?</label>' +
+          '<input id="name" autocomplete="name" placeholder="Type your name">' +
+          '<button class="home-cover-btn" id="start" type="button">Start \u2192</button></div>') +
+      '</div></section>';
 
     if (!me) {
-      app.innerHTML =
-        '<section class="hero-card">' + sceneImg("images/app-icon.jpg", "Rainbow over green hills with sheep", "hero-bg") +
-        '<div class="hero-overlay"><h1 class="hero-title">Bible<br>Explorers</h1>' +
-        '<p class="hero-sub">Stories from the Bible, questions, and games — a new adventure every week.</p></div></section>' +
-        '<div class="dots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>' +
-        '<section class="card welcome tint-2"><h2>Hello, explorer!</h2><p>First, tell us your name. Use the same name every week so your stars stay with you.</p>' +
-        '<label for="name">Your name</label><input id="name" autocomplete="name" placeholder="Type your name">' +
-        '<div class="btn-row"><button class="btn big" id="start">Start</button></div></section>';
-      document.getElementById("start").onclick = async function () {
-        var name = document.getElementById("name").value;
-        if (!name.trim()) { toast("Type your name first."); return; }
+      var startBtn = document.getElementById("start");
+      var nameInput = document.getElementById("name");
+      var begin = async function () {
+        var name = nameInput.value;
+        if (!name.trim()) { toast("Type your name first."); nameInput.focus(); return; }
         await S.ensureStudent(name);
         await S.checkIn(S.currentStudent());
         toast("Welcome, " + name.trim() + "! You are checked in.");
         render();
       };
-      return;
+      startBtn.onclick = begin;
+      nameInput.onkeydown = function (e) { if (e.key === "Enter") begin(); };
+    } else {
+      // Attendance still recorded, without extra home-screen clutter:
+      // entering the module checks the student in for today.
+      var enter = document.getElementById("home-enter");
+      if (enter && !checkedInToday()) {
+        enter.addEventListener("click", function () { S.checkIn(me); });
+      }
     }
-
-    var heroTopic = latest || (next && next.topic);
-    var continueCards = [];
-    topics.forEach(function (tp) { tp.items.forEach(function (it) {
-      if (!itemDone(tp.id, it.id) && continueCards.length < 6) continueCards.push({ topic: tp, item: it });
-    }); });
-    app.innerHTML =
-      (heroTopic ? '<a class="hero-card" href="#/topic/' + heroTopic.id + '">' +
-        sceneImg(topicImage(heroTopic), heroTopic.title, "hero-bg") +
-        '<div class="hero-overlay"><p class="hero-eyebrow">THIS WEEK' + (heroTopic.date ? " · " + esc(fmtDate(heroTopic.date)).toUpperCase() : "") + '</p>' +
-        '<h1 class="hero-title">' + esc(heroTopic.title) + '</h1>' +
-        '<p class="hero-sub">' + esc(heroTopic.subtitle || heroTopic.portion || "") + '</p></div></a>' +
-        '<div class="dots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>' : "") +
-      (checkedInToday()
-        ? '<p class="feedback good">✓ Checked in for today · ' + totalPoints() + ' points · ' + totalStars() + ' stars</p>'
-        : '<section class="card next-step tint-1"><h2>Hi ' + esc(me.name) + '!</h2><p>Tell your teacher you are here today.</p>' +
-          '<div class="btn-row"><button class="btn big" id="checkin">I\'m here today</button></div></section>') +
-      (continueCards.length
-        ? '<h2 class="section-head">Continue Where You Left Off</h2><div class="continue-row">' +
-          continueCards.map(function (c, ci) {
-            return '<a class="continue-card tint-' + (ci % 6) + '" href="#/item/' + c.topic.id + '/' + c.item.id + '">' +
-              sceneImg(itemImage(c.topic, c.item), c.item.title, "continue-art") +
-              '<span class="continue-title">' + esc(c.item.title) + '</span>' +
-              '<span class="continue-meta">▸ Next story · ' + esc(c.item.portion) + '</span></a>';
-          }).join("") + '</div>'
-        : '<section class="card next-step tint-1"><h2>All done!</h2><p>You finished every story that is open. Well done, explorer!</p>' +
-          '<div class="btn-row"><a class="btn big" href="#/bible">Read the Bible</a></div></section>') +
-      '<h2 class="section-head">Topics</h2>' +
-      (topics.length ? '<div class="list-card tinted-list">' + topics.map(function (tp, ti) {
-        var st = topicStats(tp);
-        return '<a class="list-row tint-' + (ti % 6) + '" href="#/topic/' + tp.id + '">' + sceneImg(topicImage(tp), tp.title, "row-thumb") +
-          '<span class="row-main"><span class="row-meta">' + (tp.date ? esc(fmtDate(tp.date)) + " · " : "") + esc(tp.portion || "") + '</span>' +
-          '<span class="row-title">' + esc(tp.title) + '</span>' +
-          '<span class="row-meta">' + st.done + " of " + st.total + ' stories done</span></span>' +
-          (st.done === st.total && st.total ? '<span class="done-dot">✓</span>' : '<span class="row-chev">›</span>') + '</a>';
-      }).join("") + '</div>' : emptyState("No topics are open yet."));
-
-    var ci = document.getElementById("checkin");
-    if (ci) ci.onclick = async function () { await S.checkIn(me); toast("Checked in for today!"); render(); };
-
   }
 
   function requestNotifyPermission() {
@@ -1106,6 +1080,7 @@
     var parts = hash.replace(/^#\//, "").split("/");
     var tab = parts[0] || "home";
     document.body.classList.toggle("bible-mode", tab === "bible");
+    document.body.classList.toggle("home-mode", ["topics","topic","item","lessons","bible","me","teacher","notifications"].indexOf(tab) === -1);
     document.querySelectorAll(".tabbar a").forEach(function (a) {
       a.classList.toggle("active", a.dataset.tab === tab || ((tab === "topic" || tab === "item" || tab === "lessons") && a.dataset.tab === "topics") || ((tab === "teacher" || tab === "notifications") && a.dataset.tab === "me"));
     });
@@ -1150,6 +1125,6 @@
   render();
 
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
-    navigator.serviceWorker.register("sw.js?v=29").catch(function () {});
+    navigator.serviceWorker.register("sw.js?v=30").catch(function () {});
   }
 })();
