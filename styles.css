@@ -1461,3 +1461,331 @@ body.home-mode .app{max-width:none;width:100%;margin:0;padding:0}
   .home-cover-copy{padding:20px 22px 28px}
   .home-cover-title{font-size:clamp(26px,7.4vw,36px);line-height:1.6;max-width:20ch}
 }
+
+/* --- v32: black base, vivid kid accents; home cover sheep visible ---
+   Everywhere white/cream was the surface, black/dark-brown now is.
+   Mustard, terracotta/coral, sage/green and sky carry the colour.
+   Bible default stays terracotta; its old "cream" page option now
+   renders as a black page. Home cover image stays the focus. */
+:root{
+  --bg:#000000;--bg2:#0d0b09;--panel:#1c1712;--panel2:#2a1e14;
+  --card:#1c1712;--card2:#2a1e14;
+  --line:rgba(255,214,150,.20);--line-strong:rgba(255,214,150,.42);
+  --ink:#fff6e3;--muted:#ecd9b8;--faint:#d9c096;
+  --terra:#ff7a45;--terra-deep:#ffb08a;--mustard:#ffc53d;--gold:#ffc53d;
+  --sage:#a8d97c;--green:#6fd67c;--sky:#7fd4ff;--coral:#ff6b6b;
+  --brown:#4a2d18;--brown-deep:#fff0d6;
+  --good:#8ee08a;--bad:#ff9a7a;
+}
+html{background:#000}
+body{background:#000;color:var(--ink)}
+::selection{background:var(--mustard);color:#000}
+a{color:var(--sky)}
+h1,h2,h3,.page-title,.section-head,.brand{color:var(--ink)}
+.eyebrow,.mono,.group-label{color:var(--coral)}
+.eyebrow::after,.section-head::after{
+  background:linear-gradient(90deg,var(--mustard),var(--terra),var(--sage),var(--sky))}
+.lede,.small,.row-meta,.continue-meta,.ed-standfirst,.ed-caption,
+.feedback,label,th,.settings-note,.story-figure figcaption{color:var(--muted)}
+.back{color:var(--mustard)}
+
+/* Top bar + bottom nav: black, light labels, vivid active state */
+.topbar{background:rgba(0,0,0,.94);border-bottom:2px solid var(--line)}
+.brand{color:var(--ink)}
+.sync-badge{background:#171310;border:2px solid var(--line-strong);color:var(--muted)}
+.sync-badge.live{color:var(--sage);border-color:var(--sage)}
+.icon-btn{background:#171310;border:2px solid var(--line-strong);color:var(--mustard)}
+.bell-count{background:var(--coral);color:#000}
+.tabbar{background:#000;border-top:2px solid var(--line-strong);
+  box-shadow:0 -10px 30px rgba(0,0,0,.8)}
+.tabbar a{color:#dcc7a4}
+.tabbar a.active{background:linear-gradient(135deg,var(--mustard),#ff9e3d);
+  color:#000;box-shadow:none}
+.toast{background:var(--mustard);color:#000}
+
+/* Cards: dark brown/charcoal, cream text, colourful edges */
+.card,.notice,.empty-card,.list-card:not(.tinted-list),
+.grid.topics .topic-card,.grid.items .item-card,.continue-card,
+.ed-story,.reader-settings,.sheet{
+  background:linear-gradient(160deg,#241a12,#14100d);
+  border:2px solid var(--line);color:var(--ink);
+  box-shadow:0 10px 28px rgba(0,0,0,.55)}
+.tint-0,.tint-1,.tint-2,.tint-3,.tint-4,.tint-5{
+  background:linear-gradient(160deg,#241a12,#14100d)!important;
+  border:2px solid var(--line);color:var(--ink);
+  box-shadow:0 10px 28px rgba(0,0,0,.55)}
+.tint-0{border-left:8px solid var(--coral)}
+.tint-1{border-left:8px solid var(--sage)}
+.tint-2{border-left:8px solid var(--mustard)}
+.tint-3{border-left:8px solid var(--sky)}
+.tint-4{border-left:8px solid #d49aff}
+.tint-5{border-left:8px solid #4fe0c0}
+.list-card.tinted-list .list-row{background:linear-gradient(160deg,#241a12,#14100d)!important;
+  border:2px solid var(--line);color:var(--ink)}
+.list-card.tinted-list .row-title,.row-title,.continue-title,.card-title,
+.profile-name,.sheet-title{color:var(--ink)}
+.list-card.tinted-list .row-meta{color:var(--mustard)}
+.list-row{border-bottom:2px solid var(--line)}
+.row-chev{color:var(--terra)}
+.done-dot{background:var(--green);color:#000}
+.chip{background:#171310;border:2px solid var(--terra);color:#ffd9a8}
+.chip.done{color:#000;background:var(--sage);border-color:var(--sage)}
+.chip.draft{color:#ffb3a0;border-color:var(--coral)}
+.progress{background:#332619}
+.progress>div,.progress>span{
+  background:linear-gradient(90deg,var(--mustard),var(--terra),var(--sage))}
+.stars,.confetti,.star-burst{color:var(--mustard)}
+.verse,.card .verse{background:#2a1a0f;border:2px solid var(--line);color:#ffe9c4}
+.verse .ref,.card .verse .ref{color:var(--mustard)}
+.avatar{background:linear-gradient(135deg,var(--coral),var(--mustard));color:#000}
+th{color:var(--mustard)}
+th,td{border-bottom:2px solid var(--line);color:var(--ink)}
+.warn{border-color:var(--coral)}
+
+/* Controls: vivid on black, never pale-on-pale */
+.btn{background:linear-gradient(135deg,var(--green),#3fae5a);
+  border:2px solid var(--green);color:#000;box-shadow:0 4px 0 #1e5c2e}
+.btn.secondary{background:#171310;border:2px solid var(--mustard);
+  color:var(--mustard);box-shadow:0 4px 0 rgba(255,197,61,.35)}
+.hero-overlay .btn,.ed-head .btn{background:var(--mustard);
+  border-color:var(--mustard);color:#000;box-shadow:0 4px 0 #9a6d00}
+.ed-head .btn.secondary{background:transparent;border-color:var(--mustard);
+  color:var(--mustard);box-shadow:none}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+input,select,textarea{background:#0d0b09;border:2px solid var(--line-strong);
+  color:var(--ink)}
+input::placeholder,textarea::placeholder{color:#c9ae84;opacity:1}
+.pill-toggle{background:#171310;border:2px solid var(--sky);color:var(--sky)}
+.option{background:#171310;border:2px solid var(--line-strong);color:var(--ink)}
+.option.correct{border-color:var(--good);background:rgba(111,214,124,.18);color:#eaffea}
+.option.wrong{border-color:var(--coral);background:rgba(255,107,107,.16);color:#ffe9e2}
+.feedback.good{color:var(--good)}.feedback.try{color:var(--bad)}
+.q-block{border-top:2px solid var(--line)}
+.q-num{background:var(--mustard);color:#000}
+.ws-cell{border:2px solid var(--line);background:#171310;color:var(--ink)}
+.ws-cell.sel{background:var(--mustard);color:#000}
+.ws-cell.found{background:rgba(111,214,124,.22);border-color:var(--good);color:#eaffea}
+.seq-num{background:var(--coral);color:#000}
+
+/* Story / editorial on black */
+.hero-card{border:2px solid var(--line);background:#2b1a0e;
+  box-shadow:0 14px 36px rgba(0,0,0,.65)}
+.ed-head{background:linear-gradient(150deg,#4a2a14,#241407);color:#fff3d9;
+  box-shadow:0 14px 36px rgba(0,0,0,.65)}
+.ed-title{color:#fff}
+.ed-standfirst{color:#ffe9c4}
+.ed-folio,.ed-head .mono{color:var(--mustard)}
+.ed-story{background:linear-gradient(160deg,#241a12,#14100d)}
+.story-text{color:#fff0d6}
+.story-text.dropcap::first-letter{color:var(--terra)}
+.ed-story .ed-caption{color:var(--muted);border-top:2px solid var(--line)}
+.ed-pullquote{border-left:5px solid var(--coral)}
+.ed-pullquote p{color:#ffe3b3}
+.ed-pullquote cite{color:var(--mustard)}
+.ed-head .ed-pullquote{border-left-color:var(--mustard)}
+.ed-head .ed-pullquote p{color:#fff8e6}
+.ed-head .ed-pullquote cite{color:var(--mustard)}
+.continue-card::before{color:var(--mustard)}
+
+/* Puzzle page: dark charcoal, colourful newspaper accents */
+.puzzle-card{background:linear-gradient(165deg,#26201a,#14100d);color:var(--ink);
+  border:2px solid var(--mustard);box-shadow:0 14px 36px rgba(0,0,0,.65)}
+.puzzle-masthead{border-bottom:3px double var(--mustard)}
+.puzzle-kicker{color:var(--coral)}
+.puzzle-title{color:var(--ink)}
+.puzzle-card p,.puzzle-card h3{color:var(--ink)}
+.puzzle-card .small,.puzzle-card .feedback{color:var(--muted)}
+.puzzle-card .feedback.good{color:var(--good)}
+.puzzle-card .feedback.try{color:var(--bad)}
+.puzzle-card .mono{color:var(--mustard)}
+.puzzle-card .option{background:#0d0b09;color:var(--ink);
+  border:2px solid var(--sky);box-shadow:3px 3px 0 var(--sky)}
+.puzzle-card .option.correct{background:rgba(111,214,124,.2);
+  border-color:var(--good);box-shadow:3px 3px 0 var(--good);color:#eaffea}
+.puzzle-card .option.wrong{background:rgba(255,107,107,.18);
+  border-color:var(--coral);box-shadow:3px 3px 0 var(--coral);color:#ffe9e2}
+.puzzle-card input{background:#0d0b09;color:var(--ink);border:2px solid var(--mustard)}
+.puzzle-card input::placeholder{color:#c9ae84}
+.puzzle-card .btn{background:var(--mustard);color:#000;border-color:var(--mustard);
+  box-shadow:0 4px 0 #9a6d00}
+.puzzle-card .btn.secondary{background:#171310;color:var(--sky);
+  border:2px solid var(--sky);box-shadow:3px 3px 0 var(--sky)}
+.puzzle-card .chip{background:#0d0b09;color:#ffd9a8;border:2px dashed var(--terra)}
+.puzzle-card .chip.done{background:var(--sage);border-style:solid;
+  border-color:var(--sage);color:#000}
+.puzzle-card .q-num{background:var(--coral);color:#000}
+.clue-block{border-top:2px dashed rgba(255,197,61,.45)}
+.clue-label{color:var(--mustard)}
+.scrambled{color:var(--mustard)}
+.puzzle-verse{border:2px dashed var(--terra);background:#2a1a0f;color:#ffe9c4}
+.letter-boxes span{border:2px solid var(--mustard);background:#0d0b09}
+.puzzle-card .ws-grid{border:3px solid var(--mustard);background:#0d0b09}
+.puzzle-card .ws-cell{border:1px solid rgba(255,214,150,.28);
+  background:#171310;color:var(--ink)}
+.puzzle-card .ws-cell.sel{background:var(--mustard);color:#000}
+.puzzle-card .ws-cell.found{background:rgba(111,214,124,.25);color:#c9ffc9}
+.puzzle-card .seq-num{background:var(--coral);color:#000}
+.starburst{background:var(--coral);color:#000}
+
+/* Bible: terracotta default kept; controls/settings/sheet go black.
+   The former cream page option is now a black page. */
+body.bible-mode[data-bible-theme="cream"]{background:#000}
+body.bible-mode[data-bible-theme="cream"] .topbar{background:#000}
+body.bible-mode[data-bible-theme="cream"]::after{background:#000}
+body.bible-mode[data-bible-theme="cream"] .brand{color:#fff8e6}
+body.bible-mode[data-bible-theme="cream"] .sync-badge,
+body.bible-mode[data-bible-theme="cream"] .icon-btn{
+  background:#171310;border-color:var(--line-strong);color:var(--mustard)}
+body[data-bible-theme="cream"] .bible-page.standard{color:#fff8e6}
+body[data-bible-theme="cream"] .standard-reader .reader-title{color:#fff}
+body[data-bible-theme="cream"] .standard-reader .bible-text{color:#fff8e6}
+body[data-bible-theme="cream"] .reader-eyebrow-book{color:var(--mustard)}
+body[data-bible-theme="cream"] .standard-reader .verse-num{color:var(--mustard)}
+body[data-bible-theme="cream"] .standard-reader .verse-line.first-verse::first-letter{color:var(--mustard)}
+body[data-bible-theme="cream"] .standard-reader .offline-note{
+  background:#241a12;color:#ffe9c4}
+.reader-bar-standard{background:#000;border:2px solid var(--line-strong);
+  box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.reader-selector,.reader-bar-standard .reader-pill,
+body[data-bible-theme="cream"] .reader-selector,
+body[data-bible-theme="cream"] .reader-bar-standard .reader-pill{
+  background:#241a12;border:2px solid var(--line);color:#fff6e3}
+.reader-selector .chev,
+body[data-bible-theme="cream"] .reader-selector .chev{color:var(--mustard)}
+.reader-bar-standard .aa-pill{background:var(--mustard);
+  border-color:var(--mustard);color:#000}
+.seg-pill,body[data-bible-theme="cream"] .seg-pill{background:#241a12}
+.seg-btn{color:var(--muted)}
+.seg-btn.on{background:var(--terra);color:#000}
+.reader-settings{background:linear-gradient(160deg,#241a12,#14100d);
+  color:var(--ink);border:2px solid var(--line)}
+.reader-settings .settings-label{color:var(--mustard)}
+.swatch-cream{background:#000;border-color:var(--line-strong)}
+.swatch.on{border-color:var(--mustard);box-shadow:0 0 0 2px #000 inset}
+.font-btn{background:#0d0b09;border:2px solid var(--mustard);color:var(--mustard)}
+.font-size-num{color:var(--ink)}
+.chapter-pill.standard-pill{background:#000;border:2px solid var(--line-strong);
+  box-shadow:0 14px 34px rgba(0,0,0,.65)}
+.chapter-pill.standard-pill a.pill-arrow,
+.chapter-pill.standard-pill .pill-arrow{background:var(--mustard);color:#000}
+.chapter-pill.standard-pill .off.pill-arrow{background:#2a211a;color:#a68d68}
+.chapter-pill-label{color:#fff6e3}
+.chapter-pill.standard-pill .bookmark-btn{background:#241a12;color:var(--mustard)}
+.chapter-pill.standard-pill .bookmark-btn.saved{background:var(--coral);color:#000}
+.bible-page.standard .jump-row.standard-jump input{
+  background:#000;border-color:var(--line-strong);color:var(--ink)}
+.sheet{background:linear-gradient(180deg,#1e1712,#0d0b09);
+  border-color:var(--line-strong);color:var(--ink)}
+.sheet-handle{background:var(--mustard)}
+.sheet-back,.sheet-close{background:#241a12;border:2px solid var(--line-strong);
+  color:var(--mustard)}
+.sheet-search input{background:#000;border-color:var(--line-strong);color:var(--ink)}
+.sheet-search input::placeholder{color:#c9ae84}
+.sheet-book,.book-row{border-bottom:2px solid var(--line);color:var(--ink)}
+.sheet-book-meta{color:var(--muted)}
+.sheet-book.current,.book-row.current{color:var(--mustard)}
+.sheet-book:active{background:#2a1e14}
+.chapter-btn{background:#241a12;color:#fff6e3;border:2px solid var(--line)}
+.chapter-btn.current{background:var(--mustard);color:#000;border-color:var(--mustard)}
+.group-label{color:var(--coral)}
+
+/* Home cover: sheep visible. Focal point shifted so the flock rides
+   higher in frame; heading compact at bottom-left; fade only at the
+   very bottom. Image remains the focus. */
+body.home-mode{background:#000}
+.home-cover{background:#000}
+.home-cover img.home-cover-img{object-position:50% 74%}
+.home-cover-shade{background:linear-gradient(0deg,
+  rgba(0,0,0,.88) 0%,rgba(20,12,6,.62) 12%,
+  rgba(43,26,14,.26) 24%,rgba(43,26,14,0) 38%)}
+.home-cover-copy{left:0;right:auto;bottom:0;max-width:min(560px,94vw);
+  padding:16px clamp(20px,4vw,48px) clamp(18px,3vh,28px)}
+.home-cover-title{font-size:clamp(24px,3.4vw,40px);line-height:1.45;
+  max-width:19ch;margin:0 0 12px}
+.home-cover-btn{min-height:44px;padding:9px 20px;font-size:15.5px;
+  background:var(--mustard);color:#000}
+.home-name-card{background:rgba(13,11,9,.94);border:2px solid var(--line-strong);
+  box-shadow:0 16px 40px rgba(0,0,0,.65)}
+.home-name-card label{color:#ffe9c4}
+.home-name-card input{background:#000;border:2px solid var(--mustard);color:var(--ink)}
+@media(max-width:640px){
+  .home-cover img.home-cover-img{object-position:50% 68%}
+  .home-cover-shade{background:linear-gradient(0deg,
+    rgba(0,0,0,.90) 0%,rgba(20,12,6,.64) 16%,
+    rgba(43,26,14,.24) 30%,rgba(43,26,14,0) 44%)}
+  .home-cover-copy{max-width:94vw;padding:14px 20px 20px}
+  .home-cover-title{font-size:clamp(22px,6.2vw,30px);line-height:1.5;max-width:18ch}
+}
+
+/* --- v32 overlap audit: no element covers another ---
+   Header sits in normal flow (nothing scrolls under it); fixed bottom
+   nav and Bible chapter bar live in reserved space with matching page
+   padding; hero text is in-flow so the card grows instead of text
+   spilling over the image edges; badges/bursts stay inside their
+   parents with reserved room; grids/tables wrap or scroll internally. */
+.topbar,body.bible-mode .topbar{position:relative;top:auto;z-index:auto;
+  flex-wrap:wrap;gap:10px 14px}
+.brand{min-width:0}
+.top-actions{flex:none;margin-left:auto}
+.bell-count{top:2px;right:2px}
+@media(max-width:380px){
+  .sync-badge{padding:5px 8px;font-size:11px}
+  .brand{font-size:15px}
+}
+.app{padding-bottom:calc(108px + env(safe-area-inset-bottom))}
+body.bible-mode .app{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
+.tabbar a{min-width:0;overflow-wrap:break-word}
+.toast{bottom:calc(86px + env(safe-area-inset-bottom));z-index:120}
+body.bible-mode .toast{bottom:calc(168px + env(safe-area-inset-bottom))}
+
+/* Hero: overlay in flow, card height grows with its text */
+.hero-card{display:flex;align-items:flex-end}
+.hero-overlay{position:relative;left:auto;right:auto;bottom:auto;flex:1;
+  min-width:0;width:100%;box-sizing:border-box;
+  padding-top:clamp(150px,30vw,260px)}
+.hero-title,.hero-sub,.hero-eyebrow{max-width:100%;overflow-wrap:break-word}
+
+/* Index number / starburst: reserved room, kept inside parent */
+.continue-card{position:relative}
+.continue-card .continue-title{padding-right:46px}
+.puzzle-masthead{overflow:visible}
+.puzzle-title{padding-right:84px;overflow-wrap:break-word}
+.starburst{top:0;right:0}
+
+/* Home cover copy never runs under the nav or off the cover */
+.home-cover-copy{max-height:100%;overflow-y:auto;box-sizing:border-box}
+.home-name-card{max-width:min(360px,100%)}
+
+/* Cards/grids/tables: shrink and wrap instead of colliding */
+.card,.notice,.empty-card,.list-card,.ed-head,.ed-story,.puzzle-card,
+.topic-card,.item-card,.continue-card,.reader-settings{
+  min-width:0;max-width:100%}
+.grid>* ,.continue-row>* ,.btn-row>*{min-width:0}
+img{max-width:100%}
+.profile-head{flex-wrap:wrap}
+.profile-name{min-width:0;overflow-wrap:break-word}
+.teacher-topic .btn-row{flex-wrap:wrap;margin-left:0}
+.table-wrap{max-width:100%;overflow-x:auto}
+td,th{overflow-wrap:break-word}
+.match-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:420px){.match-grid{grid-template-columns:minmax(0,1fr)}}
+.ws-grid{max-width:100%}
+.ws-cell{min-width:0;padding:0}
+.option{overflow-wrap:break-word}
+.reader{margin-inline:0}
+.reader-bar-standard>*{min-width:0}
+.reader-selector{overflow-wrap:break-word}
+.chapter-pill.standard-pill{max-width:calc(100% - 24px)}
+.sheet{max-height:calc(100dvh - 20px)}
+.sheet-head{flex-wrap:wrap}
+.sheet-title{min-width:0;overflow-wrap:break-word}
+.sheet-body{overflow-y:auto;min-height:0}
+
+/* Bible reserved space: exactly chapter bar (72px at bottom:76px)
+   + nav (~72px) + 4px breathing room. No cavernous gap, no overlap:
+   strip 152px, page bottom padding 160px, tight reader/jump spacing. */
+body.bible-mode::after{height:calc(152px + env(safe-area-inset-bottom))}
+body.bible-mode .app{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
+body.bible-mode .toast{bottom:calc(160px + env(safe-area-inset-bottom))}
+.reader.standard-reader{padding-bottom:14px}
+.bible-page.standard .jump-row.standard-jump{margin:8px auto 0}
