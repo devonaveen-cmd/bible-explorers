@@ -2167,3 +2167,60 @@ body.bible-mode .float-toggles{display:none}
 .hl-swatch{width:30px;height:30px;border-radius:50%;border:2px solid #000;cursor:pointer;padding:0}
 .hl-remove,.hl-close{background:#fff;border:2px solid #000;border-radius:999px;padding:5px 12px;font-weight:800;cursor:pointer}
 @media(max-width:560px){.spot{flex-direction:column;align-items:stretch}.spot-img{width:100%;height:170px}}
+
+/* --- v41 visibility fix (Devona screenshot 28 Dec) ---
+   Pastel cards are LIGHT surfaces inside a dark theme: every text
+   element on them must be dark. The dark-theme --ink/--muted/sky
+   link colours were leaking in (white "Hi, Devona!" on peach,
+   pale "Not you?", light-blue Switch name). */
+.lib-card,.puzzle-piece,.lesson-card,.pastel-empty{color:#2e2412}
+.lib-card h1,.lib-card h2,.lib-card h3,.lib-card .lib-h,
+.puzzle-piece h1,.puzzle-piece h2,.puzzle-piece h3,
+.lesson-card h1,.lesson-card h2,.lesson-card h3{color:#2e2412!important}
+.lib-card p,.lib-card li,.lib-card strong,.lib-card span,
+.puzzle-piece p,.puzzle-piece span,.lesson-card p,.lesson-card span{color:#2e2412}
+.lib-card .small,.lib-card .lede,.lib-card .row-meta,.lib-card label,
+.puzzle-piece .small,.puzzle-piece .row-meta,
+.lesson-card .small,.lesson-card .row-meta{color:#4a3820!important;font-weight:700}
+.lib-card a:not(.btn),.puzzle-piece a:not(.btn),.lesson-card a:not(.btn){
+  color:#7a2e0e!important;font-weight:900;text-decoration:underline;
+  text-underline-offset:3px}
+.lib-card .row-title,.puzzle-piece .row-title,.lesson-card .row-title{color:#2e2412!important}
+.lib-card .chip,.puzzle-piece .chip{background:#efe6cf;color:#33270f!important}
+.lib-card .chip.mustard{background:#f2b705;color:#2b1d05!important}
+.lib-card .feedback.good{color:#14532d!important;font-weight:900}
+.lib-card .feedback.try{color:#7a1f1f!important;font-weight:900}
+.lib-card input,.lib-card select,.lib-card textarea{
+  background:#fffdf6!important;color:#2e2412!important;border:2px solid #2e2412}
+.lib-card input::placeholder{color:#6b5636!important;opacity:1}
+.lib-card .btn{color:#000!important}
+.lib-card .btn.secondary{background:#2e2412!important;color:#ffe9b8!important;border-color:#2e2412}
+.lib-card .progress,.puzzle-piece .progress{background:rgba(46,36,18,.28)}
+.date-tile,.date-tile strong,.date-tile span{color:#2b1d05!important}
+/* Verse panel is dark navy: keep its light text explicitly. */
+.verse-panel,.verse-panel blockquote,.verse-panel p{color:#fdf6df}
+.verse-panel .eyebrow{color:#ffc53d!important}
+.verse-panel .verse-ref{color:#ffc53d!important}
+.verse-panel .verse-think{color:#e3e9ff!important}
+/* Headings/labels directly on black stay light and readable. */
+.page-title,.lib-top .eyebrow{color:#fff6e3}
+.lib-top .eyebrow{color:#ffb59d}
+.app>.lede,.app>p.lede{color:#ecd9b8}
+.highlight-bar,.highlight-bar .highlight-label{color:#2e2412!important}
+.verse-line.highlighted{color:#2e2412!important}
+
+/* Bottom nav: FIVE tabs, one row, fits a phone. The grid was still
+   repeat(4,1fr) from the 4-tab era, wrapping Teacher to row two. */
+.tabbar{grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  flex-wrap:nowrap!important;padding:6px 4px calc(6px + env(safe-area-inset-bottom))!important}
+.tabbar a{min-width:0!important;min-height:54px;padding:5px 1px!important;
+  font-size:11px!important;line-height:1.1;white-space:nowrap;overflow:hidden}
+.tabbar a svg{width:21px!important;height:21px!important;flex:none}
+.tabbar a.active{background:#f2b705!important;color:#2b1d05!important;border-radius:999px}
+@media(max-width:380px){.tabbar a{font-size:10px!important}.tabbar a svg{width:19px!important;height:19px!important}}
+
+/* Music/Sound toggles: in-flow row, never floating over artwork,
+   never clipped at the screen edge. */
+.float-toggles{position:static!important;display:flex;flex-direction:row;
+  flex-wrap:wrap;justify-content:flex-end;gap:10px;margin:16px 2px 8px}
+.float-toggle{box-shadow:2px 2px 0 #000;padding:9px 16px;min-height:44px}
