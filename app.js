@@ -96,8 +96,10 @@
         var comp=actx.createDynamicsCompressor();
         comp.threshold.value=-8; comp.knee.value=12; comp.ratio.value=6;
         comp.attack.value=0.003; comp.release.value=0.25;
-        var master=actx.createGain(); master.gain.value=0.9;
-        master.connect(comp); comp.connect(actx.destination);
+        var master=actx.createGain(); master.gain.value=0.55;
+        var lp=actx.createBiquadFilter(); lp.type="lowpass";
+        lp.frequency.value=2200; lp.Q.value=0.4;
+        master.connect(lp); lp.connect(comp); comp.connect(actx.destination);
         sfx._master=master;
       }
       // Silent buffer nudge helps iOS fully unlock output.
@@ -114,36 +116,67 @@
   document.addEventListener("pointerdown", onGesture, {once:false});
   document.addEventListener("touchend", onGesture, {once:false});
   document.addEventListener("click", onGesture, {once:false});
-  function tone(freq, delay, dur, peak){
+  // Soft Apple-like haptic ticks: pure sine, tiny pitch glide,
+  // low peak, fast gentle decay. No triangle buzz, nothing harsh.
+  function tone(freq, delay, dur, peak, glideTo){
     var t0=actx.currentTime+0.01+delay;
-    // Triangle fundamental + quiet octave harmonic: far more audible on
-    // small phone speakers than a pure sine, especially below ~400Hz.
-    [[freq,1],[freq*2,0.35]].forEach(function(pair){
+    [[freq,1],[freq*2,0.12]].forEach(function(pair){
       var o=actx.createOscillator(), g=actx.createGain();
-      o.type="triangle"; o.frequency.setValueAtTime(pair[0], t0);
+      o.type="sine"; o.frequency.setValueAtTime(pair[0], t0);
+      if(glideTo) o.frequency.exponentialRampToValueAtTime(glideTo*pair[1]/pair[1]*(pair[0]/freq), t0+dur);
       g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(Math.max(0.0002,peak*pair[1]), t0+0.015);
-      g.gain.setValueAtTime(Math.max(0.0002,peak*pair[1]), t0+dur*0.55);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002,peak*pair[1]), t0+0.012);
       g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
       o.connect(g); g.connect(sfx._master);
       o.start(t0); o.stop(t0+dur+0.05);
     });
   }
+  var HAPTICS={tap:8,select:8,highlight:10,try:14,good:[18,45,18],
+    checkin:[20,55,20],celebrate:[35,60,35,60,90],
+    topic:[45,60,45,60,45,60,130]};
   function sfx(kind){
     if(!soundOn) return;
+    try{ if(navigator.vibrate && HAPTICS[kind]) navigator.vibrate(HAPTICS[kind]); }catch(e){}
     try{
       if(!unlockAudio()) return;
       var play=function(){
-        if(kind==="good"){ tone(880,0,0.32,0.6); tone(1318.5,0.13,0.42,0.6); }
-        else if(kind==="try"){ tone(349.2,0,0.38,0.55); tone(311.1,0.14,0.42,0.5); }
-        else { tone(659.3,0,0.28,0.55); }
+        if(kind==="good"){ tone(783.99,0,0.22,0.16); tone(987.77,0.09,0.30,0.15); }
+        else if(kind==="try"){ tone(392,0,0.26,0.10,349.23); }
+        else if(kind==="highlight"){ tone(1046.5,0,0.18,0.11); tone(1318.5,0.07,0.24,0.09); }
+        else if(kind==="checkin"){ tone(659.25,0,0.20,0.13); tone(783.99,0.09,0.20,0.13); tone(987.77,0.18,0.32,0.14); }
+        else if(kind==="celebrate"||kind==="topic"){
+          [659.25,783.99,987.77,1318.5].forEach(function(f,i){ tone(f,i*0.11,0.42,0.15); });
+          if(kind==="topic") tone(1567.98,0.48,0.55,0.13);
+        }
+        else { tone(620,0,0.09,0.10,540); }
       };
-      // Wait for resume() so scheduling happens on a running clock.
       if(actx.state!=="running" && actx.resume){
         var p=actx.resume();
         if(p && p.then) p.then(play).catch(play); else play();
       } else play();
     }catch(e){}
+  }
+  // Mini celebration: one short pastel confetti/stars burst on finish.
+  function celebrateBurst(host, big){
+    if(!host) return;
+    var old=host.querySelector(".celebration"); if(old) old.remove();
+    var wrap=document.createElement("div");
+    wrap.className="celebration"; wrap.setAttribute("aria-hidden","true");
+    var colors=["#f7e3a1","#f6c9a8","#f3b8c6","#d5c2e8","#aecfe8","#b5ddc0"];
+    var n=big?44:28;
+    for(var i=0;i<n;i++){
+      var s=document.createElement("span");
+      s.className="confetti-piece"+(i%4===0?" star":"");
+      s.textContent=i%4===0?"\u2605":"";
+      s.style.left=((i*37)%100)+"%";
+      s.style.background=i%4===0?"transparent":colors[i%colors.length];
+      s.style.color=colors[i%colors.length];
+      s.style.animationDelay=((i*53)%450)+"ms";
+      s.style.setProperty("--drift",(((i*29)%90)-45)+"px");
+      wrap.appendChild(s);
+    }
+    host.appendChild(wrap);
+    setTimeout(function(){ wrap.remove(); },2400);
   }
   function syncToggles(){
     var m=document.getElementById("music-toggle"), s=document.getElementById("sound-toggle");
@@ -230,11 +263,11 @@
     var startBtn=document.getElementById("start");
     if(startBtn){ var nameInput=document.getElementById("name");
       var begin=async function(){ var name=nameInput.value; if(!name.trim()){toast("Type your name first.");nameInput.focus();return;}
-        await S.ensureStudent(name); await S.checkIn(S.currentStudent()); toast("Welcome, "+name.trim()+"! You are checked in."); render(); };
+        await S.ensureStudent(name); await S.checkIn(S.currentStudent()); sfx("checkin"); toast("Welcome, "+name.trim()+"! You are checked in."); render(); };
       startBtn.onclick=begin; nameInput.onkeydown=function(e){if(e.key==="Enter")begin();};
     }
     var ci=document.getElementById("checkin");
-    if(ci) ci.onclick=async function(){ await S.checkIn(me); toast("Checked in. Welcome!"); render(); };
+    if(ci) ci.onclick=async function(){ await S.checkIn(me); sfx("checkin"); toast("Checked in. Welcome!"); render(); };
   }
 
   function requestNotifyPermission() {
@@ -374,13 +407,15 @@
         await S.notify("teacher", me.name + " finished a whole topic!",
           me.name + " completed all of “" + topic.title + "” — " + st.points + " points, " + st.stars + " stars.");
       }
-      sfx("good");
+      var topicDone = st.done === st.total;
+      sfx(topicDone ? "topic" : "celebrate");
       toast("Well done! " + score + "/" + max + " points · " + "★".repeat(row.stars));
       var fc=document.getElementById("finish-card");
       fc.innerHTML='<img class="scene ed-img finish-img" src="' + asset("images/celebration.jpg") + '" alt="Celebration bunting painting">' +
         '<p class="confetti" aria-hidden="true">★ ● ★ ● ★ ● ★</p><h2 class="card-title">Well done, explorer!</h2><p class="stars" style="font-size:22px">'+"★".repeat(row.stars)+'</p>' +
         '<p>'+score+'/'+max+' points. Your teacher can see your stars.</p>' +
         '<div class="btn-row"><a class="btn" href="#/topic/'+topic.id+'">Back to the topic</a></div>';
+      celebrateBurst(fc, topicDone);
       fc.scrollIntoView();
     };
   }
@@ -562,7 +597,7 @@
       b.onclick = function () {
         if (b.disabled) return;
         leftCol.querySelectorAll(".option").forEach(function (x) { x.classList.remove("selected"); });
-        b.classList.add("selected"); selectedLeft = { pair: p, btn: b };
+        b.classList.add("selected"); selectedLeft = { pair: p, btn: b }; sfx("tap");
       };
       leftCol.appendChild(b);
     });
@@ -574,14 +609,14 @@
         if (selectedLeft.pair.right === r) {
           matched++; b.disabled = true; selectedLeft.btn.disabled = true;
           selectedLeft.btn.classList.remove("selected"); selectedLeft.btn.classList.add("correct");
-          b.classList.add("correct"); fb.textContent = "Matched!"; fb.className = "feedback good";
+          b.classList.add("correct"); sfx("good"); fb.textContent = "Matched!"; fb.className = "feedback good";
           selectedLeft = null;
           if (matched === game.pairs.length) {
             var score = Math.max(10, game.pairs.length * 10 - (tries - game.pairs.length) * 2);
             fb.textContent = "All matched! " + score + " points.";
             done(score, game.pairs.length * 10);
           }
-        } else { fb.textContent = "Not that one. Try again!"; fb.className = "feedback try"; }
+        } else { sfx("try"); fb.textContent = "Not that one. Try again!"; fb.className = "feedback try"; }
       };
       rightCol.appendChild(b);
     });
@@ -844,7 +879,7 @@
       '<p class="small">' + (S.mode === "supabase" ? "Your progress syncs to your teacher." : "Demo mode: progress is saved on this phone only.") + '</p>';
     bindToggles();
     var ci = document.getElementById("checkin");
-    if (ci) ci.onclick = async function () { await S.checkIn(me); toast("Checked in for today!"); render(); };
+    if (ci) ci.onclick = async function () { await S.checkIn(me); sfx("checkin"); toast("Checked in for today!"); render(); };
     var inst = document.getElementById("install");
     if (inst) inst.onclick = function () { if (deferredInstall) deferredInstall.prompt(); };
     document.getElementById("notify-perm").onclick = requestNotifyPermission;
@@ -1070,10 +1105,10 @@
       });
       bar.querySelectorAll(".hl-swatch").forEach(function(btn){ btn.onclick=function(){ if(!selected)return;
         var h=loadHighlights(); h[book+":"+chapter+":"+selected.dataset.verse]=btn.dataset.color; saveHighlights(h);
-        selected.style.background=btn.dataset.color; selected.classList.add("highlighted"); toast("Verse highlighted."); }; });
+        selected.style.background=btn.dataset.color; selected.classList.add("highlighted"); sfx("highlight"); toast("Verse highlighted."); }; });
       document.getElementById("hl-remove").onclick=function(){ if(!selected)return;
         var h=loadHighlights(); delete h[book+":"+chapter+":"+selected.dataset.verse]; saveHighlights(h);
-        selected.style.background=""; selected.classList.remove("highlighted"); toast("Highlight removed."); };
+        selected.style.background=""; selected.classList.remove("highlighted"); sfx("tap"); toast("Highlight removed."); };
       document.getElementById("hl-close").onclick=function(){ bar.hidden=true; box.querySelectorAll(".verse-selected").forEach(function(x){x.classList.remove("verse-selected");}); };
     }
     fetch("https://bible-api.com/" + encodeURIComponent(book) + "+" + chapter + "?translation=web")

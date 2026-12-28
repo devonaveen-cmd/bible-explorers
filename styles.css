@@ -2278,3 +2278,19 @@ html,body{overflow-x:hidden}
   .puzzle-masthead{padding-right:70px}
   .puzzle-masthead .starburst{width:56px;height:56px;font-size:13px}
 }
+
+/* --- v43 mini celebration on story finish (one burst, then gone) --- */
+#finish-card{position:relative;overflow:hidden}
+.celebration{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.confetti-piece{position:absolute;top:-14px;width:9px;height:14px;border-radius:3px;
+  opacity:0;animation:confetti-fall 1.7s ease-out forwards}
+.confetti-piece.star{width:auto;height:auto;background:transparent!important;
+  font-size:17px;line-height:1}
+@keyframes confetti-fall{
+  0%{opacity:0;transform:translate(0,-10px) rotate(0deg)}
+  12%{opacity:1}
+  100%{opacity:0;transform:translate(var(--drift,0),340px) rotate(320deg)}
+}
+@media (prefers-reduced-motion:reduce){
+  .confetti-piece{animation:none;opacity:.9;top:12px}
+}
