@@ -147,8 +147,8 @@
   }
   function syncToggles(){
     var m=document.getElementById("music-toggle"), s=document.getElementById("sound-toggle");
-    if(m){ m.textContent = musicOn?"On":"Off"; m.setAttribute("aria-pressed",musicOn); }
-    if(s){ s.textContent = soundOn?"On":"Off"; s.setAttribute("aria-pressed",soundOn); }
+    if(m){ m.textContent = musicOn?"\u266a Music on":"Music off"; m.setAttribute("aria-pressed",musicOn); }
+    if(s){ s.textContent = soundOn?"Sound on":"Sound off"; s.setAttribute("aria-pressed",soundOn); }
   }
   function bindToggles(){
     var m=document.getElementById("music-toggle"), s=document.getElementById("sound-toggle");
@@ -185,49 +185,56 @@
   function publishedTopics() { return S.topics().filter(function (t) { return t.published; }); }
 
   // ---------- Home: full-screen cover for the current module ----------
+  var VERSES=[
+    ["I am the light of the world.","John 8:12","Where can you shine kindness today?"],
+    ["The Sabbath was made for man, not man for the Sabbath.","Mark 2:27","Rest is a gift from God."],
+    ["Be strong and courageous... for the LORD your God is with you.","Joshua 1:9","God is with you wherever you go."],
+    ["Your word is a lamp to my feet, and a light for my path.","Psalm 119:105","God's word shows the next step."],
+    ["I can do all things through Christ, who strengthens me.","Philippians 4:13","Jesus gives strength."],
+    ["Let all that you do be done in love.","1 Corinthians 16:14","Love first, always."],
+    ["Rejoice in the Lord always.","Philippians 4:4","Joy can grow every day."],
+    ["Be kind to one another.","Ephesians 4:32","Kind words matter."],
+    ["Trust in the LORD with all your heart.","Proverbs 3:5","Trust God, even when you cannot see."],
+    ["The LORD is my shepherd; I shall lack nothing.","Psalm 23:1","God takes care of you."],
+    ["Let your light shine before men.","Matthew 5:16","Shine so others see God's goodness."],
+    ["God is love.","1 John 4:8","You are loved by God."],
+    ["Give thanks to the LORD, for he is good.","Psalm 107:1","What can you thank God for?"],
+    ["Jesus said, Let the little children come to me.","Matthew 19:14","Jesus welcomes you."]
+  ];
   function viewHome() {
     var me = S.currentStudent();
-    var topics = publishedTopics();
-    // Current module in session = latest published material.
-    var current = topics.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); })[0] || null;
-    var title = current ? current.title : "Bible Explorers";
-    var img = current ? topicImage(current) : "images/app-icon.jpg";
-    var href = current ? "#/topic/" + current.id : "#/topics";
-    var started = current ? topicStats(current).done > 0 : false;
-
+    var topics = publishedTopics().slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
+    var current = topics[0] || null;
+    var st = current ? topicStats(current) : {done:0,total:0,stars:0,pct:0};
+    var day = Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5);
+    var verse = VERSES[day % VERSES.length];
+    var today = new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
     app.innerHTML =
-      '<section class="home-cover">' + sceneImg(img, title, "home-cover-img") +
-      '<div class="home-cover-shade" aria-hidden="true"></div>' +
-      '<div class="home-cover-copy">' +
-      '<h1 class="home-cover-title">' + esc(title) + '</h1>' +
+      '<section class="lib-top"><p class="mono eyebrow">SUNDAY SCHOOL \u00b7 BIBLE EXPLORERS</p><p class="lib-date">'+esc(today)+'</p>'+
+      '<span class="star-chip">\u2605 '+totalStars()+'</span><a class="avatar-chip" href="#/me" aria-label="My page">'+esc(me?me.name.charAt(0).toUpperCase():"?")+'</a></section>'+
+      '<section class="lib-hero">'+sceneImg(current?topicImage(current):"images/kid-celebration.jpg", current?current.title:"Bible Explorers","lib-hero-img")+
+      '<div class="lib-hero-copy"><span class="chip mustard">\u2605 Welcome, explorer</span><h1 class="lib-title">Bible Explorers</h1>'+
+      '<p class="lib-note mono">a new adventure every week</p><p class="lib-side mono">stories \u00b7 games \u00b7 stars</p></div></section>'+
+      '<section class="verse-panel"><p class="mono eyebrow">VERSE OF THE DAY</p><blockquote>\u201c'+esc(verse[0])+'\u201d</blockquote><p class="verse-ref">'+esc(verse[1])+'</p><p class="verse-think">'+esc(verse[2])+'</p></section>'+
       (me
-        ? '<a class="home-cover-btn" id="home-enter" href="' + href + '">' + (started ? "Continue" : "Start exploring") + ' \u2192</a>'
-        : '<div class="home-name-card"><label for="name">Hello, explorer! What is your name?</label>' +
-          '<input id="name" autocomplete="name" placeholder="Type your name">' +
-          '<button class="home-cover-btn" id="start" type="button">Start \u2192</button></div>') +
-      '</div></section>';
-
-    if (!me) {
-      var startBtn = document.getElementById("start");
-      var nameInput = document.getElementById("name");
-      var begin = async function () {
-        var name = nameInput.value;
-        if (!name.trim()) { toast("Type your name first."); nameInput.focus(); return; }
-        await S.ensureStudent(name);
-        await S.checkIn(S.currentStudent());
-        toast("Welcome, " + name.trim() + "! You are checked in.");
-        render();
-      };
-      startBtn.onclick = begin;
-      nameInput.onkeydown = function (e) { if (e.key === "Enter") begin(); };
-    } else {
-      // Attendance still recorded, without extra home-screen clutter:
-      // entering the module checks the student in for today.
-      var enter = document.getElementById("home-enter");
-      if (enter && !checkedInToday()) {
-        enter.addEventListener("click", function () { S.checkIn(me); });
-      }
+        ? '<section class="lib-card pastel-1"><h2 class="lib-h">Hi, '+esc(me.name)+'!</h2><p><span class="chip">\u2605 '+totalStars()+' stars</span> <span class="chip">'+totalPoints()+' points</span></p>'+
+          (checkedInToday()?'<p class="feedback good">\u2713 You are checked in for today</p>':'<button class="btn big" id="checkin" type="button">\u270b I\'m here today!</button>')+
+          (current?'<div class="btn-row"><a class="btn big" href="#/topic/'+current.id+'">'+(st.done===st.total&&st.total?"Play again":st.done?"Continue":"Start")+' Topic 1 \u2192</a></div>':"")+
+          '<p class="small">Not you? <a href="#/me">Switch name</a></p></section>'
+        : '<section class="lib-card pastel-1"><h2 class="lib-h">What\'s your name, explorer?</h2><label for="name">Your name</label><input id="name" autocomplete="name" placeholder="Type your name"><button class="btn big" id="start" type="button">Start \u2192</button></section>')+
+      (current?'<a class="lib-card pastel-2 spot" href="#/topic/'+current.id+'">'+sceneImg(topicImage(current),current.title,"spot-img")+'<span><span class="row-meta">TOPIC 1 \u00b7 '+esc(fmtDate(current.date))+'</span><span class="row-title">'+esc(current.title)+'</span><span class="row-meta">'+esc(current.subtitle||"")+' \u00b7 '+st.done+'/'+st.total+' done \u00b7 \u2605 '+st.stars+'/'+(st.total*3)+'</span><span class="progress"><span style="width:'+st.pct+'%"></span></span></span></a>':"")+
+      '<a class="lib-card pastel-3 spot" href="#/topics">'+sceneImg("images/kid-celebration.jpg","Choose your topic","spot-img")+'<span><span class="row-title">Choose your topic</span><span class="row-meta">The topic puzzle \u2014 collect every piece</span></span></a>'+
+      '<section class="lib-card pastel-4"><h2 class="lib-h">Put this app on your phone</h2><p><strong>iPhone:</strong> Share \u2192 Add to Home Screen.<br><strong>Android:</strong> \u22ee \u2192 Add to Home screen / Install app.</p></section>'+
+      '<div class="float-toggles"><button type="button" id="music-toggle" class="float-toggle" aria-label="Music on or off">\u266a Music</button><button type="button" id="sound-toggle" class="float-toggle" aria-label="Sound on or off">Sound</button></div>';
+    bindToggles();
+    var startBtn=document.getElementById("start");
+    if(startBtn){ var nameInput=document.getElementById("name");
+      var begin=async function(){ var name=nameInput.value; if(!name.trim()){toast("Type your name first.");nameInput.focus();return;}
+        await S.ensureStudent(name); await S.checkIn(S.currentStudent()); toast("Welcome, "+name.trim()+"! You are checked in."); render(); };
+      startBtn.onclick=begin; nameInput.onkeydown=function(e){if(e.key==="Enter")begin();};
     }
+    var ci=document.getElementById("checkin");
+    if(ci) ci.onclick=async function(){ await S.checkIn(me); toast("Checked in. Welcome!"); render(); };
   }
 
   function requestNotifyPermission() {
@@ -245,20 +252,15 @@
   // ---------- Topics (includes lesson dates) ----------
   function viewTopics() {
     var teacher = S.teacherUnlocked();
-    var topics = S.topics().filter(function (t) { return t.published || teacher; })
-      .slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
-    app.innerHTML = '<h1 class="page-title">Topics</h1><p class="lede">Tap a topic. Read its stories, one by one.</p>' +
-      (topics.length ? '<div class="list-card tinted-list">' + topics.map(function (tp, ti) {
-        var st = topicStats(tp);
-        return '<a class="list-row tint-' + (ti % 7) + '" href="#/topic/' + tp.id + '">' + sceneImg(topicImage(tp), tp.title, "row-thumb") +
-          '<span class="row-main"><span class="row-meta">' + (tp.date ? esc(fmtDate(tp.date)) + " · " : "Coming soon · ") + esc(tp.portion || "") + '</span>' +
-          '<span class="row-title">' + esc(tp.title) + '</span>' +
-          '<span class="row-meta">' + esc(tp.subtitle || "") + '</span>' +
-          '<span class="progress"><span style="width:' + st.pct + '%"></span></span>' +
-          '<span class="row-meta">' + st.done + " of " + st.total + " stories done" + (tp.published ? "" : " · Draft — teacher only") + '</span></span>' +
-          (st.done === st.total && st.total ? '<span class="done-dot">✓</span>' : '<span class="row-chev">›</span>') + '</a>';
-      }).join("") + "</div>"
-      : emptyState("No topics are open yet. Your teacher will publish the first one soon."));
+    var topics = S.topics().filter(function(t){return t.published||teacher;}).slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date));});
+    app.innerHTML = '<h1 class="page-title lib-h">The topic puzzle</h1><p class="lede">Every major topic is a puzzle piece. Collect them all.</p><div class="puzzle-grid">' +
+      topics.map(function(tp,ti){ var st=topicStats(tp);
+        return '<a class="puzzle-piece pastel-'+(ti%7)+'" href="#/topic/'+tp.id+'"><span class="puzzle-knob" aria-hidden="true"></span>'+sceneImg(topicImage(tp),tp.title,"puzzle-img")+
+        '<span class="row-meta">PIECE '+(ti+1)+' \u00b7 '+esc(fmtDate(tp.date))+(tp.published?"":" \u00b7 Draft \u2014 teacher only")+'</span><span class="row-title">'+esc(tp.title)+'</span>'+
+        '<span class="row-meta">'+esc(tp.subtitle||"")+' \u00b7 '+esc(tp.portion||"")+'</span><span class="progress"><span style="width:'+st.pct+'%"></span></span>'+
+        '<span class="row-meta">'+(st.done===st.total&&st.total?"\u2713 Piece collected":"Play now")+' \u00b7 \u2605 '+st.stars+'/'+(st.total*3)+' \u00b7 '+st.done+'/'+st.total+' done</span></a>';
+      }).join("") +
+      '<div class="puzzle-piece pastel-empty"><span class="puzzle-knob" aria-hidden="true"></span><span class="row-title">The next piece is coming</span><span class="row-meta">New material will appear here.</span></div></div>';
   }
 
   function viewTopic(id) {
@@ -612,7 +614,15 @@
     box.appendChild(fb);
   }
 
-  function viewLessons(){ location.hash="#/topics"; }
+  function viewLessons(){
+    var teacher=S.teacherUnlocked();
+    var topics=S.topics().filter(function(t){return t.published||teacher;}).slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
+    app.innerHTML='<h1 class="page-title lib-h">My lessons</h1><p class="lede">Your lesson history, newest first.</p>'+
+      '<section class="lib-card pastel-2 spot">'+sceneImg("images/kid-celebration.jpg","Lesson history","spot-img")+'<span><span class="chip mustard">Lesson history</span></span></section>'+
+      topics.map(function(tp){ var st=topicStats(tp); var d=new Date(tp.date+"T00:00:00");
+        return '<a class="lib-card lesson-card" href="#/topic/'+tp.id+'"><span class="date-tile"><strong>'+d.getDate()+'</strong><small>'+d.toLocaleDateString("en-GB",{month:"short"})+' '+d.getFullYear()+'</small></span><span><span class="row-meta">'+esc(fmtDate(tp.date))+'</span><span class="row-title">'+esc(tp.title)+'</span><span class="row-meta">'+esc(tp.portion||"")+'</span>'+(tp.verse?'<span class="row-meta">\u201c'+esc(tp.verse.text)+'\u201d \u2014 '+esc(tp.verse.ref)+'</span>':"")+'<span class="row-meta">'+st.done+'/'+st.total+' done \u00b7 \u2605 '+st.stars+'</span></span></a>';
+      }).join("");
+  }
 
   // ---------- Notifications ----------
   function viewNotifications() {
@@ -1033,11 +1043,34 @@
     };
     var box = document.getElementById("bible-text");
     var cacheKey = "be:bible:" + book + ":" + chapter;
+    var HL_COLORS=[["butter","#f7e3a1"],["peach","#f6c9a8"],["rose","#f3b8c6"],["lilac","#d5c2e8"],["sky","#aecfe8"],["mint","#b5ddc0"]];
+    function loadHighlights(){ try{return JSON.parse(localStorage.getItem("be:highlights")||"{}");}catch(e){return {};} }
+    function saveHighlights(h){ try{localStorage.setItem("be:highlights",JSON.stringify(h));}catch(e){} }
     function showVerses(verses, note) {
+      var highlights=loadHighlights();
       box.innerHTML = (note ? '<p class="small offline-note">' + esc(note) + '</p>' : "") +
+        '<p class="small highlight-hint">Tap a verse to highlight it in pastel.</p>' +
         verses.map(function (v, i) {
-          return '<p class="verse-line' + (i === 0 ? " first-verse" : "") + '"><sup class="verse-num">' + v.verse + '</sup> ' + esc(String(v.text).trim()) + '</p>';
-        }).join("");
+          var key=book+":"+chapter+":"+v.verse; var color=highlights[key];
+          return '<p class="verse-line' + (i === 0 ? " first-verse" : "") + (color?" highlighted":"") + '" data-verse="'+v.verse+'" tabindex="0" role="button" aria-label="Verse '+v.verse+', tap to highlight"'+(color?' style="background:'+color+'"':"")+'><sup class="verse-num">' + v.verse + '</sup> ' + esc(String(v.text).trim()) + '</p>';
+        }).join("") +
+        '<div class="highlight-bar" id="highlight-bar" hidden><span class="highlight-label" id="highlight-label">Highlight</span>'+
+        HL_COLORS.map(function(c){return '<button type="button" class="hl-swatch" data-color="'+c[1]+'" style="background:'+c[1]+'" aria-label="Highlight '+c[0]+'"></button>';}).join("")+
+        '<button type="button" class="hl-remove" id="hl-remove">Remove</button><button type="button" class="hl-close" id="hl-close" aria-label="Close highlight options">\u2715</button></div>';
+      var bar=document.getElementById("highlight-bar"); var selected=null;
+      function selectVerse(el){ selected=el; box.querySelectorAll(".verse-line").forEach(function(x){x.classList.toggle("verse-selected",x===el);});
+        document.getElementById("highlight-label").textContent=book+" "+chapter+":"+el.dataset.verse; bar.hidden=false; }
+      box.querySelectorAll(".verse-line").forEach(function(el){
+        el.onclick=function(){ selectVerse(el); };
+        el.onkeydown=function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); selectVerse(el);} };
+      });
+      bar.querySelectorAll(".hl-swatch").forEach(function(btn){ btn.onclick=function(){ if(!selected)return;
+        var h=loadHighlights(); h[book+":"+chapter+":"+selected.dataset.verse]=btn.dataset.color; saveHighlights(h);
+        selected.style.background=btn.dataset.color; selected.classList.add("highlighted"); toast("Verse highlighted."); }; });
+      document.getElementById("hl-remove").onclick=function(){ if(!selected)return;
+        var h=loadHighlights(); delete h[book+":"+chapter+":"+selected.dataset.verse]; saveHighlights(h);
+        selected.style.background=""; selected.classList.remove("highlighted"); toast("Highlight removed."); };
+      document.getElementById("hl-close").onclick=function(){ bar.hidden=true; box.querySelectorAll(".verse-selected").forEach(function(x){x.classList.remove("verse-selected");}); };
     }
     fetch("https://bible-api.com/" + encodeURIComponent(book) + "+" + chapter + "?translation=web")
       .then(function (r) { if (!r.ok) throw new Error("bad response"); return r.json(); })
@@ -1067,12 +1100,12 @@
     document.body.classList.toggle("bible-mode", tab === "bible");
     document.body.classList.toggle("home-mode", ["topics","topic","item","lessons","bible","me","teacher","notifications"].indexOf(tab) === -1);
     document.querySelectorAll(".tabbar a").forEach(function (a) {
-      a.classList.toggle("active", a.dataset.tab === tab || ((tab === "topic" || tab === "item" || tab === "lessons") && a.dataset.tab === "topics") || ((tab === "teacher" || tab === "notifications") && a.dataset.tab === "me"));
+      a.classList.toggle("active", a.dataset.tab === tab || ((tab === "topic" || tab === "item") && a.dataset.tab === "topics") || ((tab === "notifications") && a.dataset.tab === "teacher") || (tab === "me" && a.dataset.tab === "home"));
     });
     if (tab === "topics") viewTopics();
     else if (tab === "topic") viewTopic(parts[1]);
     else if (tab === "item") viewItem(parts[1], parts[2]);
-    else if (tab === "lessons") viewTopics();
+    else if (tab === "lessons") viewLessons();
     else if (tab === "bible") viewBible(parts[1], parts[2]);
     else if (tab === "me") viewMe();
     else if (tab === "teacher") viewTeacher();

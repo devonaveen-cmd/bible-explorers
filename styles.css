@@ -2116,3 +2116,54 @@ body.bible-mode .toast{bottom:calc(var(--tab-h) + 12px + env(safe-area-inset-bot
 body.bible-mode .app{padding-bottom:calc(var(--tab-h,68px) + env(safe-area-inset-bottom))}
 body.bible-mode .bible-page{padding-bottom:8px}
 .jump-row{display:none!important}
+
+/* v40 library port: black base, pastel cards, lively clean */
+body{background:#000;color:#f5efe2;font-family:Nunito,system-ui,sans-serif}
+.lib-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 14px}
+.lib-date{color:#cfc7b4;margin:0;flex:1}
+.star-chip{background:#f2b705;color:#2b1d05;font-weight:900;border:2px solid #000;border-radius:999px;padding:4px 12px;box-shadow:3px 3px 0 #000}
+.avatar-chip{background:#6f7fc9;color:#fff;font-weight:900;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;text-decoration:none;border:2px solid #000}
+.lib-hero{position:relative;border:2px solid #000;border-radius:18px;overflow:hidden;box-shadow:6px 6px 0 rgba(242,183,5,.55);margin-bottom:16px;background:#111}
+.lib-hero-img{width:100%;height:min(52vh,460px);object-fit:cover;display:block}
+.lib-hero-copy{position:absolute;left:18px;bottom:16px;right:18px}
+.lib-title{font-family:"Homemade Apple",cursive;font-size:clamp(28px,6vw,52px);color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.75);margin:10px 0 4px;line-height:1.25}
+.lib-h{font-family:"Homemade Apple",cursive;line-height:1.4}
+.lib-note{color:#ffb59d;transform:rotate(-2deg);display:inline-block;font-weight:700}
+.lib-side{color:#e8dfca;letter-spacing:.12em}
+.chip{display:inline-block;background:#efe6cf;color:#33270f;border:2px solid #000;border-radius:999px;padding:3px 11px;font-weight:800;margin:2px}
+.chip.mustard{background:#f2b705}
+.verse-panel{background:#22345e;color:#fdf6df;border:2px solid #000;border-radius:18px;box-shadow:6px 6px 0 rgba(111,127,201,.6);padding:20px;margin:16px 0}
+.verse-panel blockquote{font-size:clamp(20px,4vw,30px);font-weight:800;margin:8px 0}
+.verse-ref{color:#f2b705;font-weight:900}.verse-think{color:#cfd8f5}
+.lib-card{display:block;border:2px solid #000;border-radius:18px;box-shadow:5px 5px 0 rgba(0,0,0,.65);padding:18px;margin:14px 0;color:#2e2412;text-decoration:none}
+.lib-card input{width:100%;padding:12px;border:2px solid #000;border-radius:999px;margin:8px 0;font:inherit}
+.pastel-0{background:#f7e3a1}.pastel-1{background:#f6c9a8}.pastel-2{background:#b5ddc0}.pastel-3{background:#aecfe8}.pastel-4{background:#d5c2e8}.pastel-5{background:#f3b8c6}.pastel-6{background:#cfe0b8}
+.pastel-empty{background:#e9e0c8;color:#5b4c2c}
+.spot{display:flex;gap:16px;align-items:center}.spot-img{width:150px;height:110px;object-fit:cover;border:2px solid #000;border-radius:12px;flex:none}
+.spot .row-title,.puzzle-piece .row-title,.lesson-card .row-title{display:block;font-size:22px;font-weight:900;color:#2e2412}
+.spot .row-meta,.puzzle-piece .row-meta,.lesson-card .row-meta{display:block;color:#5b4c2c;margin:3px 0}
+.puzzle-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:22px}
+.puzzle-piece{position:relative;border:2px solid #000;border-radius:18px;box-shadow:5px 5px 0 rgba(0,0,0,.65);padding:26px 16px 16px;text-decoration:none;color:#2e2412}
+.puzzle-piece:before{content:"";position:absolute;inset:8px;border:2px dashed rgba(0,0,0,.35);border-radius:12px;pointer-events:none}
+.puzzle-knob{position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;background:inherit;border:2px solid #000}
+.puzzle-img{width:100%;height:170px;object-fit:cover;border:2px solid #000;border-radius:12px;display:block;margin-bottom:10px}
+.lesson-card{background:#f7e3a1;display:flex;gap:16px;align-items:center}
+.date-tile{background:#f2b705;border:2px solid #000;border-radius:12px;padding:10px;text-align:center;min-width:74px;color:#2b1d05}
+.date-tile strong{display:block;font-size:28px}
+.float-toggles{position:fixed;right:14px;bottom:96px;display:flex;flex-direction:column;gap:8px;z-index:40}
+.float-toggle{background:#f2b705;color:#2b1d05;border:2px solid #000;border-radius:999px;padding:9px 14px;font-weight:900;box-shadow:3px 3px 0 #000;cursor:pointer}
+body.bible-mode .float-toggles{display:none}
+.tabbar{background:#0d0d0d!important;border-top:2px solid #2a2a2a}
+.tabbar a{color:#e8dfca}.tabbar a.active{background:#f2b705;color:#2b1d05;border-radius:999px}
+/* pastel verse highlighting, clean reader kept */
+.verse-line{cursor:pointer;border-radius:8px;padding:2px 6px;margin-left:-6px;margin-right:-6px;transition:background .15s}
+.verse-line:hover{outline:1px dashed rgba(0,0,0,.35)}
+.verse-line.highlighted{color:#2e2412}
+.verse-line.verse-selected{outline:2px solid #2e2412}
+.highlight-hint{opacity:.75;font-style:italic}
+.highlight-bar{position:sticky;bottom:86px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff8e8;color:#2e2412;border:2px solid #000;border-radius:999px;box-shadow:4px 4px 0 rgba(0,0,0,.5);padding:9px 14px;margin:16px 0;z-index:30}
+.highlight-bar[hidden]{display:none}
+.highlight-label{font-weight:900}
+.hl-swatch{width:30px;height:30px;border-radius:50%;border:2px solid #000;cursor:pointer;padding:0}
+.hl-remove,.hl-close{background:#fff;border:2px solid #000;border-radius:999px;padding:5px 12px;font-weight:800;cursor:pointer}
+@media(max-width:560px){.spot{flex-direction:column;align-items:stretch}.spot-img{width:100%;height:170px}}
