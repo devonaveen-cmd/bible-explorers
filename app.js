@@ -555,13 +555,14 @@
     box.innerHTML = "<p>Tap a word on the left, then tap what it means on the right.</p>";
     var grid = document.createElement("div"); grid.className = "match-grid";
     var leftCol = document.createElement("div"), rightCol = document.createElement("div");
+    leftCol.className = "match-col"; rightCol.className = "match-col";
     var fb = document.createElement("p"); fb.className = "feedback";
     game.pairs.forEach(function (p) {
       var b = document.createElement("button"); b.type = "button"; b.className = "option"; b.textContent = p.left;
       b.onclick = function () {
         if (b.disabled) return;
-        leftCol.querySelectorAll(".option").forEach(function (x) { x.classList.remove("correct"); });
-        b.classList.add("correct"); selectedLeft = { pair: p, btn: b };
+        leftCol.querySelectorAll(".option").forEach(function (x) { x.classList.remove("selected"); });
+        b.classList.add("selected"); selectedLeft = { pair: p, btn: b };
       };
       leftCol.appendChild(b);
     });
@@ -572,6 +573,7 @@
         tries++;
         if (selectedLeft.pair.right === r) {
           matched++; b.disabled = true; selectedLeft.btn.disabled = true;
+          selectedLeft.btn.classList.remove("selected"); selectedLeft.btn.classList.add("correct");
           b.classList.add("correct"); fb.textContent = "Matched!"; fb.className = "feedback good";
           selectedLeft = null;
           if (matched === game.pairs.length) {
@@ -1054,9 +1056,11 @@
           var key=book+":"+chapter+":"+v.verse; var color=highlights[key];
           return '<p class="verse-line' + (i === 0 ? " first-verse" : "") + (color?" highlighted":"") + '" data-verse="'+v.verse+'" tabindex="0" role="button" aria-label="Verse '+v.verse+', tap to highlight"'+(color?' style="background:'+color+'"':"")+'><sup class="verse-num">' + v.verse + '</sup> ' + esc(String(v.text).trim()) + '</p>';
         }).join("") +
-        '<div class="highlight-bar" id="highlight-bar" hidden><span class="highlight-label" id="highlight-label">Highlight</span>'+
-        HL_COLORS.map(function(c){return '<button type="button" class="hl-swatch" data-color="'+c[1]+'" style="background:'+c[1]+'" aria-label="Highlight '+c[0]+'"></button>';}).join("")+
-        '<button type="button" class="hl-remove" id="hl-remove">Remove</button><button type="button" class="hl-close" id="hl-close" aria-label="Close highlight options">\u2715</button></div>';
+        '<div class="highlight-bar" id="highlight-bar" hidden>'+
+        '<div class="hl-head"><span class="highlight-label" id="highlight-label">Highlight</span>'+
+        '<button type="button" class="hl-close" id="hl-close" aria-label="Close highlight options">\u2715</button></div>'+
+        '<div class="hl-swatches">'+HL_COLORS.map(function(c){return '<button type="button" class="hl-swatch" data-color="'+c[1]+'" style="background:'+c[1]+'" aria-label="Highlight '+c[0]+'"></button>';}).join("")+'</div>'+
+        '<button type="button" class="hl-remove" id="hl-remove">Remove highlight</button></div>';
       var bar=document.getElementById("highlight-bar"); var selected=null;
       function selectVerse(el){ selected=el; box.querySelectorAll(".verse-line").forEach(function(x){x.classList.toggle("verse-selected",x===el);});
         document.getElementById("highlight-label").textContent=book+" "+chapter+":"+el.dataset.verse; bar.hidden=false; }

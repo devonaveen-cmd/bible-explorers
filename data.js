@@ -98,7 +98,7 @@ window.BE_TOPICS = [
         ]}
       },
       {
-        id: "m7-born-blind", image: "images/kid-siloam-steps.jpg", image2: "images/kid-siloam.jpg", image2Caption: "Mud on his eyes, then washing at Siloam — he came home seeing.", title: "Sight for the Man Born Blind", scene: "pool",
+        id: "m7-born-blind", image: "images/kid-siloam-steps.jpg", image2: "images/kid-siloam.jpg", image2Caption: "Clear water at Siloam — he washed, and came home seeing.", title: "Sight for the Man Born Blind", scene: "pool",
         portion: "John 9:1-16",
         story: "Jesus saw a man who had been blind from birth. He made mud with saliva, put it on the man's eyes, and said, 'Go, wash in the Pool of Siloam.' The man went and washed, and came home seeing! It was a Sabbath day. Neighbours asked how his eyes were opened, and he told them about Jesus.",
         questions: [
