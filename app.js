@@ -258,8 +258,10 @@
       (current?'<a class="lib-card pastel-2 spot" href="#/topic/'+current.id+'">'+sceneImg(topicImage(current),current.title,"spot-img")+'<span><span class="row-meta">TOPIC 1 \u00b7 '+esc(fmtDate(current.date))+'</span><span class="row-title">'+esc(current.title)+'</span><span class="row-meta">'+esc(current.subtitle||"")+' \u00b7 '+st.done+'/'+st.total+' done \u00b7 \u2605 '+st.stars+'/'+(st.total*3)+'</span><span class="progress"><span style="width:'+st.pct+'%"></span></span></span></a>':"")+
       '<a class="lib-card pastel-3 spot" href="#/topics">'+sceneImg("images/kid-celebration.jpg","Choose your topic","spot-img")+'<span><span class="row-title">Choose your topic</span><span class="row-meta">The topic puzzle \u2014 collect every piece</span></span></a>'+
       '<section class="lib-card pastel-4"><h2 class="lib-h">Put this app on your phone</h2><p><strong>iPhone:</strong> Share \u2192 Add to Home Screen.<br><strong>Android:</strong> \u22ee \u2192 Add to Home screen / Install app.</p></section>'+
+      '<section class="lib-card pastel-5"><h2 class="lib-h">phone alerts</h2><p>Get notified when new material opens, even when the app is closed. iPhone: first Share \u2192 Add to Home Screen, open the app from your home screen, then tap below.</p><button class="btn big" id="allow-push" type="button">Allow notifications</button></section>'+
       '<div class="float-toggles"><button type="button" id="music-toggle" class="float-toggle" aria-label="Music on or off">\u266a Music</button><button type="button" id="sound-toggle" class="float-toggle" aria-label="Sound on or off">Sound</button></div>';
     bindToggles();
+    var ap=document.getElementById("allow-push"); if(ap) ap.onclick=requestNotifyPermission;
     var startBtn=document.getElementById("start");
     if(startBtn){ var nameInput=document.getElementById("name");
       var begin=async function(){ var name=nameInput.value; if(!name.trim()){toast("Type your name first.");nameInput.focus();return;}
@@ -270,11 +272,41 @@
     if(ci) ci.onclick=async function(){ await S.checkIn(me); sfx("checkin"); toast("Checked in. Welcome!"); render(); };
   }
 
-  function requestNotifyPermission() {
-    if (!("Notification" in window)) { toast("This browser does not support alerts. In-app alerts still work."); return; }
-    Notification.requestPermission().then(function (p) {
-      toast(p === "granted" ? "Alerts are on." : "Alerts are off. You can still see them with the bell.");
-    });
+  function urlBase64ToUint8Array(base64String) {
+    var padding = "=".repeat((4 - base64String.length % 4) % 4);
+    var base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+    var raw = atob(base64); var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  async function requestNotifyPermission() {
+    var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent || "");
+    var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      toast(isIOS && !standalone
+        ? "iPhone: tap Share, Add to Home Screen, open the app from there, then tap Allow notifications."
+        : "This browser cannot do phone alerts. In-app bell alerts still work.");
+      return;
+    }
+    try {
+      var perm = await Notification.requestPermission();
+      if (perm !== "granted") { toast("Notifications are off. You can still see alerts with the bell."); return; }
+      var reg = await navigator.serviceWorker.ready;
+      var sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        var key = (window.BE_CONFIG || {}).VAPID_PUBLIC_KEY;
+        if (!key) { toast("Push is not set up yet. In-app alerts still work."); return; }
+        sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(key) });
+      }
+      var r = await S.savePushSubscription(sub);
+      if (r && r.error) { toast("Almost there — push setup is not finished on the server yet. Bell alerts still work."); return; }
+      try { localStorage.setItem("be:pushOn", "1"); } catch (e) {}
+      toast("Phone alerts are on. You will be notified when new material opens.");
+    } catch (e) {
+      toast(isIOS && !standalone
+        ? "iPhone: add this app to your Home Screen first, open it from there, then allow notifications."
+        : "Could not turn on phone alerts here. Bell alerts still work.");
+    }
   }
   function browserNotify(title, body) {
     if ("Notification" in window && Notification.permission === "granted" && document.hidden) {
@@ -688,7 +720,7 @@
           ' · FOR ' + esc(String(n.audience).toUpperCase()) + '</p><h3>' + esc(n.title) + '</h3><p>' + esc(n.body) + "</p></section>";
       }).join("") : emptyState("No alerts yet. New material will appear here.")) +
       '<div class="btn-row"><button class="btn secondary" id="mark-read">Mark all as read</button>' +
-      '<button class="btn secondary" id="notify-perm2">Turn on phone alerts</button></div>';
+      '<button class="btn secondary" id="notify-perm2">Allow notifications</button></div>';
     document.getElementById("mark-read").onclick = function () {
       S.markNotificationsRead(teacher ? "teacher" : ((S.currentStudent() || {}).id || "student"));
       updateBell(); toast("All caught up.");
@@ -885,7 +917,7 @@
       '<div class="list-row static"><span class="row-main"><span class="row-title">Sound effects</span><span class="row-meta">Sounds for answers and games</span></span>' +
       '<button class="pill-toggle" id="sound-toggle" type="button">On</button></div>' +
       '<button class="list-row as-btn" id="notify-perm" type="button"><span class="row-main"><span class="row-title">Alerts</span>' +
-      '<span class="row-meta">Know when new material is ready</span></span><span class="row-chev">›</span></button>' +
+      '<span class="row-meta">Allow notifications — know when new material is ready, even when the app is closed</span></span><span class="row-chev">›</span></button>' +
       '<button class="list-row as-btn" id="install" type="button" ' + (deferredInstall ? "" : "disabled") + '><span class="row-main">' +
       '<span class="row-title">Install app</span><span class="row-meta">iPhone: Share → Add to Home Screen · Android: ⋮ → Install app</span></span><span class="row-chev">›</span></button>' +
       '<a class="list-row" href="#/notifications"><span class="row-main"><span class="row-title">Notifications</span></span><span class="row-chev">›</span></a>' +
@@ -1224,6 +1256,6 @@
   render();
 
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
-    navigator.serviceWorker.register("sw.js?v=47").catch(function () {});
+    navigator.serviceWorker.register("sw.js?v=48").catch(function () {});
   }
 })();

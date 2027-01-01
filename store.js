@@ -183,6 +183,25 @@
       }
       return row;
     },
+    // ----- Web Push subscription (closed-app phone alerts) -----
+    async savePushSubscription(sub, audience) {
+      if (!sb || !sub) return { error: { message: "sync not connected" } };
+      var json = typeof sub.toJSON === "function" ? sub.toJSON() : sub;
+      var me = Store.currentStudent();
+      var row = {
+        endpoint: json.endpoint,
+        p256dh: json.keys && json.keys.p256dh,
+        auth: json.keys && json.keys.auth,
+        audience: audience || (Store.teacherUnlocked() ? "teacher" : "students"),
+        student_id: me ? me.id : null,
+        student_name: me ? me.name : null,
+        user_agent: (navigator && navigator.userAgent || "").slice(0, 300),
+        updated_at: new Date().toISOString()
+      };
+      if (!row.endpoint || !row.p256dh || !row.auth) return { error: { message: "incomplete subscription" } };
+      var r = await sb.from("push_subscriptions").upsert(row, { onConflict: "endpoint" });
+      return r;
+    },
     markNotificationsRead: function (who) {
       local.notifications.forEach(function (n) {
         n.read_by = n.read_by || [];

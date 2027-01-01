@@ -1,9 +1,9 @@
 // Bible Explorers service worker: cache the app shell so it installs
 // and opens offline. Bump CACHE when you deploy new material in data.js.
-const CACHE = "bible-explorers-v47";
+const CACHE = "bible-explorers-v48";
 const SHELL = [
-  "./", "./index.html", "./styles.css?v=47", "./config.js?v=47", "./data.js?v=47",
-  "./store.js?v=47", "./assets.js?v=47", "./assets-creation.js?v=47", "./app.js?v=47", "./manifest.webmanifest?v=47", "./icons/icon.svg?v=47"
+  "./", "./index.html", "./styles.css?v=48", "./config.js?v=48", "./data.js?v=48",
+  "./store.js?v=48", "./assets.js?v=48", "./assets-creation.js?v=48", "./app.js?v=48", "./manifest.webmanifest?v=48", "./icons/icon.svg?v=48"
 ];
 
 self.addEventListener("install", (event) => {
@@ -35,15 +35,23 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-// Web Push (true background push when the app is closed) needs a VAPID
-// key pair + a sender (e.g. a Supabase Edge Function). This handler is
-// ready for that; see README "Notifications" — it is not faked on.
+// Web Push: real closed-app alerts. Sender = Supabase Edge Function
+// supabase/functions/send-push (VAPID private key in Supabase secrets).
 self.addEventListener("push", (event) => {
-  let data = { title: "Bible Explorers", body: "New material is ready!" };
-  try { if (event.data) data = Object.assign(data, event.data.json()); } catch (e) {}
-  event.waitUntil(self.registration.showNotification(data.title, { body: data.body, icon: "icons/icon-192.png" }));
+  let data = { title: "Bible Explorers", body: "New material is ready!", url: "./index.html#/topics" };
+  try { if (event.data) data = Object.assign(data, event.data.json()); } catch (e) {
+    try { if (event.data) data.body = event.data.text(); } catch (e2) {}
+  }
+  event.waitUntil(self.registration.showNotification(data.title, {
+    body: data.body, icon: "icons/icon-192.png", badge: "icons/icon-192.png",
+    tag: data.tag || "bible-explorers", renotify: true, data: { url: data.url || "./index.html#/topics" }
+  }));
 });
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  event.waitUntil(clients.openWindow("./index.html#/topics"));
+  const url = (event.notification.data && event.notification.data.url) || "./index.html#/topics";
+  event.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    for (const c of list) { if ("focus" in c) { c.navigate(url).catch(() => {}); return c.focus(); } }
+    return clients.openWindow(url);
+  }));
 });

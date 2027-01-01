@@ -18,6 +18,10 @@ window.BE_CONFIG = {
   // signs in with the email/password account created in Supabase Auth.
   TEACHER_PIN: "2468",
 
+  // Web Push public key (safe to publish; private key lives only in
+  // Supabase Edge Function secrets — see supabase/PUSH-SETUP.md).
+  VAPID_PUBLIC_KEY: "BDzvoDXv8S8h24X-isMoAayig0MIDqCdGBe1SV16zL4h2Hi1LCc0PrT4VUIEEQ3Jbbo_nhdB0JIGnmL8LzgXpx8",
+
   APP_NAME: "Bible Explorers",
   CLASS_NAME: "Sunday School"
 };
