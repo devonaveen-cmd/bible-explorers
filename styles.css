@@ -2498,3 +2498,10 @@ body.compact-creation .story-text.dropcap::first-letter{font-family:Nunito,syste
 body.compact-creation .ed-title,body.compact-creation .section-head,body.compact-creation .creation-body .row-title,body.compact-creation .subtitle,body.compact-creation .panel-subtitle{font-family:"Homemade Apple","Segoe Print",cursive;font-weight:400;letter-spacing:0;line-height:1.65}
 body.compact-creation .creation-body .row-title{font-size:20px}
 body.compact-creation .section-head{font-size:19px}
+
+
+/* v45 Homemade Apple readability: lowercase (JS preserves God), spacing */
+.hero-title,.page-title,.page-head h1,.section-head,.home-cover-title,.lib-title,.lib-h,
+body.compact-creation .ed-title,body.compact-creation .creation-body .row-title,
+body.compact-creation .subtitle,body.compact-creation .panel-subtitle{
+  text-transform:none;letter-spacing:.055em;word-spacing:.22em;line-height:1.75}

@@ -1192,6 +1192,30 @@
     }
   });
 
+
+  // Homemade Apple: lowercase for readability, preserving capital G in God.
+  var HA_SELECTOR = ".hero-title,.page-title,.page-head h1,.section-head,.home-cover-title,.lib-title,.lib-h,body.compact-creation .ed-title,body.compact-creation .creation-body .row-title,body.compact-creation .subtitle,body.compact-creation .panel-subtitle";
+  var haBusy=false;
+  function normalizeHomemade(){
+    if(haBusy) return; haBusy=true;
+    try{
+      document.querySelectorAll(HA_SELECTOR).forEach(function(el){
+        var walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+        var nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+        nodes.forEach(function(n){
+          var t=n.nodeValue.toLowerCase().replace(/\bgod(?='s\b|\b)/g,"God");
+          if(t!==n.nodeValue) n.nodeValue=t;
+        });
+      });
+    }finally{ haBusy=false; }
+  }
+  if(window.MutationObserver){
+    var haTimer=null;
+    new MutationObserver(function(){ clearTimeout(haTimer); haTimer=setTimeout(normalizeHomemade,0); })
+      .observe(document.body,{childList:true,subtree:true});
+  }
+  normalizeHomemade();
+
   var badge = document.getElementById("sync-badge");
   badge.textContent = S.mode === "supabase" ? "synced" : "demo";
   badge.classList.toggle("live", S.mode === "supabase");
@@ -1200,6 +1224,6 @@
   render();
 
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
-    navigator.serviceWorker.register("sw.js?v=39").catch(function () {});
+    navigator.serviceWorker.register("sw.js?v=45").catch(function () {});
   }
 })();
