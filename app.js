@@ -245,7 +245,7 @@
     app.innerHTML =
       '<section class="lib-top"><p class="mono eyebrow">SUNDAY SCHOOL \u00b7 BIBLE EXPLORERS</p><p class="lib-date">'+esc(today)+'</p>'+
       '<span class="star-chip">\u2605 '+totalStars()+'</span><a class="avatar-chip" href="#/me" aria-label="My page">'+esc(me?me.name.charAt(0).toUpperCase():"?")+'</a></section>'+
-      '<section class="lib-hero">'+sceneImg("images/kid-synagogue-church.jpg","Bible Explorers","lib-hero-img")+
+      '<section class="lib-hero lib-hero-pattern" aria-label="Bible Explorers"><div class="hero-pattern" aria-hidden="true"></div>'+
       '<div class="lib-hero-copy"><span class="chip mustard">\u2605 Welcome, explorer</span><h1 class="lib-title">Bible Explorers</h1>'+
       '<p class="lib-note mono">a new adventure every week</p><p class="lib-side mono">stories \u00b7 games \u00b7 stars</p>'+
       '</div></section>'+
@@ -1296,6 +1296,6 @@
   render();
 
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
-    navigator.serviceWorker.register("sw.js?v=57").catch(function () {});
+    navigator.serviceWorker.register("sw.js?v=58").catch(function () {});
   }
 })();

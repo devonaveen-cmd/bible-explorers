@@ -3102,3 +3102,51 @@ body.bible-mode .toast{bottom:calc(70px + 196px + env(safe-area-inset-bottom))!i
 .sheet-back,.sheet-close{flex:none!important}
 .reader-settings{position:relative!important;z-index:1!important}
 .celebration{pointer-events:none!important}
+
+/* v58 home: classy palette pattern hero (not scenery) + contrast audit.
+   Root cause pills: .lib-card .chip butter !important text survived
+   while .chip lilac !important background replaced night bg. */
+.lib-card .chip,.home-checkin .chip,.chip{
+  background:var(--p-lilac)!important;color:var(--p-night)!important;
+  border:1px solid var(--p-night)!important;font-weight:900!important}
+.chip.mustard,.lib-hero-copy .chip.mustard{
+  background:var(--p-butter)!important;color:var(--p-night)!important;border-color:var(--p-night)!important}
+.chip.done{background:#1e6b2e!important;color:#fff!important;border-color:#7ee08a!important}
+.lib-hero-pattern{position:relative;overflow:hidden;background:#000!important;
+  border:1px solid var(--p-velvet)!important;border-radius:16px;min-height:218px}
+.hero-pattern{position:absolute;inset:0;background-color:#050505;
+  background-image:
+    radial-gradient(circle at 12% 22%, rgba(239,206,123,.95) 0 3px, transparent 4px),
+    radial-gradient(circle at 86% 18%, rgba(248,202,186,.9) 0 3px, transparent 4px),
+    radial-gradient(circle at 74% 78%, rgba(203,209,131,.85) 0 3px, transparent 4px),
+    radial-gradient(circle at 24% 84%, rgba(209,112,137,.85) 0 3px, transparent 4px),
+    repeating-linear-gradient(45deg, rgba(211,194,205,.16) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(-45deg, rgba(239,206,123,.13) 0 1px, transparent 1px 26px),
+    radial-gradient(circle at 50% 0%, rgba(103,119,182,.42), transparent 58%),
+    radial-gradient(circle at 100% 100%, rgba(216,86,14,.28), transparent 52%),
+    radial-gradient(circle at 0% 100%, rgba(132,158,21,.24), transparent 50%);
+  background-size:180px 180px,220px 220px,200px 200px,240px 240px,auto,auto,auto,auto,auto}
+.hero-pattern::before{content:"";position:absolute;inset:14px;border:1px solid rgba(239,206,123,.55);
+  border-radius:12px;pointer-events:none}
+.hero-pattern::after{content:"✦  ✦  ✦";position:absolute;top:22px;right:26px;
+  color:var(--p-butter);font-size:13px;letter-spacing:.55em;opacity:.95}
+.lib-hero-pattern .lib-hero-copy{position:relative!important;left:auto!important;right:auto!important;
+  bottom:auto!important;padding:42px 30px 34px!important;background:transparent!important}
+.lib-hero-pattern .lib-title{color:#fff!important;font-size:clamp(30px,7vw,44px)!important;
+  line-height:1.5!important;text-shadow:0 2px 14px rgba(0,0,0,.9)!important}
+.lib-hero-pattern .lib-note,.lib-hero-pattern .lib-side{color:var(--p-brink)!important;
+  font-size:13px!important;text-shadow:0 1px 8px #000!important}
+@media(max-width:380px){.lib-hero-pattern{min-height:198px}.lib-hero-pattern .lib-hero-copy{padding:36px 24px 30px!important}}
+/* Home contrast audit */
+.lib-top .eyebrow{color:var(--p-lilac)!important}
+.lib-date{color:#fff!important}
+.star-chip{background:var(--p-butter)!important;color:var(--p-night)!important;font-weight:900}
+.avatar-chip{background:var(--p-dusty)!important;color:var(--p-night)!important;font-weight:900}
+.home-verse .eyebrow{color:var(--p-butter)!important}
+.home-checkin .small{color:var(--p-lilac)!important}
+.home-checkin .small a{color:var(--p-florida)!important;font-weight:900;text-decoration:underline}
+.home-checkin .btn.big{background:#171712!important;color:var(--p-butter)!important;border:1px solid var(--p-velvet)!important}
+.home-sec{color:var(--p-butter)!important}
+.visual-copy .visual-title{color:#fff!important;text-shadow:0 1px 8px #000}
+.visual-copy .visual-meta{color:var(--p-brink)!important;text-shadow:0 1px 8px #000}
+.float-toggle{background:#171712!important;color:var(--p-butter)!important;border:1px solid var(--p-velvet)!important}
