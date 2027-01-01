@@ -2952,3 +2952,119 @@ table{font-size:13px}th,td{padding:8px}
 .tabbar a.active .tab-icon svg{stroke-width:2.25;filter:drop-shadow(0 0 7px rgba(239,206,123,.38))}
 .tabbar a:active{color:#fff!important}
 @media(max-width:360px){.tabbar{padding-inline:2px!important}.tabbar .tab-icon svg{width:23px!important;height:23px!important}.tabbar .tab-label{font-size:9.5px}}
+
+/* v56 editorial free-text + contrast audit (Devona screenshots).
+   Text sits free on pitch black like YouVersion/BibleProject: no boxed
+   panels/borders around story, questions, games, finish or Bible text.
+   Palette kept for accents/images/buttons only. */
+body{background:#000!important;color:var(--p-brink)}
+.app{max-width:860px}
+.ed-head,.ed-story,.card.ed-step,.puzzle-card,#finish-card,.reader.standard-reader,
+body.compact-creation .ed-head,body.compact-creation .ed-story,
+body.compact-creation .card,body.compact-creation .puzzle-card{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  border-radius:0!important;padding:14px 2px!important;margin:0!important;color:var(--p-brink)!important}
+.ed-head{padding-top:6px!important}
+.ed-title,.card-title,.puzzle-title,.reader-title{color:var(--p-butter)!important}
+.ed-standfirst,.ed-caption,.story-text,body.compact-creation .story-text,
+.card p,.puzzle-card p,.reader p{color:var(--p-brink)!important}
+.ed-folio,.eyebrow,.puzzle-kicker,.reader-eyebrow-book{color:var(--p-florida)!important;background:transparent!important}
+.small,.lede,.mono,.card .small,.puzzle-card .small,.puzzle-card .lede,
+body.compact-creation .card .small,body.compact-creation .puzzle-card .small{color:var(--p-lilac)!important}
+.ed-pullquote{border:0!important;border-left:3px solid var(--p-butter)!important;background:transparent!important;padding:2px 0 2px 14px!important}
+.ed-pullquote p{color:var(--p-butter)!important}.ed-pullquote cite{color:var(--p-lilac)!important}
+.starburst{display:none!important}
+.q-block,.clue-block{padding:14px 0!important;border:0!important;border-top:1px solid rgba(211,194,205,.22)!important;background:transparent!important;color:var(--p-brink)!important}
+.q-block h3,.clue-block h3,.scrambled,.clue-label,.puzzle-verse{color:#fff!important;background:transparent!important}
+.q-num{background:var(--p-butter)!important;color:var(--p-night)!important}
+.scrambled{letter-spacing:.18em;color:var(--p-butter)!important}
+.option{background:#171712!important;color:var(--p-brink)!important;border:1px solid rgba(211,194,205,.45)!important;
+  box-shadow:none!important;text-align:left;font-weight:700}
+.option:hover{border-color:var(--p-butter)!important}
+.option.selected{background:var(--p-pea)!important;color:#fff!important;border-color:#fff!important}
+.option.correct,.match-grid .option.correct,.seq-item.correct{
+  background:#1e6b2e!important;color:#fff!important;border:2px solid #7ee08a!important;opacity:1!important;font-weight:900}
+.option.wrong{background:#7a1f2b!important;color:#fff!important;border:2px solid #ff8fa3!important;opacity:1!important;font-weight:900}
+.option:disabled{opacity:1!important;cursor:default}
+.feedback,.card .feedback,.puzzle-card .feedback{color:var(--p-lilac)!important;font-weight:800}
+.feedback.good,.card .feedback.good,.puzzle-card .feedback.good,
+body.compact-creation .feedback.good{color:#8fe388!important}
+.feedback.try,.card .feedback.try,.puzzle-card .feedback.try,
+body.compact-creation .feedback.try{color:#ffb59d!important}
+.clue-block input,.puzzle-card input{background:#fff!important;color:#111!important;border:2px solid var(--p-velvet)!important}
+.clue-block input::placeholder{color:#555!important}
+.letter-boxes span{display:inline-block;width:30px;height:36px;margin:0 5px 8px 0;background:transparent!important;
+  border:2px solid var(--p-butter)!important;border-radius:6px;vertical-align:top}
+.ws-cell{background:#171712!important;color:var(--p-brink)!important;border:1px solid rgba(211,194,205,.5)!important}
+.ws-cell.sel{background:var(--p-butter)!important;color:var(--p-night)!important}
+.ws-cell.found{background:#1e6b2e!important;color:#fff!important;border-color:#7ee08a!important}
+.chip{background:var(--p-lilac)!important;color:var(--p-night)!important}
+.chip.done{background:#1e6b2e!important;color:#fff!important}
+.seq-num{background:var(--p-butter)!important;color:var(--p-night)!important}
+#ws-sel,.mono{color:var(--p-lilac)!important}
+/* Bible: free editorial text, slim non-overlapping toolbar, full reference */
+.bible-page{max-width:760px;margin-inline:auto}
+.reader-bar-standard{display:grid!important;grid-template-columns:36px minmax(0,1fr) 36px 36px auto 42px!important;
+  align-items:center;gap:5px!important;height:46px!important;padding:4px!important;margin:0 0 6px!important;
+  background:#000!important;border:0!important;border-bottom:1px solid rgba(211,194,205,.3)!important;
+  border-radius:0!important;overflow:visible!important;flex-wrap:nowrap!important}
+.reader-nav-arrow,.bookmark-btn,.aa-pill{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;
+  display:grid!important;place-items:center;padding:0!important;background:transparent!important;
+  color:var(--p-butter)!important;border:0!important;border-radius:8px!important;font-size:20px}
+.aa-pill{width:42px!important;min-width:42px!important;font-size:14px;font-weight:900}
+.chapter-pill-label{height:36px!important;min-height:36px!important;padding:0 4px!important;background:transparent!important;
+  color:#fff!important;border:0!important;font-size:15px!important;font-weight:900;white-space:nowrap!important;
+  overflow:visible!important;text-overflow:clip!important;text-align:left}
+.seg-pill{display:flex!important;gap:2px;background:#171712;border-radius:9px;padding:2px}
+.seg-btn{height:32px!important;min-height:32px!important;padding:0 9px!important;font-size:12px!important;
+  background:transparent!important;color:var(--p-lilac)!important;border:0!important;border-radius:7px!important}
+.seg-btn.on,.seg-btn.active{background:var(--p-butter)!important;color:var(--p-night)!important}
+@media(max-width:560px){
+  .reader-bar-standard{grid-template-columns:34px minmax(0,1fr) 34px 34px 40px!important}
+  .seg-pill{display:none!important}
+  .reader-nav-arrow,.bookmark-btn{width:34px!important;min-width:34px!important}
+  .aa-pill{width:40px!important;min-width:40px!important}
+  .chapter-pill-label{font-size:14.5px!important}
+}
+.reader.standard-reader{padding:10px 2px 24px!important}
+.reader-eyebrow-book{font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin:8px 0 0!important}
+.reader-title{font-size:28px!important;margin:2px 0 14px!important;color:#fff!important}
+.bible-text{color:var(--p-brink)!important;line-height:1.7}
+.verse-line{color:var(--p-brink)!important;margin:.35em 0!important;padding:2px 4px!important;border-radius:6px}
+.verse-num{color:var(--p-butter)!important;font-weight:900}
+.verse-line.highlighted{color:#111!important}
+.verse-line.highlighted .verse-num{color:#111!important}
+.highlight-hint,.offline-note{color:var(--p-lilac)!important}
+.reader-settings{background:#171712!important;border:1px solid rgba(211,194,205,.35)!important;color:var(--p-brink)!important}
+.settings-label{color:var(--p-butter)!important}.settings-note{color:var(--p-lilac)!important}
+.sheet{background:#111!important;color:var(--p-brink)!important}
+.sheet-title{color:#fff!important}.sheet-book{color:var(--p-brink)!important;background:transparent!important}
+.sheet-book-meta,.group-label{color:var(--p-florida)!important}
+.chapter-btn{background:#171712!important;color:var(--p-brink)!important;border:1px solid rgba(211,194,205,.45)!important}
+.chapter-btn.current{background:var(--p-butter)!important;color:var(--p-night)!important}
+.sheet-search input{background:#fff!important;color:#111!important}
+.highlight-bar{background:#171712!important;color:var(--p-brink)!important;border:1px solid var(--p-velvet)!important}
+/* Home/other text panels: free text, images stay visual */
+.home-verse,.verse-panel{background:transparent!important;border:0!important;border-left:3px solid var(--p-butter)!important;
+  box-shadow:none!important;border-radius:0!important;padding:8px 0 8px 14px!important}
+.home-verse blockquote,.verse-panel blockquote{color:#fff!important}
+.home-verse .verse-ref,.verse-panel .verse-ref{color:var(--p-butter)!important}
+.home-verse .verse-think,.verse-panel .verse-think{color:var(--p-lilac)!important}
+.home-checkin{background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 2px!important;color:var(--p-brink)!important}
+.home-checkin .lib-h{color:var(--p-butter)!important}
+.home-checkin p,.home-checkin .small{color:var(--p-lilac)!important}
+.home-checkin input{background:#fff!important;color:#111!important}
+.notice{background:transparent!important;border:0!important;border-left:3px solid var(--p-florida)!important;color:var(--p-brink)!important;border-radius:0!important}
+.card{background:#111!important;color:var(--p-brink)!important;border:1px solid rgba(211,194,205,.28)!important;box-shadow:none!important}
+.card h2,.card h3{color:#fff!important}
+input,textarea,select{background:#fff!important;color:#111!important}
+input::placeholder,textarea::placeholder{color:#555!important}
+label{color:var(--p-lilac)!important}
+.list-card.settings{background:#111!important}
+.settings .row-title{color:#fff!important}.settings .row-meta{color:var(--p-lilac)!important}
+.teacher-topic{background:#111!important}td{color:var(--p-brink)!important}th{color:var(--p-butter)!important}
+.empty-card{background:transparent!important;color:var(--p-lilac)!important;border:1px dashed rgba(211,194,205,.5)!important}
+.home-checkin label,label{color:var(--p-lilac)!important}
+.highlight-label,.hl-close,.hl-remove{color:var(--p-brink)!important;background:transparent!important}
+.hl-remove{border:1px solid rgba(211,194,205,.5)!important}
+.highlight-bar .highlight-label,.highlight-bar .hl-close,.highlight-bar .hl-remove{color:var(--p-brink)!important}

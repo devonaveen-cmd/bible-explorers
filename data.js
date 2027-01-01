@@ -233,7 +233,7 @@ window.BE_TOPICS = [
         game: { type: "unscramble", title: "Land and Plant Words", words: [
           { scrambled: "DNAL", answer: "LAND", hint: "God called the dry ground ___" },
           { scrambled: "SAES", answer: "SEAS", hint: "God called the gathered waters ___" },
-          { scrambled: "TNALP", answer: "PLANT", hint: "The land produced seed-bearing ___s" },
+          { scrambled: "TNALP", answer: "PLANT", hint: "The land produced seed-bearing ___" },
           { scrambled: "TIFUR", answer: "FRUIT", hint: "Trees bore ___ with seed in it" }
         ]}
       },

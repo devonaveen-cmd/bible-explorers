@@ -426,9 +426,8 @@
           if (wrap.dataset.done) return; wrap.dataset.done = "1"; state.qAnswered++;
           var right = oi === q.answer;
           if (right) state.qScore += 10;
-          b.classList.add(right ? "correct" : "wrong");
-          wrap.querySelectorAll(".option")[q.answer].classList.add("correct");
-          sfx(right?"good":"try"); if(right) starBurst(b); fb.textContent = right ? ((q.cheer||"Correct!")+" +10 points") : "Good try, explorer! The green answer is right.";
+          markOptions(wrap,q.answer,b,right);
+          sfx(right?"good":"try"); if(right) starBurst(b); fb.textContent = right ? ((q.cheer||"Correct!")+" +10 points") : "Good try, explorer! The correct answer is “"+q.options[q.answer]+"” — marked green with a ✓.";
           fb.className = "feedback " + (right ? "good" : "try");
           maybeEnable();
         };
@@ -468,6 +467,47 @@
   }
 
   // ---------- Games. Each calls done(score, max) once. ----------
+
+  // Forgiving typed answers: case, spaces, punctuation, singular/plural
+  // and common verb forms never mark a child wrong (FRUITS = FRUIT).
+  function typedNorm(v){return String(v||"").toLowerCase().trim().replace(/['’]/g,"").replace(/[^a-z0-9]+/g," ").replace(/\s+/g," ").trim();}
+  function typedVariants(v){
+    var base=typedNorm(v), out={}, words=base.split(" ");
+    function add(x){if(x)out[x]=1;}
+    add(base); add(base.replace(/ /g,""));
+    words.forEach(function(w,i){
+      var forms=[w];
+      if(/ies$/.test(w))forms.push(w.slice(0,-3)+"y");
+      if(/es$/.test(w))forms.push(w.slice(0,-2));
+      if(/s$/.test(w)&&!/ss$/.test(w))forms.push(w.slice(0,-1));
+      if(/ied$/.test(w))forms.push(w.slice(0,-3)+"y");
+      if(/ed$/.test(w)){forms.push(w.slice(0,-2));forms.push(w.slice(0,-1));}
+      if(/ing$/.test(w)){forms.push(w.slice(0,-3));forms.push(w.slice(0,-3)+"e");}
+      forms.slice().forEach(function(f){
+        forms.push(f+"s",f+"es",f+"d",f+"ed",f+"ing");
+        if(/e$/.test(f))forms.push(f.slice(0,-1)+"ing");
+        if(/y$/.test(f))forms.push(f.slice(0,-1)+"ies",f.slice(0,-1)+"ied");
+      });
+      forms.forEach(function(f){var c=words.slice();c[i]=f;add(c.join(" "));add(c.join(""));});
+    });
+    return out;
+  }
+  function typedMatch(input,answer){
+    var a=typedNorm(answer), i=typedNorm(input);
+    if(!i)return false;
+    if(i===a||i.replace(/ /g,"")===a.replace(/ /g,""))return true;
+    var av=typedVariants(answer), iv=typedVariants(input);
+    return !!(av[i]||av[i.replace(/ /g,"")]||iv[a]||iv[a.replace(/ /g,"")]);
+  }
+  function markOptions(wrap,correctIdx,clickedBtn,right){
+    var opts=wrap.querySelectorAll(".option");
+    opts.forEach(function(o,idx){
+      o.disabled=true;
+      if(idx===correctIdx){o.classList.add("correct");o.classList.remove("wrong");if(o.textContent.indexOf("✓")!==0)o.textContent="✓ "+o.textContent;}
+      else if(o===clickedBtn&&!right){o.classList.add("wrong");if(o.textContent.indexOf("✕")!==0)o.textContent="✕ "+o.textContent;}
+    });
+  }
+
   function renderGame(box, game, done) {
     if (game.type === "quiz") return gameQuiz(box, game, done);
     if (game.type === "unscramble") return gameUnscramble(box, game, done);
@@ -490,9 +530,8 @@
         b.onclick = function () {
           if (wrap.dataset.done) return; wrap.dataset.done = "1"; answered++;
           if (oi === q.answer) score += 10;
-          b.classList.add(oi === q.answer ? "correct" : "wrong");
-          wrap.querySelectorAll(".option")[q.answer].classList.add("correct");
-          fb.textContent = oi === q.answer ? "Correct! +10" : "Good try!";
+          markOptions(wrap,q.answer,b,oi===q.answer);
+          fb.textContent = oi === q.answer ? "Correct! +10" : "Good try! The correct answer is “"+q.options[q.answer]+"” — marked green with a ✓.";
           sfx(oi === q.answer ? "good" : "try"); if (oi === q.answer) starBurst(b);
           if (answered === game.questions.length) done(score, game.questions.length * 10);
         };
@@ -514,7 +553,7 @@
       var b = document.createElement("button"); b.type = "button"; b.className = "btn secondary small"; b.textContent = "Check";
       b.onclick = function () {
         if (wrap.dataset.done) return; wrap.dataset.done = "1"; checked++;
-        var right = input.value.trim().toUpperCase() === w.answer;
+        var right = typedMatch(input.value,w.answer);
         if (right) score += 10;
         fb.textContent = right ? "Correct! +10" : "The word was " + w.answer + ".";
         fb.className = "feedback " + (right ? "good" : "try");
@@ -590,14 +629,15 @@
       var wrap = document.createElement("div");
       wrap.className = "clue-block"; wrap.innerHTML = "<p class=\"clue-label\"><span class=\"q-num\">" + (bi + 1) + "</span> Blank " + (bi + 1) + "</p>";
       var fb = document.createElement("p"); fb.className = "feedback";
-      blank.options.forEach(function (opt) {
+      blank.options.forEach(function (opt, oi) {
         var b = document.createElement("button"); b.type = "button"; b.className = "option"; b.textContent = opt;
         b.onclick = function () {
           if (wrap.dataset.done) return; wrap.dataset.done = "1"; answered++;
           var right = opt === blank.answer;
           if (right) score += 10;
-          b.classList.add(right ? "correct" : "wrong");
-          fb.textContent = right ? "Correct! +10" : "The word is “" + blank.answer + "”.";
+          markOptions(wrap,blank.options.indexOf(blank.answer),b,right);
+          fb.className = "feedback " + (right ? "good" : "try");
+          fb.textContent = right ? "Correct! +10" : "Good try! The correct word is “" + blank.answer + "” — marked green with a ✓.";
           if (answered === game.blanks.length) done(score, game.blanks.length * 10);
         };
         wrap.appendChild(b);
@@ -617,7 +657,7 @@
       var b = document.createElement("button"); b.type = "button"; b.className = "btn secondary small"; b.textContent = "Check";
       b.onclick = function () {
         if (wrap.dataset.done) return; wrap.dataset.done = "1"; checked++;
-        var right = input.value.trim().toUpperCase() === clue.answer;
+        var right = typedMatch(input.value,clue.answer);
         if (right) score += 10;
         fb.textContent = right ? "Correct! +10" : "The word was " + clue.answer + ".";
         fb.className = "feedback " + (right ? "good" : "try");
@@ -1256,6 +1296,6 @@
   render();
 
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
-    navigator.serviceWorker.register("sw.js?v=55").catch(function () {});
+    navigator.serviceWorker.register("sw.js?v=56").catch(function () {});
   }
 })();
