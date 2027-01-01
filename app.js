@@ -314,8 +314,23 @@
         (st.done ? "Continue: " : "Start: ") + esc(nextItem.title) + ' →</a></div>'
         : '<p class="feedback good">✓ You finished this topic. Well done!</p>') +
       '</div><figure class="ed-figure">' + sceneImg(topicImage(topic), topic.title, "ed-img") +
-      '<figcaption class="ed-caption">' + esc(topic.title) + (topic.portion ? ' · ' + esc(topic.portion) : '') + '</figcaption></figure></article>' +
-      '<h2 class="section-head">The Stories</h2>' +
+      '<figcaption class="ed-caption">' + esc(topic.layout === "adventure-map" ? "The adventure trail: seven days, one stop at a time." : topic.title + (topic.portion ? ' · ' + topic.portion : '')) + '</figcaption></figure></article>' +
+      (topic.layout === "adventure-map"
+        ? '<div class="creation-trail">' + topic.items.map(function (it, i) {
+            var p = itemDone(topic.id, it.id);
+            return '<span class="creation-stone' + (p ? " done" : "") + '">' + (p ? "\u2605" : (i + 1)) + '</span>' + (i < 6 ? '<span class="creation-link"></span>' : '');
+          }).join("") + '</div>' +
+          '<div class="creation-carousel">' + topic.items.map(function (it, i) {
+            var p = itemDone(topic.id, it.id);
+            var short = it.title.replace(/^Day \d+ \u2014 /, "");
+            return '<a class="creation-card pastel-' + (i % 7) + '" href="#/item/' + topic.id + '/' + it.id + '">' +
+              sceneImg(itemImage(topic, it), it.title, "creation-big") +
+              '<span class="creation-body"><span class="row-meta">DAY ' + (i + 1) + ' OF 7 \u00b7 ' + esc(it.portion).toUpperCase() + '</span>' +
+              '<span class="row-title">' + esc(short) + '</span>' +
+              '<span class="row-meta">' + (p ? "\u2713 Done \u00b7 " + "\u2605".repeat(p.stars) : "Read \u00b7 Quiz \u00b7 \u25b6 Play game") + '</span></span></a>';
+          }).join("") + '</div>' +
+          '<p class="lede trail-lede">\u2194 Swipe through the seven days. Tap a day to read, quiz and play.</p>'
+        : '<h2 class="section-head">The Stories</h2>' +
       '<div class="list-card tinted-list">' + topic.items.map(function (it, i) {
         var p = itemDone(topic.id, it.id);
         return '<a class="list-row tint-' + (i % 7) + '" href="#/item/' + topic.id + '/' + it.id + '">' + sceneImg(itemImage(topic, it), it.title, "row-thumb") +
@@ -323,7 +338,7 @@
           '<span class="row-title">' + esc(it.title) + '</span>' +
           '<span class="row-meta">' + (p ? "Done · " + p.score + "/" + p.max_score + " · " + "★".repeat(p.stars) : "Not done yet") + '</span></span>' +
           (p ? '<span class="done-dot">✓</span>' : '<span class="row-chev">›</span>') + "</a>";
-      }).join("") + "</div>";
+      }).join("") + "</div>");
   }
 
   // ---------- Item: story + questions + game ----------
@@ -341,11 +356,11 @@
     var storyNo = topic.items.indexOf(item) + 1;
     app.innerHTML = '<p><a class="back" href="#/topic/' + topic.id + '">← ' + esc(topic.title) + '</a></p>' +
       '<article class="ed-head"><div class="ed-copy">' +
-      '<p class="ed-folio mono">STORY ' + storyNo + ' · STEP 1 · READ · ' + esc(item.portion).toUpperCase() + '</p>' +
+      '<p class="ed-folio mono">' + (topic.layout === "adventure-map" ? "DAY " + storyNo + " OF 7" : "STORY " + storyNo) + ' · STEP 1 · READ · ' + esc(item.portion).toUpperCase() + '</p>' +
       '<h1 class="ed-title">' + esc(item.title) + '</h1>' +
       '<p class="ed-standfirst">' + esc(topic.title) + '</p></div>' +
       '<figure class="ed-figure">' + sceneImg(itemImage(topic,item), item.title, "ed-img") +
-      '<figcaption class="ed-caption">' + esc(item.title) + ' · ' + esc(item.portion) + '</figcaption></figure></article>' +
+      '<figcaption class="ed-caption">' + esc(item.imageCaption || (item.title + ' · ' + item.portion)) + '</figcaption></figure></article>' +
       '<section class="ed-story"><div class="ed-columns"><p class="story-text dropcap">' + esc(item.story) + '</p>' +
       (topic.verse ? '<blockquote class="ed-pullquote"><p>“' + esc(topic.verse.text) + '”</p><cite class="mono">' + esc(topic.verse.ref) + '</cite></blockquote>' : "") +
       '</div>' +
@@ -381,7 +396,7 @@
           if (right) state.qScore += 10;
           b.classList.add(right ? "correct" : "wrong");
           wrap.querySelectorAll(".option")[q.answer].classList.add("correct");
-          sfx(right?"good":"try"); if(right) starBurst(b); fb.textContent = right ? "Correct! +10 points" : "Good try. The green answer is right.";
+          sfx(right?"good":"try"); if(right) starBurst(b); fb.textContent = right ? ((q.cheer||"Correct!")+" +10 points") : "Good try, explorer! The green answer is right.";
           fb.className = "feedback " + (right ? "good" : "try");
           maybeEnable();
         };
@@ -657,7 +672,7 @@
     app.innerHTML='<h1 class="page-title lib-h">My lessons</h1><p class="lede">Your lesson history, newest first.</p>'+
       '<section class="lib-card pastel-2 spot">'+sceneImg("images/kid-celebration.jpg","Lesson history","spot-img")+'<span><span class="chip mustard">Lesson history</span></span></section>'+
       topics.map(function(tp){ var st=topicStats(tp); var d=new Date(tp.date+"T00:00:00");
-        return '<a class="lib-card lesson-card" href="#/topic/'+tp.id+'"><span class="date-tile"><strong>'+d.getDate()+'</strong><small>'+d.toLocaleDateString("en-GB",{month:"short"})+' '+d.getFullYear()+'</small></span><span><span class="row-meta">'+esc(fmtDate(tp.date))+'</span><span class="row-title">'+esc(tp.title)+'</span><span class="row-meta">'+esc(tp.portion||"")+'</span>'+(tp.verse?'<span class="row-meta">\u201c'+esc(tp.verse.text)+'\u201d \u2014 '+esc(tp.verse.ref)+'</span>':"")+'<span class="row-meta">'+st.done+'/'+st.total+' done \u00b7 \u2605 '+st.stars+'</span></span></a>';
+        return '<a class="lib-card lesson-card" href="#/topic/'+tp.id+'"><span class="date-tile"><strong>'+(tp.date&&!isNaN(d)?d.getDate():"\u2605")+'</strong><small>'+(tp.date&&!isNaN(d)?d.toLocaleDateString("en-GB",{month:"short"})+" "+d.getFullYear():"Draft")+'</small></span><span><span class="row-meta">'+esc(fmtDate(tp.date))+'</span><span class="row-title">'+esc(tp.title)+'</span><span class="row-meta">'+esc(tp.portion||"")+'</span>'+(tp.verse?'<span class="row-meta">\u201c'+esc(tp.verse.text)+'\u201d \u2014 '+esc(tp.verse.ref)+'</span>':"")+'<span class="row-meta">'+st.done+'/'+st.total+' done \u00b7 \u2605 '+st.stars+'</span></span></a>';
       }).join("");
   }
 
@@ -1137,6 +1152,8 @@
     var parts = hash.replace(/^#\//, "").split("/");
     var tab = parts[0] || "home";
     document.body.classList.toggle("bible-mode", tab === "bible");
+    document.body.classList.toggle("compact-creation", (tab === "topic" || tab === "item") && parts[1] === "seven-days-of-creation");
+    document.body.classList.toggle("creation-topic", tab === "topic" && parts[1] === "seven-days-of-creation");
     document.body.classList.toggle("home-mode", ["topics","topic","item","lessons","bible","me","teacher","notifications"].indexOf(tab) === -1);
     document.querySelectorAll(".tabbar a").forEach(function (a) {
       a.classList.toggle("active", a.dataset.tab === tab || ((tab === "topic" || tab === "item") && a.dataset.tab === "topics") || ((tab === "notifications") && a.dataset.tab === "teacher") || (tab === "me" && a.dataset.tab === "home"));

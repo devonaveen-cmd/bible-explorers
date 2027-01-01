@@ -2294,3 +2294,207 @@ html,body{overflow-x:hidden}
 @media (prefers-reduced-motion:reduce){
   .confetti-piece{animation:none;opacity:.9;top:12px}
 }
+
+/* --- Seven Days of Creation: adventure trail map (draft topic) --- */
+.trail-lede{color:#ecd9b8}
+.trail-map{position:relative;max-width:980px;margin:26px auto 10px;padding:6px 0 2px}
+.trail-map:before{content:"";position:absolute;top:8px;bottom:64px;left:50%;width:0;
+  border-left:5px dotted rgba(244,216,168,.75);transform:translateX(-50%)}
+.trail-stop{position:relative;width:calc(50% - 44px);margin:0 0 26px}
+.trail-left{margin-right:auto}
+.trail-right{margin-left:auto}
+.trail-dot{position:absolute;top:18px;width:46px;height:46px;border-radius:50%;
+  background:#f2b705;color:#2b1d05;border:3px solid #000;box-shadow:3px 3px 0 rgba(0,0,0,.6);
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;z-index:2}
+.trail-left .trail-dot{right:-67px}
+.trail-right .trail-dot{left:-67px}
+.trail-card{display:block;border:2px solid #000;border-radius:16px;box-shadow:5px 5px 0 rgba(0,0,0,.65);
+  padding:14px;text-decoration:none;color:#2e2412}
+.trail-card .row-title{display:block;font-size:22px;font-weight:900;color:#2e2412;line-height:1.15;margin:2px 0}
+.trail-card .row-meta{display:block;color:#4a3820;font-weight:700;margin:3px 0}
+.trail-img{width:100%;height:190px;object-fit:cover;border:2px solid #000;border-radius:12px;display:block;margin-bottom:10px}
+.trail-finish{position:relative;text-align:center;color:#f4d8a8;max-width:420px;margin:4px auto 0;padding-top:58px}
+.trail-finish p{margin:0;font-size:17px;line-height:1.45}
+.trail-dot-finish{left:50%;top:0;transform:translateX(-50%);background:#b5ddc0}
+@media(max-width:700px){
+  .trail-map:before{left:23px}
+  .trail-stop{width:auto;margin:0 0 22px 58px}
+  .trail-left,.trail-right{margin-left:58px;margin-right:0}
+  .trail-left .trail-dot,.trail-right .trail-dot{left:-58px;right:auto}
+  .trail-img{height:170px}
+  .trail-finish{text-align:left;margin-left:58px;max-width:none;padding-top:2px;min-height:48px}
+  .trail-dot-finish{left:-58px;transform:none}
+}
+
+/* --- Seven Days of Creation compact revision (Devona feedback 2026-12-31) ---
+   Scoped to body.compact-creation only: smaller type, tighter spacing,
+   images sized for kids (not overspread). Other topics unchanged. */
+body.compact-creation{font-size:14.5px;line-height:1.42}
+body.compact-creation .app{padding-top:4px;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body.compact-creation p{margin:.32em 0}
+body.compact-creation .back{margin:0 0 6px;font-size:14px}
+body.compact-creation .ed-head{grid-template-columns:minmax(0,1fr) 280px;gap:14px;align-items:start;margin:4px 0;padding:14px 16px;border-radius:16px}
+body.compact-creation .ed-folio{font-size:11px;margin:0 0 5px;padding-bottom:5px;line-height:1.35}
+body.compact-creation .ed-title{font-size:clamp(23px,3.6vw,34px);line-height:1.12;margin:0 0 5px}
+body.compact-creation .ed-standfirst{font-size:14px;line-height:1.42;margin:0 0 7px}
+body.compact-creation .ed-pullquote{margin:8px 0;padding-left:10px}
+body.compact-creation .ed-pullquote p{font-size:16px;line-height:1.35;margin:0 0 3px}
+body.compact-creation .ed-figure{max-width:280px;width:100%;justify-self:end}
+body.compact-creation .ed-figure img.ed-img,body.compact-creation .ed-img{max-width:280px;width:100%;height:190px;aspect-ratio:auto;object-fit:cover;object-position:center;border-radius:10px}
+body.compact-creation .ed-caption{font-size:11.5px;line-height:1.35;margin-top:5px;padding-top:4px}
+body.compact-creation .progress{margin:5px 0}
+body.compact-creation .btn-row{gap:8px;margin:7px 0}
+body.compact-creation .btn{min-height:44px;padding:8px 15px;font-size:14.5px}
+body.compact-creation .btn.big{min-height:46px;font-size:15px}
+body.compact-creation .section-head{font-size:18px;line-height:1.3;margin:14px 0 3px}
+body.compact-creation .lede{font-size:14px;line-height:1.42;margin:0 0 6px}
+body.compact-creation .trail-map{max-width:900px;margin:10px auto 4px;padding:2px 0}
+body.compact-creation .trail-map:before{bottom:44px}
+body.compact-creation .trail-stop{width:calc(50% - 34px);margin:0 0 14px}
+body.compact-creation .trail-dot{top:12px;width:36px;height:36px;font-size:16px;border-width:2px}
+body.compact-creation .trail-left .trail-dot{right:-52px}
+body.compact-creation .trail-right .trail-dot{left:-52px}
+body.compact-creation .trail-card{padding:10px;border-radius:14px;box-shadow:4px 4px 0 rgba(0,0,0,.65)}
+body.compact-creation .trail-img{height:128px;object-fit:cover;object-position:center;border-radius:10px;margin-bottom:7px}
+body.compact-creation .trail-card .row-title{font-size:17px;line-height:1.2;margin:1px 0}
+body.compact-creation .trail-card .row-meta{font-size:12.5px;line-height:1.35;margin:1px 0}
+body.compact-creation .trail-finish{margin-top:2px;padding-top:42px}
+body.compact-creation .trail-finish p{font-size:14px;line-height:1.4}
+body.compact-creation .ed-story{margin:8px 0;padding:14px 16px;border-radius:16px}
+body.compact-creation .story-text{font-size:15px;line-height:1.5}
+body.compact-creation .story-text.dropcap::first-letter{font-size:2.4em;padding:2px 7px 0 0}
+body.compact-creation .card,body.compact-creation .puzzle-card{padding:14px 16px;margin:8px 0;border-radius:16px}
+body.compact-creation .card-title{font-size:18px;line-height:1.25;margin:.1em 0 .3em}
+body.compact-creation .puzzle-title{font-size:19px;line-height:1.25}
+body.compact-creation .q-block{padding:8px 0}
+body.compact-creation .q-block h3{font-size:15px;line-height:1.35;margin:.2em 0}
+body.compact-creation .option{min-height:44px;padding:8px 12px;margin:5px 0;font-size:14.5px;line-height:1.35}
+body.compact-creation .feedback{margin:5px 0;font-size:14px}
+body.compact-creation .small{font-size:12.5px;line-height:1.4}
+@media(max-width:700px){
+  body.compact-creation{font-size:14px}
+  body.compact-creation .ed-head{grid-template-columns:1fr;gap:9px;padding:12px}
+  body.compact-creation .ed-title{font-size:24px}
+  body.compact-creation .ed-figure{max-width:100%;justify-self:stretch}
+  body.compact-creation .ed-figure img.ed-img,body.compact-creation .ed-img{max-width:100%;height:150px}
+  body.compact-creation .trail-map:before{left:17px}
+  body.compact-creation .trail-stop{width:auto;margin:0 0 12px 46px}
+  body.compact-creation .trail-left,body.compact-creation .trail-right{margin-left:46px;margin-right:0}
+  body.compact-creation .trail-left .trail-dot,body.compact-creation .trail-right .trail-dot{left:-46px;right:auto;width:32px;height:32px;font-size:15px;top:10px}
+  body.compact-creation .trail-card{padding:9px}
+  body.compact-creation .trail-img{height:104px;margin-bottom:6px}
+  body.compact-creation .trail-card .row-title{font-size:16px}
+  body.compact-creation .trail-card .row-meta{font-size:12px}
+  body.compact-creation .trail-finish{margin-left:46px;padding-top:0;min-height:36px}
+  body.compact-creation .trail-dot-finish{left:-46px}
+  body.compact-creation .ed-story,body.compact-creation .card,body.compact-creation .puzzle-card{padding:12px}
+  body.compact-creation .story-text{font-size:14.5px;line-height:1.48}
+}
+
+/* Creation playful compact v2 */
+body.compact-creation .trail-map{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:900px}
+body.compact-creation .trail-map:before{display:none}
+body.compact-creation .trail-stop{width:auto;margin:0}
+body.compact-creation .trail-left,body.compact-creation .trail-right{margin:0}
+body.compact-creation .trail-dot{left:-6px!important;right:auto!important;top:-6px;width:32px;height:32px;font-size:14px;z-index:3}
+body.compact-creation .trail-img{height:84px;margin-bottom:5px}
+body.compact-creation .trail-card{padding:8px}
+body.compact-creation .trail-card .row-title{font-size:15px}
+body.compact-creation .trail-finish{grid-column:1/-1;padding-top:4px}
+body.compact-creation .ed-head{padding:10px 12px}
+body.compact-creation .ed-figure img.ed-img{height:140px}
+body.compact-creation .story-text{font-size:14px;line-height:1.45}
+@media(max-width:700px){body.compact-creation .trail-img{height:70px}body.compact-creation .ed-head{grid-template-columns:1fr}body.compact-creation .ed-figure{max-width:none}body.compact-creation .ed-figure img.ed-img{max-width:none;height:130px}}
+
+/* Creation Quest Map v3 — one-screen trailing adventure (draft) */
+body.compact-creation .ed-head{padding:8px 12px;margin:2px 0}
+body.compact-creation .ed-figure{display:none}
+body.compact-creation .ed-head{grid-template-columns:1fr}
+body.compact-creation .ed-title{font-size:clamp(20px,4vw,28px)}
+body.compact-creation .ed-standfirst,body.compact-creation .ed-pullquote{display:none}
+.quest-map{position:relative;height:min(64dvh,580px);min-height:430px;border-radius:26px;overflow:hidden;border:2px solid #3a2f16;box-shadow:0 10px 30px rgba(0,0,0,.7);margin:6px 0}
+.quest-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.quest-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.52),rgba(0,0,0,.08) 28%,rgba(0,0,0,.10) 62%,rgba(0,0,0,.58))}
+.quest-trail{position:absolute;inset:0;width:100%;height:100%}
+.quest-flag{position:absolute;left:8px;top:8px;background:#ffd94d;color:#2b1d05;font-weight:900;font-size:11px;padding:4px 9px;border-radius:4px 12px 12px 4px;transform:rotate(-3deg)}
+.quest-compass{position:absolute;right:10px;top:8px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);border:2px dashed #ffd94d;color:#ffd94d;display:grid;place-items:center;font-weight:900;font-size:11px;transform:rotate(12deg)}
+.quest-stop{position:absolute;transform:translate(-50%,-50%);width:104px;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;z-index:3}
+.quest-zone{font-size:8.5px;font-weight:900;letter-spacing:.14em;color:#ffe9b8;background:rgba(0,0,0,.45);padding:1px 6px;border-radius:999px;white-space:nowrap}
+.quest-pin{position:relative;width:62px;height:62px;border-radius:50% 50% 50% 8px;transform:rotate(-45deg);border:3px solid #fff8e8;box-shadow:0 5px 0 rgba(0,0,0,.55);display:block}
+.quest-img{width:100%;height:100%;object-fit:cover;border-radius:50% 50% 50% 8px;display:block}
+.quest-num{position:absolute;left:-8px;bottom:-8px;width:24px;height:24px;border-radius:50%;background:#ffd94d;color:#111;border:2px solid #111;font-weight:900;font-size:13px;display:grid;place-items:center;transform:rotate(45deg)}
+.quest-stop.done .quest-pin{outline:3px solid #7bc47f}
+.quest-stop.done .quest-num{background:#7bc47f}
+.quest-label{background:rgba(0,0,0,.72);border:1.5px solid rgba(255,217,77,.75);color:#fff8e8;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;white-space:nowrap}
+.quest-label b{color:#ffd94d}
+.quest-verse{position:absolute;left:10px;right:10px;bottom:7px;text-align:center;font-size:11.5px;font-weight:800;color:#fff8e8;text-shadow:0 1px 4px #000;margin:0}
+@media(max-height:700px){.quest-pin{width:52px;height:52px}.quest-map{min-height:400px}}
+@media(min-width:700px){.quest-pin{width:74px;height:74px}.quest-stop{width:140px}.quest-label{font-size:12.5px}}
+
+/* Creation Quest Map v4 — clean pastel, no artwork background (draft) */
+body.compact-creation{background:#FFF6E5;color:#2E2A4A;font-size:14px;line-height:1.4}
+body.compact-creation .ed-head{background:#fff;border:2px solid #F3E2C7;color:#2E2A4A;box-shadow:none}
+body.compact-creation .ed-title{font-size:22px;line-height:1.15}
+body.compact-creation .ed-folio,body.compact-creation .mono{color:#6B6486}
+body.compact-creation .card,body.compact-creation .puzzle-card,body.compact-creation .ed-story{background:#fff;border:2px solid #F3E2C7;color:#2E2A4A;box-shadow:none}
+body.compact-creation .card-title{font-size:17px}body.compact-creation .story-text{font-size:14px;line-height:1.45}
+body.compact-creation .option{background:#FFF6E5;border:2px solid #E8D9BE;color:#2E2A4A;font-size:13.5px}
+body.compact-creation .lede,body.compact-creation .small{color:#6B6486;font-size:12.5px}
+.quest-map{height:min(62dvh,560px);min-height:420px;border:2px solid #F3E2C7;background:linear-gradient(180deg,#EAF6FF,#FFF6E5 55%,#EAF7E3);box-shadow:0 6px 20px rgba(120,90,40,.12)}
+.quest-map:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.9) 2px,transparent 2.5px);background-size:34px 34px;opacity:.55}
+.quest-flag{background:#FFD94D;color:#5C4300;transform:none;border-radius:999px}
+.quest-compass{width:38px;height:38px;background:#fff;border:2px dashed #7EC8F7;color:#1D6FA5;transform:none}
+.quest-stop{width:108px;gap:3px}
+.quest-zone{font-size:9px;letter-spacing:.12em;color:var(--d,#2E2A4A);background:#fff;border:1.5px solid var(--c,#FFD94D);padding:2px 7px}
+.quest-pin{width:60px;height:60px;border-radius:50%;transform:none;background:#fff;border:4px solid var(--c,#FFD94D);box-shadow:0 4px 12px rgba(80,60,120,.18)}
+.quest-img{border-radius:50%}
+.quest-num{left:-8px;bottom:-6px;background:var(--c,#FFD94D);color:#2E2A4A;border:2px solid #fff;transform:none}
+.quest-stop.done .quest-pin{outline:3px solid #58B368;outline-offset:2px}
+.quest-stop.done .quest-num{background:#58B368;color:#fff}
+.quest-label{background:#fff;border:1.5px solid var(--c,#FFD94D);color:#2E2A4A;font-size:11px}
+.quest-label b{color:var(--d,#8A6200)}
+.quest-verse{color:#6B6486;text-shadow:none;font-size:11px}
+@media(max-height:700px){.quest-pin{width:50px;height:50px}.quest-stop{width:96px}.quest-label{font-size:10.5px}}
+@media(min-width:700px){.quest-pin{width:70px;height:70px}.quest-stop{width:132px}.quest-label{font-size:12px}}
+
+/* Creation v5 — matches overall app: black base, pastel cards, big images.
+   Clean swipe carousel, no quest map, no cream. Draft only. */
+body.compact-creation{background:#000;color:#f5efe2}
+body.compact-creation .ed-head{background:#1c1712;border:2px solid #000;color:#f5efe2;box-shadow:5px 5px 0 rgba(242,183,5,.45);grid-template-columns:1fr}
+body.compact-creation .ed-figure{display:none}
+body.compact-creation .ed-title{color:#fff6e3;font-family:"Baloo 2",Nunito,sans-serif;font-size:clamp(22px,4vw,30px)}
+body.compact-creation .ed-folio,body.compact-creation .mono{color:#ffb59d}
+body.compact-creation .ed-standfirst{display:block;color:#ecd9b8}
+body.compact-creation .ed-pullquote{display:none}
+body.compact-creation .card,body.compact-creation .puzzle-card,body.compact-creation .ed-story{background:#fff8e8;border:2px solid #000;color:#2e2412;box-shadow:5px 5px 0 rgba(0,0,0,.65)}
+body.compact-creation .story-text{color:#2e2412}
+body.compact-creation .option{background:#efe6cf;border:2px solid #000;color:#33270f}
+body.compact-creation .lede,body.compact-creation .small{color:#ecd9b8}
+body.compact-creation .card .small,body.compact-creation .puzzle-card .small{color:#5b4c2c}
+.creation-trail{display:flex;align-items:center;margin:14px 4px 10px}
+.creation-stone{flex:none;width:38px;height:38px;border-radius:50%;border:2px solid #000;background:#2a2a2a;color:#e8dfca;font-weight:900;display:grid;place-items:center;box-shadow:2px 2px 0 #222}
+.creation-stone.done{background:#58b368;color:#fff}
+.creation-link{flex:1;border-top:3px dotted #6b5636}
+.creation-carousel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 10px}
+.creation-carousel::-webkit-scrollbar{display:none}
+.creation-card{flex:0 0 100%;scroll-snap-align:center;border:2px solid #000;border-radius:18px;box-shadow:5px 5px 0 rgba(242,183,5,.45);overflow:hidden;color:#2e2412;text-decoration:none;display:block}
+.creation-big{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-bottom:2px solid #000}
+.creation-body{display:block;padding:10px 14px 12px}
+.creation-body .row-meta{display:block;color:#5b4c2c;font-size:11px;font-weight:900;letter-spacing:.06em}
+.creation-body .row-title{display:block;font-family:"Baloo 2",Nunito,sans-serif;font-size:23px;font-weight:800;line-height:1.15;color:#2e2412;margin:2px 0}
+@media(min-width:700px){.creation-card{flex-basis:72%}.creation-big{aspect-ratio:16/9}}
+/* Day page: big image again, standardized */
+body.compact-creation .ed-figure{display:block;max-width:100%;justify-self:stretch}
+body.compact-creation .ed-figure img.ed-img,body.compact-creation .ed-img{max-width:100%;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border:2px solid #000;border-radius:14px}
+@media(min-width:700px){body.compact-creation .ed-head{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
+
+body.creation-topic .ed-figure{display:none}
+body.creation-topic .ed-head{grid-template-columns:1fr}
+
+/* Creation font fix: normal body, Homemade Apple subtitles only */
+body.compact-creation,body.compact-creation .story-text,body.compact-creation .ed-story p,body.compact-creation .lede,body.compact-creation .small,body.compact-creation .option,body.compact-creation .creation-body{font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif}
+body.compact-creation .story-text,body.compact-creation .ed-story p{font-size:15.5px;line-height:1.65;font-weight:400;letter-spacing:0}
+body.compact-creation .story-text.dropcap::first-letter{font-family:Nunito,system-ui,sans-serif;font-size:1em;float:none;padding:0;color:inherit}
+body.compact-creation .ed-title,body.compact-creation .section-head,body.compact-creation .creation-body .row-title,body.compact-creation .subtitle,body.compact-creation .panel-subtitle{font-family:"Homemade Apple","Segoe Print",cursive;font-weight:400;letter-spacing:0;line-height:1.65}
+body.compact-creation .creation-body .row-title{font-size:20px}
+body.compact-creation .section-head{font-size:19px}
