@@ -245,13 +245,10 @@
     app.innerHTML =
       '<section class="lib-top"><p class="mono eyebrow">SUNDAY SCHOOL \u00b7 BIBLE EXPLORERS</p><p class="lib-date">'+esc(today)+'</p>'+
       '<span class="star-chip">\u2605 '+totalStars()+'</span><a class="avatar-chip" href="#/me" aria-label="My page">'+esc(me?me.name.charAt(0).toUpperCase():"?")+'</a></section>'+
-      '<section class="lib-hero quest-hero">'+sceneImg(current?topicImage(current):"images/kid-celebration.jpg", current?current.title:"Bible Explorers","lib-hero-img")+
-      '<span class="quest-badge qb-read" aria-hidden="true">read</span><span class="quest-badge qb-quiz" aria-hidden="true">quiz</span><span class="quest-badge qb-play" aria-hidden="true">play \u25b6</span><span class="quest-star" aria-hidden="true">\u2605</span>'+
+      '<section class="lib-hero">'+sceneImg(current?topicImage(current):"images/kid-celebration.jpg", current?current.title:"Bible Explorers","lib-hero-img")+
       '<div class="lib-hero-copy"><span class="chip mustard">\u2605 Welcome, explorer</span><h1 class="lib-title">Bible Explorers</h1>'+
       '<p class="lib-note mono">a new adventure every week</p><p class="lib-side mono">stories \u00b7 games \u00b7 stars</p>'+
-      (current?'<div class="quest-trail" aria-label="'+st.done+' of '+st.total+' done">'+current.items.map(function(it,i){return '<span class="quest-stone'+(itemDone(current.id,it.id)?' done':'')+'">'+(itemDone(current.id,it.id)?'\u2605':(i+1))+'</span>';}).join('<span class="quest-link"></span>')+'</div>':"")+
       '</div></section>'+
-      '<h2 class="lib-h home-adventure">your adventure today</h2>'+
       '<section class="verse-panel"><p class="mono eyebrow">VERSE OF THE DAY</p><blockquote>\u201c'+esc(verse[0])+'\u201d</blockquote><p class="verse-ref">'+esc(verse[1])+'</p><p class="verse-think">'+esc(verse[2])+'</p></section>'+
       (me
         ? '<section class="lib-card pastel-1"><h2 class="lib-h">Hi, '+esc(me.name)+'!</h2><p><span class="chip">\u2605 '+totalStars()+' stars</span> <span class="chip">'+totalPoints()+' points</span></p>'+
@@ -261,11 +258,8 @@
         : '<section class="lib-card pastel-1"><h2 class="lib-h">What\'s your name, explorer?</h2><label for="name">Your name</label><input id="name" autocomplete="name" placeholder="Type your name"><button class="btn big" id="start" type="button">Start \u2192</button></section>')+
       (current?'<a class="lib-card pastel-2 spot" href="#/topic/'+current.id+'">'+sceneImg(topicImage(current),current.title,"spot-img")+'<span><span class="row-meta">TOPIC 1 \u00b7 '+esc(fmtDate(current.date))+'</span><span class="row-title">'+esc(current.title)+'</span><span class="row-meta">'+esc(current.subtitle||"")+' \u00b7 '+st.done+'/'+st.total+' done \u00b7 \u2605 '+st.stars+'/'+(st.total*3)+'</span><span class="progress"><span style="width:'+st.pct+'%"></span></span></span></a>':"")+
       '<a class="lib-card pastel-3 spot" href="#/topics">'+sceneImg("images/kid-celebration.jpg","Choose your topic","spot-img")+'<span><span class="row-title">Choose your topic</span><span class="row-meta">The topic puzzle \u2014 collect every piece</span></span></a>'+
-      '<section class="lib-card pastel-4"><h2 class="lib-h">Put this app on your phone</h2><p><strong>iPhone:</strong> Share \u2192 Add to Home Screen.<br><strong>Android:</strong> \u22ee \u2192 Add to Home screen / Install app.</p></section>'+
-      '<section class="lib-card pastel-5"><h2 class="lib-h">phone alerts</h2><p>Get notified when new material opens, even when the app is closed. iPhone: first Share \u2192 Add to Home Screen, open the app from your home screen, then tap below.</p><button class="btn big" id="allow-push" type="button">Allow notifications</button></section>'+
       '<div class="float-toggles"><button type="button" id="music-toggle" class="float-toggle" aria-label="Music on or off">\u266a Music</button><button type="button" id="sound-toggle" class="float-toggle" aria-label="Sound on or off">Sound</button></div>';
     bindToggles();
-    var ap=document.getElementById("allow-push"); if(ap) ap.onclick=requestNotifyPermission;
     var startBtn=document.getElementById("start");
     if(startBtn){ var nameInput=document.getElementById("name");
       var begin=async function(){ var name=nameInput.value; if(!name.trim()){toast("Type your name first.");nameInput.focus();return;}
@@ -921,7 +915,7 @@
       '<div class="list-row static"><span class="row-main"><span class="row-title">Sound effects</span><span class="row-meta">Sounds for answers and games</span></span>' +
       '<button class="pill-toggle" id="sound-toggle" type="button">On</button></div>' +
       '<button class="list-row as-btn" id="notify-perm" type="button"><span class="row-main"><span class="row-title">Alerts</span>' +
-      '<span class="row-meta">Allow notifications — know when new material is ready, even when the app is closed</span></span><span class="row-chev">›</span></button>' +
+      '<span class="row-meta">Phone alerts: allow notifications to know when new material is ready, even when the app is closed. iPhone: install to Home Screen first, open from there, then tap here.</span></span><span class="row-chev">›</span></button>' +
       '<button class="list-row as-btn" id="install" type="button" ' + (deferredInstall ? "" : "disabled") + '><span class="row-main">' +
       '<span class="row-title">Install app</span><span class="row-meta">iPhone: Share → Add to Home Screen · Android: ⋮ → Install app</span></span><span class="row-chev">›</span></button>' +
       '<a class="list-row" href="#/notifications"><span class="row-main"><span class="row-title">Notifications</span></span><span class="row-chev">›</span></a>' +
@@ -1260,6 +1254,6 @@
   render();
 
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
-    navigator.serviceWorker.register("sw.js?v=49").catch(function () {});
+    navigator.serviceWorker.register("sw.js?v=50").catch(function () {});
   }
 })();
