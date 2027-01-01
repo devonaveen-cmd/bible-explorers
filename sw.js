@@ -1,9 +1,9 @@
 // Bible Explorers service worker: cache the app shell so it installs
 // and opens offline. Bump CACHE when you deploy new material in data.js.
-const CACHE = "bible-explorers-v54";
+const CACHE = "bible-explorers-v55";
 const SHELL = [
-  "./", "./index.html", "./styles.css?v=54", "./config.js?v=54", "./data.js?v=54",
-  "./store.js?v=54", "./assets.js?v=54", "./assets-creation.js?v=54", "./app.js?v=54", "./manifest.webmanifest?v=54", "./icons/icon.svg?v=54"
+  "./", "./index.html", "./styles.css?v=55", "./config.js?v=55", "./data.js?v=55",
+  "./store.js?v=55", "./assets.js?v=55", "./assets-creation.js?v=55", "./app.js?v=55", "./manifest.webmanifest?v=55", "./icons/icon.svg?v=55"
 ];
 
 self.addEventListener("install", (event) => {

@@ -6,15 +6,15 @@
 <title>Bible Explorers</title>
 <meta name="description" content="Sunday school Bible topics, stories, questions and games for kids aged 8-12.">
 <meta name="theme-color" content="#000000">
-<link rel="manifest" href="manifest.webmanifest?v=54">
-<link rel="icon" href="icons/icon.svg?v=54" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/icon-192.png?v=54">
+<link rel="manifest" href="manifest.webmanifest?v=55">
+<link rel="icon" href="icons/icon.svg?v=55" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png?v=55">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Homemade+Apple&family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=54">
+<link rel="stylesheet" href="styles.css?v=55">
 </head>
 <body>
 <header class="topbar">
@@ -30,18 +30,18 @@
 <main class="app" id="app"></main>
 <div class="toast" id="toast" hidden role="status"></div>
 <nav class="tabbar" aria-label="Main">
-  <a href="#/home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>Home</a>
-  <a href="#/topics" data-tab="topics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Topics</a>
-  <a href="#/bible" data-tab="bible"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-1.5-1.6-4-2.5-8-2.5v15c4 0 6.5.9 8 2.5 1.5-1.6 4-2.5 8-2.5v-15c-4 0-6.5.9-8 2.5Z"/><path d="M12 6v15"/></svg>Bible</a>
-  <a href="#/lessons" data-tab="lessons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10"/></svg>Lessons</a>
-  <a href="#/teacher" data-tab="teacher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Teacher</a>
+  <a href="#/home" data-tab="home" aria-label="Home"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.8V20h13V9.8"/><path d="M9.7 20v-5.2h4.6V20"/></svg></span><span class="tab-label">Home</span></a>
+  <a href="#/topics" data-tab="topics" aria-label="Topics"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/><circle cx="12" cy="12" r=".8" fill="currentColor" stroke="none"/></svg></span><span class="tab-label">Topics</span></a>
+  <a href="#/bible" data-tab="bible" aria-label="Bible"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.2C10.4 4.7 8 4 4.5 4v14.8c3.5 0 5.9.7 7.5 2.2 1.6-1.5 4-2.2 7.5-2.2V4C16 4 13.6 4.7 12 6.2Z"/><path d="M12 6.2V21"/><path d="M12 9v4M10.2 10.6h3.6"/></svg></span><span class="tab-label">Bible</span></a>
+  <a href="#/lessons" data-tab="lessons" aria-label="Lessons"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15.5" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/><path d="m8.5 15 2.2 2.2 4.8-4.7"/></svg></span><span class="tab-label">Lessons</span></a>
+  <a href="#/teacher" data-tab="teacher" aria-label="Teacher"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 10 4.5L12 13 2 8.5Z"/><path d="M6 11v4.8c0 1.7 2.7 3.2 6 3.2s6-1.5 6-3.2V11"/><path d="M22 8.5V15"/></svg></span><span class="tab-label">Teacher</span></a>
 </nav>
-<script src="config.js?v=54"></script>
-<script src="data.js?v=54"></script>
+<script src="config.js?v=55"></script>
+<script src="data.js?v=55"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="store.js?v=54"></script>
-<script src="assets.js?v=54"></script>
-<script src="assets-creation.js?v=54"></script>
-<script src="app.js?v=54"></script>
+<script src="store.js?v=55"></script>
+<script src="assets.js?v=55"></script>
+<script src="assets-creation.js?v=55"></script>
+<script src="app.js?v=55"></script>
 </body>
 </html>
