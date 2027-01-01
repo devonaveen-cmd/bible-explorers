@@ -2810,3 +2810,74 @@ body.compact-creation .card{background:var(--p-brink)}
 .ed-head{background:linear-gradient(150deg,var(--p-night),#000);color:var(--p-brink);border:1.5px solid var(--p-velvet)}
 .creation-card{border-color:var(--p-night);box-shadow:5px 5px 0 rgba(178,134,34,.55);color:var(--p-night)}
 .verse-panel{box-shadow:6px 6px 0 rgba(103,119,182,.55)}
+
+/* v52 standard minimal layout (BibleProject/YouVersion pattern, no assets copied):
+   one slim toolbar row, uniform 16px grid, smaller type scale.
+   Palette/pitch-black/vibe/images unchanged. */
+:root{--tab-h:56px;--v47-gap:10px;--v47-pad:14px;--v47-radius:14px}
+body{font-size:14.5px;line-height:1.5}
+.app{max-width:1080px;padding:10px 16px calc(var(--tab-h) + 16px + env(safe-area-inset-bottom))!important}
+@media(min-width:700px){.app{padding-inline:24px}}
+.topbar{height:52px;padding:0 16px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:15px;min-height:40px}
+.icon-btn{min-width:40px;min-height:40px}
+.sync-badge{font-size:11px;padding:3px 8px}
+.tabbar{height:calc(var(--tab-h) + env(safe-area-inset-bottom))}
+.tabbar a{font-size:11px;gap:2px;padding:6px 0}
+.tabbar svg{width:21px;height:21px}
+.page-title,.page-head h1{font-size:clamp(20px,3.6vw,28px);line-height:1.5;margin:2px 0}
+.section-head,.lib-h{font-size:clamp(16px,2.8vw,20px);line-height:1.55;margin:14px 0 4px}
+.card-title{font-size:17px}h3{font-size:15px}
+.lede{font-size:14px;margin:0 0 8px}.small{font-size:12.5px}.mono{font-size:11.5px}
+.card,.notice,.empty-card,.lib-card,.verse-panel,.ed-story,.puzzle-card{padding:14px;margin:10px 0}
+.btn{min-height:44px;padding:9px 16px;font-size:14px;border-radius:12px}
+.btn.big{min-height:48px;font-size:15px}.btn.small{min-height:40px;font-size:13px}
+input,select,textarea{min-height:46px;padding:10px 12px;font-size:14.5px}
+label{font-size:13px;margin:10px 0 4px}
+.lib-hero{margin:0 0 10px;border-radius:14px}
+.lib-hero-img{height:min(34vh,320px)}
+.lib-hero-copy{left:12px;right:12px;bottom:12px;padding:8px 12px}
+.lib-title{font-size:clamp(24px,5.5vw,38px);line-height:1.5}
+.lib-hero-copy .lib-note,.lib-hero-copy .lib-side{font-size:12px}
+.verse-panel blockquote{font-size:clamp(16px,3vw,21px)}
+.spot{gap:12px}.spot-img{width:132px;height:100px}
+.spot .row-title,.puzzle-piece .row-title,.lesson-card .row-title{font-size:17px}
+.row-title{font-size:15.5px}.row-meta{font-size:12.5px}
+.puzzle-grid{gap:12px}.puzzle-piece{padding:14px}.puzzle-img{height:132px}
+.ed-head{padding:16px;gap:16px;margin:2px 0 10px}
+.ed-title{font-size:clamp(20px,3.8vw,28px);line-height:1.35}
+.ed-standfirst{font-size:14px}.ed-story{padding:16px}
+.story-text{font-size:15px;line-height:1.6}
+body.compact-creation .story-text{font-size:14.5px}
+.option{min-height:46px;padding:10px 12px;margin:6px 0;font-size:14px}
+.puzzle-title{font-size:clamp(18px,3.4vw,24px)}
+.list-card.tinted-list .list-row{padding:10px 12px;gap:10px}
+img.row-thumb{width:54px;height:54px}
+.profile-name{font-size:21px}.avatar{width:50px;height:50px;font-size:21px}
+table{font-size:13px}th,td{padding:8px}
+/* Bible: ONE slim row like YouVersion — never wraps, never dominates */
+.bible-page{max-width:760px}
+.reader-bar-standard{flex-wrap:nowrap!important;height:48px;gap:6px;margin:0 0 10px;
+  padding:4px;border:1.5px solid var(--p-velvet);border-radius:12px;background:#000;overflow:hidden}
+.reader-bar-standard>*{flex:none}
+.reader-nav-arrow,.bookmark-btn,.aa-pill{min-width:38px!important;width:38px;height:38px;min-height:38px!important;
+  display:grid;place-items:center;font-size:20px;padding:0;border-radius:9px;text-decoration:none}
+.bookmark-btn svg{width:17px;height:17px}
+.chapter-pill-label{flex:1 1 auto!important;min-width:0;height:38px;min-height:38px!important;
+  font-size:14px;font-weight:800;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:9px}
+.seg-pill{display:flex;flex:none}
+.seg-btn{height:38px;min-height:38px!important;font-size:12.5px;padding:0 10px}
+.aa-pill{font-size:14px;font-weight:800}
+.reader.standard-reader{padding:20px 18px}
+.reader-title{font-size:clamp(22px,4vw,30px);margin:0 0 8px}
+.reader-eyebrow-book{font-size:12px}
+.bible-text{font-size:16px;line-height:1.65}
+.sheet-title{font-size:17px}.sheet-book{min-height:48px;font-size:15px}
+.chapter-btn{min-height:44px;font-size:15px}
+@media(max-width:420px){
+  .seg-btn{padding:0 7px;font-size:12px}
+  .reader-nav-arrow,.bookmark-btn,.aa-pill{width:34px;min-width:34px!important}
+  .chapter-pill-label{font-size:13px;padding:0 6px}
+  .spot-img{width:104px;height:84px}
+  .lib-hero-img{height:min(30vh,260px)}
+}

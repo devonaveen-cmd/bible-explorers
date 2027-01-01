@@ -1254,6 +1254,6 @@
   render();
 
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
-    navigator.serviceWorker.register("sw.js?v=51").catch(function () {});
+    navigator.serviceWorker.register("sw.js?v=52").catch(function () {});
   }
 })();
