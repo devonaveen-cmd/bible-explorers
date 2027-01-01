@@ -245,9 +245,13 @@
     app.innerHTML =
       '<section class="lib-top"><p class="mono eyebrow">SUNDAY SCHOOL \u00b7 BIBLE EXPLORERS</p><p class="lib-date">'+esc(today)+'</p>'+
       '<span class="star-chip">\u2605 '+totalStars()+'</span><a class="avatar-chip" href="#/me" aria-label="My page">'+esc(me?me.name.charAt(0).toUpperCase():"?")+'</a></section>'+
-      '<section class="lib-hero">'+sceneImg(current?topicImage(current):"images/kid-celebration.jpg", current?current.title:"Bible Explorers","lib-hero-img")+
+      '<section class="lib-hero quest-hero">'+sceneImg(current?topicImage(current):"images/kid-celebration.jpg", current?current.title:"Bible Explorers","lib-hero-img")+
+      '<span class="quest-badge qb-read" aria-hidden="true">read</span><span class="quest-badge qb-quiz" aria-hidden="true">quiz</span><span class="quest-badge qb-play" aria-hidden="true">play \u25b6</span><span class="quest-star" aria-hidden="true">\u2605</span>'+
       '<div class="lib-hero-copy"><span class="chip mustard">\u2605 Welcome, explorer</span><h1 class="lib-title">Bible Explorers</h1>'+
-      '<p class="lib-note mono">a new adventure every week</p><p class="lib-side mono">stories \u00b7 games \u00b7 stars</p></div></section>'+
+      '<p class="lib-note mono">a new adventure every week</p><p class="lib-side mono">stories \u00b7 games \u00b7 stars</p>'+
+      (current?'<div class="quest-trail" aria-label="'+st.done+' of '+st.total+' done">'+current.items.map(function(it,i){return '<span class="quest-stone'+(itemDone(current.id,it.id)?' done':'')+'">'+(itemDone(current.id,it.id)?'\u2605':(i+1))+'</span>';}).join('<span class="quest-link"></span>')+'</div>':"")+
+      '</div></section>'+
+      '<h2 class="lib-h home-adventure">your adventure today</h2>'+
       '<section class="verse-panel"><p class="mono eyebrow">VERSE OF THE DAY</p><blockquote>\u201c'+esc(verse[0])+'\u201d</blockquote><p class="verse-ref">'+esc(verse[1])+'</p><p class="verse-think">'+esc(verse[2])+'</p></section>'+
       (me
         ? '<section class="lib-card pastel-1"><h2 class="lib-h">Hi, '+esc(me.name)+'!</h2><p><span class="chip">\u2605 '+totalStars()+' stars</span> <span class="chip">'+totalPoints()+' points</span></p>'+
@@ -1256,6 +1260,6 @@
   render();
 
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
-    navigator.serviceWorker.register("sw.js?v=48").catch(function () {});
+    navigator.serviceWorker.register("sw.js?v=49").catch(function () {});
   }
 })();

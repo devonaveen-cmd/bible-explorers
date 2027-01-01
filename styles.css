@@ -2725,3 +2725,49 @@ th{color:var(--v47-muted);font-size:12.5px;letter-spacing:.04em}
   .lib-hero-img{height:min(46vh,420px)}
   .verse-panel{padding:18px 20px}
 }
+
+/* v49: fun distinctive home — quest hero, badges, trail stones, lively cards.
+   Clean/compact, black+pastel, readable, no motion. */
+.lib-top{background:#171208;border:1.5px solid #3a2f1c;border-radius:999px;padding:7px 8px 7px 16px;margin:10px 0 12px}
+.lib-top .eyebrow{color:#f2b705;margin:0}.lib-date{font-size:13px;font-weight:700}
+.quest-hero{border:2.5px solid #000;border-radius:22px;box-shadow:7px 7px 0 rgba(242,183,5,.65),-4px -4px 0 rgba(174,207,232,.35);margin-bottom:8px}
+.quest-hero .lib-hero-img{height:min(46vh,420px)}
+.quest-badge{position:absolute;z-index:3;font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;font-size:13px;color:#2e2412;border:2px solid #000;border-radius:999px;padding:4px 12px;box-shadow:3px 3px 0 #000}
+.qb-read{top:14px;left:14px;background:#f7e3a1;transform:rotate(-4deg)}
+.qb-quiz{top:14px;right:58px;background:#aecfe8;transform:rotate(3deg)}
+.qb-play{top:52px;right:14px;background:#f3b8c6;transform:rotate(-3deg)}
+.quest-star{position:absolute;z-index:3;top:8px;right:14px;width:38px;height:38px;display:grid;place-items:center;background:#f2b705;color:#2b1d05;border:2px solid #000;border-radius:50%;font-size:20px;box-shadow:3px 3px 0 #000}
+.quest-hero .lib-hero-copy{left:12px;right:12px;bottom:12px;background:rgba(0,0,0,.66);border:2px solid rgba(255,246,227,.9)}
+.quest-hero .lib-title{margin:6px 0 2px}
+.quest-trail{display:flex;align-items:center;gap:0;margin-top:9px;flex-wrap:nowrap;overflow:hidden}
+.quest-stone{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#fff6e3;color:#2e2412;border:2px solid #000;font-weight:900;font-size:13px}
+.quest-stone.done{background:#f2b705}
+.quest-link{flex:1;min-width:8px;border-top:3px dotted #f2b705}
+.home-adventure{color:#fff6e3;font-size:clamp(19px,4.5vw,25px);margin:14px 2px 4px}
+.verse-panel{position:relative;overflow:hidden;background:linear-gradient(135deg,#22345e,#2c4a7a);border-radius:20px}
+.verse-panel:before{content:"★";position:absolute;right:14px;top:8px;font-size:44px;color:rgba(242,183,5,.5);line-height:1}
+.verse-panel blockquote{max-width:92%}
+.lib-card{border-radius:20px;position:relative}
+.lib-card.pastel-1{background-image:radial-gradient(rgba(0,0,0,.10) 1.6px,transparent 1.7px);background-size:18px 18px}
+.lib-card .btn.big{border:2.5px solid #000;box-shadow:4px 4px 0 #000;border-radius:14px;font-family:"Baloo 2",Nunito,sans-serif}
+.lib-card .btn.big:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
+.spot{gap:14px;padding:14px;align-items:center}
+.spot-img{width:150px;height:118px;border-radius:14px;box-shadow:4px 4px 0 rgba(0,0,0,.45)}
+.spot-arrow{margin-left:auto;flex:none;width:42px;height:42px;display:grid;place-items:center;background:#000;color:#f2b705;border-radius:50%;font-size:22px;font-weight:900}
+.spot .progress{display:block;height:10px;background:rgba(0,0,0,.18);border:1.5px solid rgba(0,0,0,.55);border-radius:999px;overflow:hidden;margin-top:7px}
+.spot .progress>span{display:block;height:100%;background:#2e7d4f}
+.lib-card.pastel-4,.lib-card.pastel-5{padding:15px 17px}
+.float-toggles{justify-content:center;gap:10px}
+.float-toggle{border:2px solid #000;box-shadow:3px 3px 0 rgba(242,183,5,.6);font-weight:900}
+@media(max-width:560px){
+  .quest-hero .lib-hero-img{height:min(42vh,340px)}
+  .qb-quiz{right:54px}.qb-play{top:50px}
+  .quest-stone{width:27px;height:27px;font-size:12px}
+  .spot-img{width:112px;height:100px}
+  .spot-arrow{width:36px;height:36px;font-size:19px}
+  .lib-top{border-radius:18px}
+}
+@media(min-width:900px){
+  .quest-hero .lib-hero-img{height:min(48vh,440px)}
+  .spot-img{width:190px;height:132px}
+}
