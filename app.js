@@ -249,13 +249,13 @@
       '<div class="lib-hero-copy"><span class="chip mustard">\u2605 Welcome, explorer</span><h1 class="lib-title">Bible Explorers</h1>'+
       '<p class="lib-note mono">a new adventure every week</p><p class="lib-side mono">stories \u00b7 games \u00b7 stars</p>'+
       '</div></section>'+
-      '<section class="verse-panel"><p class="mono eyebrow">VERSE OF THE DAY</p><blockquote>\u201c'+esc(verse[0])+'\u201d</blockquote><p class="verse-ref">'+esc(verse[1])+'</p><p class="verse-think">'+esc(verse[2])+'</p></section>'+
+      '<section class="verse-panel home-verse"><p class="mono eyebrow">VERSE OF THE DAY</p><blockquote>\u201c'+esc(verse[0])+'\u201d</blockquote><p class="verse-ref">'+esc(verse[1])+'</p><p class="verse-think">'+esc(verse[2])+'</p></section>'+
       (me
-        ? '<section class="lib-card pastel-1"><h2 class="lib-h">Hi, '+esc(me.name)+'!</h2><p><span class="chip">\u2605 '+totalStars()+' stars</span> <span class="chip">'+totalPoints()+' points</span></p>'+
+        ? '<section class="lib-card pastel-1 home-checkin"><h2 class="lib-h">Hi, '+esc(me.name)+'!</h2><p><span class="chip">\u2605 '+totalStars()+' stars</span> <span class="chip">'+totalPoints()+' points</span></p>'+
           (checkedInToday()?'<p class="feedback good">\u2713 You are checked in for today</p>':'<button class="btn big" id="checkin" type="button">\u270b I\'m here today!</button>')+
           (current?'<div class="btn-row"><a class="btn big" href="#/topic/'+current.id+'">'+(st.done===st.total&&st.total?"Play again":st.done?"Continue":"Start")+' Topic 1 \u2192</a></div>':"")+
           '<p class="small">Not you? <a href="#/me">Switch name</a></p></section>'
-        : '<section class="lib-card pastel-1"><h2 class="lib-h">What\'s your name, explorer?</h2><label for="name">Your name</label><input id="name" autocomplete="name" placeholder="Type your name"><button class="btn big" id="start" type="button">Start \u2192</button></section>')+
+        : '<section class="lib-card pastel-1 home-checkin"><h2 class="lib-h">What\'s your name, explorer?</h2><label for="name">Your name</label><input id="name" autocomplete="name" placeholder="Type your name"><button class="btn big" id="start" type="button">Start \u2192</button></section>')+
       (current?'<a class="lib-card pastel-2 spot" href="#/topic/'+current.id+'">'+sceneImg(topicImage(current),current.title,"spot-img")+'<span><span class="row-meta">TOPIC 1 \u00b7 '+esc(fmtDate(current.date))+'</span><span class="row-title">'+esc(current.title)+'</span><span class="row-meta">'+esc(current.subtitle||"")+' \u00b7 '+st.done+'/'+st.total+' done \u00b7 \u2605 '+st.stars+'/'+(st.total*3)+'</span><span class="progress"><span style="width:'+st.pct+'%"></span></span></span></a>':"")+
       '<a class="lib-card pastel-3 spot" href="#/topics">'+sceneImg("images/kid-celebration.jpg","Choose your topic","spot-img")+'<span><span class="row-title">Choose your topic</span><span class="row-meta">The topic puzzle \u2014 collect every piece</span></span></a>'+
       '<div class="float-toggles"><button type="button" id="music-toggle" class="float-toggle" aria-label="Music on or off">\u266a Music</button><button type="button" id="sound-toggle" class="float-toggle" aria-label="Sound on or off">Sound</button></div>';
@@ -1254,6 +1254,6 @@
   render();
 
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
-    navigator.serviceWorker.register("sw.js?v=52").catch(function () {});
+    navigator.serviceWorker.register("sw.js?v=53").catch(function () {});
   }
 })();

@@ -2881,3 +2881,47 @@ table{font-size:13px}th,td{padding:8px}
   .spot-img{width:104px;height:84px}
   .lib-hero-img{height:min(30vh,260px)}
 }
+
+/* v53 home aesthetic: standard minimal (BibleProject/YouVersion pattern).
+   Hero image fully visible, compact verse/check-in/topic, equal tab bar. */
+.lib-top{display:flex;align-items:center;gap:8px;margin:2px 0 10px;min-height:32px}
+.lib-top .eyebrow{margin:0;font-size:11px;letter-spacing:.08em}
+.lib-top .lib-date{margin:0;font-size:12px;color:var(--p-lilac)}
+.lib-top .star-chip{margin-left:auto;padding:3px 10px;font-size:12px;border-radius:999px}
+.lib-top .avatar-chip{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;font-size:13px;font-weight:800;text-decoration:none}
+.lib-hero{position:relative;margin:0 0 10px;border-radius:16px;overflow:hidden;border:1px solid var(--p-velvet);box-shadow:none;background:#000}
+.lib-hero-img{display:block;width:100%;height:220px;object-fit:cover;object-position:center}
+.lib-hero-copy{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 12px;border:0!important;background:linear-gradient(to top,rgba(0,0,0,.88) 0%,rgba(0,0,0,.55) 55%,rgba(0,0,0,0) 100%)!important}
+.lib-hero-copy .chip.mustard{display:inline-block;padding:2px 9px;font-size:11px;margin:0;border-radius:999px}
+.lib-title{font-size:27px;line-height:1.45;margin:2px 0 0;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.lib-hero-copy .lib-note,.lib-hero-copy .lib-side{display:inline;font-size:11.5px;margin:0;color:var(--p-brink)!important}
+.lib-hero-copy .lib-note::after{content:"  ·  "}
+.home-verse{padding:12px 14px;margin:0 0 10px;border-radius:14px;box-shadow:none}
+.home-verse .eyebrow{font-size:10.5px;letter-spacing:.1em;margin:0}
+.home-verse blockquote{font-size:15.5px;line-height:1.45;margin:4px 0 2px;font-weight:700}
+.home-verse .verse-ref{display:inline;font-size:12.5px;font-weight:800;margin:0}
+.home-verse .verse-think{display:inline;font-size:12.5px;margin:0 0 0 8px}
+.home-checkin{padding:12px 14px;margin:0 0 10px;border-radius:14px}
+.home-checkin .lib-h{font-size:19px;line-height:1.5;margin:0}
+.home-checkin p{margin:4px 0}
+.home-checkin .chip{padding:3px 10px;font-size:12px;margin:0 6px 0 0}
+.home-checkin .btn.big{min-height:42px;font-size:14px;padding:8px 14px;border-radius:11px;width:100%}
+.home-checkin .btn-row{margin:8px 0 0}
+.home-checkin .feedback{font-size:13px;margin:4px 0}
+.home-checkin .small{font-size:12px;margin:6px 0 0}
+.home-checkin label{margin:6px 0 4px}
+.home-checkin input{min-height:42px;margin:0 0 8px}
+.spot{display:flex;align-items:center;gap:12px;padding:12px;margin:0 0 10px;border-radius:14px;text-decoration:none}
+.spot-img{width:96px;height:74px;flex:none;object-fit:cover;border-radius:10px}
+.spot .row-title{display:block;font-size:16px;line-height:1.3}
+.spot .row-meta{display:block;font-size:12px;line-height:1.4}
+.spot .progress{display:block;height:6px;margin-top:6px;border-radius:999px;overflow:hidden}
+.float-toggles{display:flex;gap:8px;margin:2px 0 4px}
+.float-toggle{min-height:38px;font-size:13px;padding:6px 14px;border-radius:999px}
+.tabbar{display:grid!important;grid-template-columns:repeat(5,1fr)!important;height:calc(54px + env(safe-area-inset-bottom));padding:0 4px env(safe-area-inset-bottom)}
+.tabbar a{width:auto;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;border-radius:0;background:transparent!important;box-shadow:none!important;padding:5px 0 3px;color:var(--p-lilac)!important}
+.tabbar a svg{width:22px;height:22px}
+.tabbar a.active{color:var(--p-butter)!important;background:transparent!important}
+.tabbar a.active svg{stroke-width:2.4}
+@media(min-width:700px){.lib-hero-img{height:300px}.lib-title{font-size:32px}}
+@media(max-width:380px){.lib-hero-img{height:190px}.spot-img{width:82px;height:68px}}
