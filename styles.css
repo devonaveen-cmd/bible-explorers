@@ -2726,3 +2726,87 @@ th{color:var(--v47-muted);font-size:12.5px;letter-spacing:.04em}
   .verse-panel{padding:18px 20px}
 }
 
+
+/* v51 palette (Devona): pitch black bg, palette everywhere else.
+   Lilac Grey #D3C2CD Spring Leaves #849E15 Good Surf #92A2A6 Cold Velvet #B28622
+   Brink of Pink #F8CABA Poppy #D8560E Butter Yellow #EFCE7B Florida Oranges #E1903E
+   Pea Flower #6777B6 Night Forest #2B2B23 Dusty Berry #D17089 Pistachio #CBD183 */
+:root{--p-lilac:#D3C2CD;--p-spring:#849E15;--p-surf:#92A2A6;--p-velvet:#B28622;--p-brink:#F8CABA;
+--p-poppy:#D8560E;--p-butter:#EFCE7B;--p-florida:#E1903E;--p-pea:#6777B6;--p-night:#2B2B23;
+--p-dusty:#D17089;--p-pistachio:#CBD183;--v47-ink:#F8CABA;--v47-muted:#D3C2CD;--v47-faint:#92A2A6;
+--v47-dark:#2B2B23;--v47-dark-muted:#2B2B23}
+html,body{background:#000!important;color:var(--p-brink)}
+.topbar{background:#000!important;border-bottom:1.5px solid var(--p-velvet)}
+.brand{color:var(--p-butter)!important}.sync-badge{color:var(--p-pistachio);border-color:var(--p-spring)}
+.icon-btn{background:var(--p-night);color:var(--p-butter);border-color:var(--p-velvet)}
+.bell-count{background:var(--p-poppy);color:#fff}
+.tabbar{background:#000!important;border-top:1.5px solid var(--p-velvet)}
+.tabbar a{color:var(--p-lilac)!important}.tabbar a.active{background:var(--p-butter)!important;color:var(--p-night)!important}
+.page-title,.page-head h1,.section-head,.lib-h,.ed-title,.profile-name{color:var(--p-butter)}
+.lede,.small,.mono,.lib-date,.ed-standfirst,.ed-caption,.settings-note{color:var(--p-lilac)}
+.eyebrow,.ed-folio,.group-label{color:var(--p-florida)!important}
+a{color:var(--p-pistachio)}.back{color:var(--p-butter)}
+.card,.empty-card{background:var(--p-night);color:var(--p-brink);border:1.5px solid var(--p-surf)}
+.card p,.card li,.card strong,.story-text{color:var(--p-brink)}
+.card .small,.card .lede,.card label,.card th{color:var(--p-lilac)}
+.notice{background:var(--p-night);color:var(--p-butter);border-color:var(--p-velvet)}
+.btn{background:var(--p-butter)!important;color:var(--p-night)!important;border:2px solid var(--p-poppy);font-weight:900}
+.btn.secondary{background:var(--p-pea)!important;color:#fff!important;border-color:var(--p-lilac)}
+.btn:active{filter:brightness(.94)}
+input,textarea,select{background:var(--p-brink);color:var(--p-night);border:2px solid var(--p-velvet)}
+input::placeholder,textarea::placeholder{color:#5a4632}
+label{color:var(--p-lilac)}
+.chip{background:var(--p-lilac);color:var(--p-night);border-color:var(--p-night)}
+.chip.mustard{background:var(--p-butter);color:var(--p-night)}
+.star-chip{background:var(--p-butter);color:var(--p-night)}
+.avatar-chip,.avatar{background:var(--p-dusty);color:var(--p-night)}
+.pastel-0{background:var(--p-butter)}.pastel-1{background:var(--p-brink)}.pastel-2{background:var(--p-pistachio)}
+.pastel-3{background:var(--p-lilac)}.pastel-4{background:var(--p-surf)}.pastel-5{background:var(--p-florida)}
+.pastel-6{background:var(--p-dusty)}.pastel-empty{background:var(--p-lilac);color:var(--p-night)}
+.lib-card,.puzzle-piece,.lesson-card{color:var(--p-night)}
+.lib-card .row-meta,.puzzle-piece .row-meta,.lesson-card .row-meta,.creation-body .row-meta{color:var(--p-night)!important}
+.lib-card .lib-h,.puzzle-piece .row-title,.lesson-card .row-title,.lib-card .row-title{color:var(--p-night)}
+.lib-card .chip,.puzzle-piece .chip{background:var(--p-night);color:var(--p-butter)!important}
+.lib-card .btn{background:var(--p-night)!important;color:var(--p-butter)!important;border-color:var(--p-night)}
+.lib-card .btn.secondary{background:var(--p-pea)!important;color:#fff!important}
+.lib-card a:not(.btn){color:var(--p-night)}
+.progress{background:rgba(43,43,35,.25)}.progress>span{background:var(--p-spring)!important}
+.verse-panel{background:linear-gradient(135deg,var(--p-pea),var(--p-night));border:1.5px solid var(--p-lilac)}
+.verse-panel,.verse-panel blockquote,.verse-panel p{color:var(--p-brink)}
+.verse-panel .eyebrow,.verse-panel .verse-ref{color:var(--p-butter)!important}
+.verse-panel .verse-think{color:var(--p-lilac)!important}
+.lib-hero-copy{background:rgba(0,0,0,.72);border:2px solid var(--p-butter)}
+.lib-title{color:var(--p-butter)}.lib-hero-copy .lib-note,.lib-hero-copy .lib-side{color:var(--p-brink)!important}
+.float-toggle{background:var(--p-night);color:var(--p-butter);border:1.5px solid var(--p-velvet)}
+.puzzle-card{background:var(--p-brink);color:var(--p-night);border-color:var(--p-night)}
+.puzzle-card .small,.puzzle-card .lede{color:var(--p-night)}
+.option{background:var(--p-lilac);color:var(--p-night);border-color:var(--p-night)}
+.option.correct{background:var(--p-pistachio);color:var(--p-night);border-color:var(--p-spring)}
+.option.wrong{background:var(--p-dusty);color:var(--p-night);border-color:var(--p-poppy)}
+.feedback{color:var(--p-lilac)}.card .feedback.good,.puzzle-card .feedback.good{color:var(--p-pistachio)}
+.card .feedback.try,.puzzle-card .feedback.try{color:var(--p-florida)}
+body.compact-creation .story-text,body.compact-creation .card .small{color:var(--p-night)}
+body.compact-creation .card{background:var(--p-brink)}
+.creation-stone{background:var(--p-lilac);color:var(--p-night);border-color:var(--p-night)}
+.creation-stone.done,.creation-stone.active{background:var(--p-butter)}
+.reader.standard-reader{background:var(--p-night);color:var(--p-brink);border:1.5px solid var(--p-velvet)}
+.reader-title{color:var(--p-butter)}.reader-eyebrow-book{color:var(--p-florida)}
+.bible-text,.verse-line{color:var(--p-brink)}
+.reader-bar-standard button,.bookmark-btn,.aa-pill,.chapter-pill-label{background:var(--p-night);color:var(--p-butter);border:1.5px solid var(--p-velvet)}
+.seg-btn{background:var(--p-night);color:var(--p-lilac);border-color:var(--p-surf)}
+.seg-btn.active{background:var(--p-butter);color:var(--p-night)}
+.reader-settings{background:var(--p-night);border:1.5px solid var(--p-surf)}
+.sheet{background:var(--p-night);color:var(--p-brink)}.sheet-title{color:var(--p-butter)}
+.sheet-book{color:var(--p-brink)}.chapter-btn{background:var(--p-lilac);color:var(--p-night)}
+.highlight-bar{background:var(--p-night);border:1.5px solid var(--p-velvet);color:var(--p-brink)}
+.list-card.settings{background:var(--p-night);border-color:var(--p-surf)}
+.settings .row-title{color:var(--p-butter)}.settings .row-meta{color:var(--p-lilac)}
+.pill-toggle{background:#000;color:var(--p-pistachio);border-color:var(--p-spring)}
+.row-chev{color:var(--p-florida)}
+.teacher-topic{background:var(--p-night)}th{color:var(--p-butter)}td{color:var(--p-brink)}
+.date-tile{background:var(--p-butter);color:var(--p-night)}
+.toast{background:var(--p-butter);color:var(--p-night);border:2px solid var(--p-poppy)}
+:focus-visible{outline:3px solid var(--p-florida);outline-offset:2px}
+.ed-head{background:linear-gradient(150deg,var(--p-night),#000);color:var(--p-brink);border:1.5px solid var(--p-velvet)}
+.creation-card{border-color:var(--p-night);box-shadow:5px 5px 0 rgba(178,134,34,.55);color:var(--p-night)}
+.verse-panel{box-shadow:6px 6px 0 rgba(103,119,182,.55)}
