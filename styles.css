@@ -2925,3 +2925,18 @@ table{font-size:13px}th,td{padding:8px}
 .tabbar a.active svg{stroke-width:2.4}
 @media(min-width:700px){.lib-hero-img{height:300px}.lib-title{font-size:32px}}
 @media(max-width:380px){.lib-hero-img{height:190px}.spot-img{width:82px;height:68px}}
+
+/* v54 visual home: image-led, big artwork, less text, clean standard */
+.lib-hero-img{height:258px}
+.home-sec{font-family:"Homemade Apple",cursive;font-weight:400;font-size:19px;line-height:1.55;letter-spacing:.05em;word-spacing:.2em;color:var(--p-butter);margin:14px 2px 8px}
+.visual-card{position:relative;display:block;border-radius:16px;overflow:hidden;border:1px solid var(--p-velvet);text-decoration:none;background:var(--p-night);margin:0 0 10px}
+.visual-img{display:block;width:100%;height:118px;object-fit:cover}
+.visual-big .visual-img{height:208px}
+.visual-copy{position:absolute;left:0;right:0;bottom:0;display:block;padding:30px 14px 12px;background:linear-gradient(to top,rgba(0,0,0,.9),rgba(0,0,0,.45) 60%,transparent)}
+.visual-title{display:block;font-size:19px;font-weight:900;line-height:1.25;color:#fff}
+.visual-title.small-title{font-size:14.5px}
+.visual-meta{display:block;font-size:11.5px;font-weight:700;color:var(--p-butter);margin-top:2px}
+.visual-copy .progress{display:block;height:6px;margin-top:8px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.28)}
+.visual-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.visual-grid .visual-card{margin:0}
+@media(min-width:700px){.lib-hero-img{height:340px}.visual-big .visual-img{height:280px}.visual-img{height:160px}.visual-grid{grid-template-columns:repeat(4,1fr)}}

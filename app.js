@@ -245,7 +245,7 @@
     app.innerHTML =
       '<section class="lib-top"><p class="mono eyebrow">SUNDAY SCHOOL \u00b7 BIBLE EXPLORERS</p><p class="lib-date">'+esc(today)+'</p>'+
       '<span class="star-chip">\u2605 '+totalStars()+'</span><a class="avatar-chip" href="#/me" aria-label="My page">'+esc(me?me.name.charAt(0).toUpperCase():"?")+'</a></section>'+
-      '<section class="lib-hero">'+sceneImg(current?topicImage(current):"images/kid-celebration.jpg", current?current.title:"Bible Explorers","lib-hero-img")+
+      '<section class="lib-hero">'+sceneImg("images/kid-synagogue-church.jpg","Bible Explorers","lib-hero-img")+
       '<div class="lib-hero-copy"><span class="chip mustard">\u2605 Welcome, explorer</span><h1 class="lib-title">Bible Explorers</h1>'+
       '<p class="lib-note mono">a new adventure every week</p><p class="lib-side mono">stories \u00b7 games \u00b7 stars</p>'+
       '</div></section>'+
@@ -253,11 +253,13 @@
       (me
         ? '<section class="lib-card pastel-1 home-checkin"><h2 class="lib-h">Hi, '+esc(me.name)+'!</h2><p><span class="chip">\u2605 '+totalStars()+' stars</span> <span class="chip">'+totalPoints()+' points</span></p>'+
           (checkedInToday()?'<p class="feedback good">\u2713 You are checked in for today</p>':'<button class="btn big" id="checkin" type="button">\u270b I\'m here today!</button>')+
-          (current?'<div class="btn-row"><a class="btn big" href="#/topic/'+current.id+'">'+(st.done===st.total&&st.total?"Play again":st.done?"Continue":"Start")+' Topic 1 \u2192</a></div>':"")+
           '<p class="small">Not you? <a href="#/me">Switch name</a></p></section>'
         : '<section class="lib-card pastel-1 home-checkin"><h2 class="lib-h">What\'s your name, explorer?</h2><label for="name">Your name</label><input id="name" autocomplete="name" placeholder="Type your name"><button class="btn big" id="start" type="button">Start \u2192</button></section>')+
-      (current?'<a class="lib-card pastel-2 spot" href="#/topic/'+current.id+'">'+sceneImg(topicImage(current),current.title,"spot-img")+'<span><span class="row-meta">TOPIC 1 \u00b7 '+esc(fmtDate(current.date))+'</span><span class="row-title">'+esc(current.title)+'</span><span class="row-meta">'+esc(current.subtitle||"")+' \u00b7 '+st.done+'/'+st.total+' done \u00b7 \u2605 '+st.stars+'/'+(st.total*3)+'</span><span class="progress"><span style="width:'+st.pct+'%"></span></span></span></a>':"")+
-      '<a class="lib-card pastel-3 spot" href="#/topics">'+sceneImg("images/kid-celebration.jpg","Choose your topic","spot-img")+'<span><span class="row-title">Choose your topic</span><span class="row-meta">The topic puzzle \u2014 collect every piece</span></span></a>'+
+      (current?'<h2 class="home-sec">this week</h2><a class="visual-card visual-big" href="#/topic/'+current.id+'">'+sceneImg(topicImage(current),current.title,"visual-img")+'<span class="visual-copy"><span class="visual-meta">'+esc(fmtDate(current.date))+' \u00b7 '+st.done+'/'+st.total+' done \u00b7 \u2605 '+st.stars+'/'+(st.total*3)+'</span><span class="visual-title">'+esc(current.title)+'</span><span class="progress"><span style="width:'+st.pct+'%"></span></span></span></a>':"")+
+      '<h2 class="home-sec">explore</h2><div class="visual-grid">'+
+      topics.map(function(tp){var ts=topicStats(tp);return '<a class="visual-card" href="#/topic/'+tp.id+'">'+sceneImg(topicImage(tp),tp.title,"visual-img")+'<span class="visual-copy"><span class="visual-title small-title">'+esc(tp.title)+'</span><span class="visual-meta">'+ts.done+'/'+ts.total+' \u00b7 \u2605 '+ts.stars+'</span></span></a>';}).join("")+
+      '<a class="visual-card" href="#/bible">'+sceneImg("images/kid-storybook.jpg","Read the Bible","visual-img")+'<span class="visual-copy"><span class="visual-title small-title">read the Bible</span><span class="visual-meta">every book, every chapter</span></span></a>'+
+      '<a class="visual-card" href="#/lessons">'+sceneImg("images/kid-celebration.jpg","Lessons","visual-img")+'<span class="visual-copy"><span class="visual-title small-title">lessons</span><span class="visual-meta">past weeks</span></span></a></div>'+
       '<div class="float-toggles"><button type="button" id="music-toggle" class="float-toggle" aria-label="Music on or off">\u266a Music</button><button type="button" id="sound-toggle" class="float-toggle" aria-label="Sound on or off">Sound</button></div>';
     bindToggles();
     var startBtn=document.getElementById("start");
@@ -1254,6 +1256,6 @@
   render();
 
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
-    navigator.serviceWorker.register("sw.js?v=53").catch(function () {});
+    navigator.serviceWorker.register("sw.js?v=54").catch(function () {});
   }
 })();
